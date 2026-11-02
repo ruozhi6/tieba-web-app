@@ -1,0 +1,296 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>17-3-detail 商品详情 · 高级网页设计</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #0f172a;
+      --an_panel: #1e293b;
+      --an_border: #334155;
+      --an_accent: #38bdf8;
+      --an_orange: #f59e0b;
+      --an_ok: #34d399;
+      --an_bad: #f87171;
+      --an_text: #e2e8f0;
+      --an_muted: #94a3b8;
+      --an_code: #020617;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 88% 0%, rgba(245, 158, 11, .12), transparent 45%), var(--an_bg);
+      color: var(--an_text); line-height: 1.65; padding: 4.5rem 1.25rem 3rem;
+    }
+    .an_back {
+      position: fixed; top: 1rem; left: 1rem; z-index: 5; padding: .45rem 1rem; border-radius: 999px;
+      background: rgba(15, 23, 42, .85); border: 1px solid var(--an_border);
+      color: var(--an_accent); text-decoration: none; font-size: .88rem; font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+    .an_back:hover { background: var(--an_panel); }
+
+    .an_wrap { max-width: 1080px; margin: 0 auto; }
+    .an_header { text-align: center; margin-bottom: 1.6rem; }
+    .an_header h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); color: var(--an_accent); }
+    .an_sub { color: var(--an_muted); margin-top: .4rem; }
+    .an_author { margin-top: .5rem; font-weight: 700; letter-spacing: .2em; color: var(--an_orange); font-size: .85rem; }
+
+    .an_status { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; justify-content: center; margin-bottom: 1.1rem; }
+    .an_pill {
+      font-size: .78rem; padding: .2rem .65rem; border-radius: 999px;
+      border: 1px solid var(--an_border); color: var(--an_muted); font-family: Consolas, monospace;
+    }
+    .an_pill.an_ok { color: #06281e; background: var(--an_ok); border-color: var(--an_ok); font-weight: 800; }
+    .an_pill.an_bad { color: #2a0a0a; background: var(--an_bad); border-color: var(--an_bad); font-weight: 800; }
+    .an_pill.an_wait { color: #3b2503; background: var(--an_orange); border-color: var(--an_orange); font-weight: 800; }
+
+    .an_detail {
+      display: grid; gap: 1.4rem; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      background: var(--an_panel); border: 1px solid var(--an_border);
+      border-radius: 1rem; padding: 1.2rem;
+    }
+    .an_gallery { display: flex; flex-direction: column; gap: .7rem; min-width: 0; }
+    .an_main {
+      width: 100%; aspect-ratio: 1 / 1; object-fit: contain;
+      background: #f8fafc; border: 1px solid var(--an_border); border-radius: .8rem; padding: 1rem;
+    }
+    .an_thumbs { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .an_thumbBtn {
+      width: 64px; height: 64px; padding: .25rem; cursor: pointer;
+      background: #f8fafc; border: 2px solid var(--an_border); border-radius: .55rem;
+    }
+    .an_thumbBtn img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .an_thumbBtn.an_on { border-color: var(--an_accent); box-shadow: 0 0 0 2px rgba(56, 189, 248, .28); }
+
+    .an_info { min-width: 0; }
+    .an_tagline { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .55rem; }
+    .an_tag {
+      font-size: .72rem; padding: .12rem .55rem; border-radius: 999px;
+      background: rgba(56, 189, 248, .14); color: var(--an_accent); border: 1px solid rgba(56, 189, 248, .35);
+    }
+    .an_tag.an_brand { background: rgba(245, 158, 11, .14); color: var(--an_orange); border-color: rgba(245, 158, 11, .35); }
+    .an_info h2 { font-size: clamp(1.2rem, 2.5vw, 1.65rem); line-height: 1.3; margin-bottom: .5rem; }
+    .an_desc { color: var(--an_muted); font-size: .9rem; margin-bottom: .9rem; }
+
+    .an_pricerow { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; margin-bottom: .9rem; }
+    .an_price { font-family: Georgia, serif; font-size: 2rem; font-weight: 700; color: var(--an_orange); }
+    .an_old { color: var(--an_muted); text-decoration: line-through; font-size: .95rem; }
+    .an_off { font-size: .78rem; padding: .1rem .5rem; border-radius: .3rem; background: rgba(52, 211, 153, .15); color: var(--an_ok); border: 1px solid rgba(52, 211, 153, .3); }
+
+    .an_kv { display: grid; grid-template-columns: 88px 1fr; gap: .35rem .8rem; font-size: .87rem; margin-bottom: .9rem; }
+    .an_kv dt { color: var(--an_muted); }
+    .an_kv dd { color: var(--an_text); }
+
+    .an_note { background: var(--an_code); border: 1px solid var(--an_border); border-radius: .6rem; padding: .7rem .85rem; font-size: .84rem; color: var(--an_muted); }
+    .an_note b { color: var(--an_text); }
+    .an_note + .an_note { margin-top: .55rem; }
+
+    .an_actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
+    .an_btn {
+      background: var(--an_accent); color: #0b1220; border: 0; border-radius: .5rem;
+      padding: .5rem 1.05rem; font-size: .9rem; font-weight: 800; cursor: pointer;
+      text-decoration: none; display: inline-block;
+    }
+    .an_btn:hover { filter: brightness(1.1); }
+    .an_btn.an_ghost { background: transparent; color: var(--an_accent); border: 1px solid var(--an_accent); }
+    .an_btn.an_off { opacity: .5; pointer-events: none; }
+
+    .an_state {
+      grid-column: 1 / -1; padding: 2.8rem 1rem; text-align: center;
+      border: 1px dashed var(--an_border); border-radius: .9rem; color: var(--an_muted);
+    }
+    .an_state b { display: block; color: var(--an_bad); margin-bottom: .5rem; font-size: 1.05rem; }
+    .an_retry { margin-top: 1rem; }
+
+    .an_footer { margin: 2rem auto 0; text-align: center; color: #64748b; font-size: .82rem; }
+    @media (max-width: 820px) {
+      .an_detail { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a class="an_back" href="index.html">&larr; 返回首页</a>
+
+  <div class="an_wrap">
+    <header class="an_header">
+      <h1>商品详情</h1>
+      <p class="an_sub">从地址栏取 ?id= → fetch 单个商品 → 渲染图文详情</p>
+      <p class="an_author">秦梓焱</p>
+    </header>
+
+    <div class="an_status" id="an_status">
+      <span class="an_pill">准备请求…</span>
+    </div>
+
+    <div class="an_detail" id="an_detail"></div>
+
+    <footer class="an_footer">17-3-detail &middot; 商品详情 &middot; 数据源 https://dummyjson.com/products/{id}</footer>
+  </div>
+
+  <script>
+    /* ============ 1. 从地址栏读取 id ============ */
+    var an_params = new URLSearchParams(location.search);
+    var an_idRaw = an_params.get("id");
+    var an_id = parseInt(an_idRaw, 10);
+
+    if (!an_idRaw || isNaN(an_id) || an_id < 1) {
+      an_id = 1;   /* 没带 id 或 id 不合法时，默认展示 1 号商品 */
+    }
+
+    var AN_API = "https://dummyjson.com/products/";
+    var an_detail = document.getElementById("an_detail");
+    var an_status = document.getElementById("an_status");
+
+    /* ============ 2. 工具函数 ============ */
+    function an_escape(an_str) {
+      return String(an_str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function an_pill(an_text, an_kind) {
+      an_status.innerHTML = '<span class="an_pill ' + (an_kind || "") + '">' + an_escape(an_text) + "</span>";
+    }
+    function an_money(an_num) {
+      return "$" + Number(an_num).toFixed(2);
+    }
+    function an_stars(an_score) {
+      var an_full = Math.round(an_score);
+      var an_out = "";
+      for (var an_i = 1; an_i <= 5; an_i++) {
+        an_out += an_i <= an_full ? "★" : "☆";
+      }
+      return an_out;
+    }
+
+    /* 占位图：图片加载失败时兜底 */
+    function an_placeholder() {
+      return "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%23e2e8f0'/%3E%3Ctext x='150' y='155' fill='%2364748b' font-size='14' text-anchor='middle' font-family='sans-serif'%3E%E5%9B%BE%E7%89%87%E5%8A%A0%E8%BD%BD%E5%A4%B1%E8%B4%A5%3C/text%3E%3C/svg%3E";
+    }
+
+    /* 错误 / 空状态 */
+    function an_renderError(an_title, an_body, an_showRetry) {
+      an_detail.innerHTML =
+        '<div class="an_state"><b>' + an_escape(an_title) + "</b>" +
+        an_escape(an_body) +
+        (an_showRetry ? '<div class="an_retry"><button class="an_btn" id="an_retry" type="button">重新加载</button></div>' : "") +
+        '<div class="an_retry"><a class="an_btn an_ghost" href="17-3.html">返回商品列表</a></div>' +
+        "</div>";
+      var an_retry = document.getElementById("an_retry");
+      if (an_retry) {
+        an_retry.addEventListener("click", an_load);
+      }
+    }
+
+    /* ============ 3. 渲染详情 ============ */
+    function an_render(an_p) {
+      var an_oldPrice = an_p.price / (1 - an_p.discountPercentage / 100);
+      var an_images = (an_p.images && an_p.images.length) ? an_p.images : [an_p.thumbnail];
+      var an_thumbs = "";
+      an_images.forEach(function (an_src, an_index) {
+        an_thumbs +=
+          '<button class="an_thumbBtn' + (an_index === 0 ? " an_on" : "") + '" type="button" data-src="' +
+          an_escape(an_src) + '" aria-label="查看第 ' + (an_index + 1) + ' 张图">' +
+          '<img src="' + an_escape(an_src) + '" alt=""></button>';
+      });
+
+      var an_tags = (an_p.tags || []).map(function (an_t) {
+        return '<span class="an_tag">' + an_escape(an_t) + "</span>";
+      }).join("");
+
+      var an_dim = an_p.dimensions || {};
+      var an_reviewCount = (an_p.reviews && an_p.reviews.length) ? an_p.reviews.length : 0;
+
+      an_detail.innerHTML =
+        '<div class="an_gallery">' +
+          '<img class="an_main" id="an_main" src="' + an_escape(an_images[0]) + '" alt="' + an_escape(an_p.title) + '">' +
+          '<div class="an_thumbs" id="an_thumbs">' + an_thumbs + "</div>" +
+        "</div>" +
+        '<div class="an_info">' +
+          '<div class="an_tagline">' +
+            '<span class="an_tag">' + an_escape(an_p.category) + "</span>" +
+            (an_p.brand ? '<span class="an_tag an_brand">' + an_escape(an_p.brand) + "</span>" : "") +
+            an_tags +
+          "</div>" +
+          "<h2>" + an_escape(an_p.title) + "</h2>" +
+          '<p class="an_desc">' + an_escape(an_p.description) + "</p>" +
+          '<div class="an_pricerow">' +
+            '<span class="an_price">' + an_money(an_p.price) + "</span>" +
+            '<span class="an_old">' + an_money(an_oldPrice) + "</span>" +
+            '<span class="an_off">-' + Number(an_p.discountPercentage).toFixed(1) + "%</span>" +
+          "</div>" +
+          "<dl class=\"an_kv\">" +
+            "<dt>商品编号</dt><dd>" + an_escape(an_p.sku || ("#" + an_p.id)) + "</dd>" +
+            "<dt>评分</dt><dd>" + an_stars(an_p.rating) + " " + Number(an_p.rating).toFixed(2) + " / 5</dd>" +
+            "<dt>库存</dt><dd>" + (an_p.stock > 0 ? an_p.stock + " 件（" + an_escape(an_p.availabilityStatus || "可售") + "）" : "缺货") + "</dd>" +
+            "<dt>重量</dt><dd>" + (an_p.weight || "—") + " kg</dd>" +
+            "<dt>尺寸</dt><dd>" + (an_dim.width || "—") + " × " + (an_dim.height || "—") + " × " + (an_dim.depth || "—") + " mm</dd>" +
+            "<dt>起订量</dt><dd>" + (an_p.minimumOrderQuantity || 1) + " 件</dd>" +
+            "<dt>评价</dt><dd>" + an_reviewCount + " 条</dd>" +
+          "</dl>" +
+          '<div class="an_note"><b>保修：</b>' + an_escape(an_p.warrantyInformation || "—") + "</div>" +
+          '<div class="an_note"><b>物流：</b>' + an_escape(an_p.shippingInformation || "—") + " · " + an_escape(an_p.returnPolicy || "—") + "</div>" +
+          '<div class="an_actions">' +
+            '<a class="an_btn" href="17-3.html">返回商品列表</a>' +
+            '<a class="an_btn an_ghost' + (an_p.id <= 1 ? " an_off" : "") + '" href="17-3-detail.html?id=' + (an_p.id - 1) + '">&larr; 上一个</a>' +
+            '<a class="an_btn an_ghost" href="17-3-detail.html?id=' + (an_p.id + 1) + '">下一个 &rarr;</a>' +
+          "</div>" +
+        "</div>";
+
+      /* 缩略图切换主图 */
+      var an_thumbsBox = document.getElementById("an_thumbs");
+      var an_main = document.getElementById("an_main");
+      an_thumbsBox.addEventListener("click", function (an_e) {
+        var an_btn = an_e.target.closest ? an_e.target.closest(".an_thumbBtn") : null;
+        if (!an_btn) return;
+        an_main.src = an_btn.getAttribute("data-src");
+        var an_all = an_thumbsBox.querySelectorAll(".an_thumbBtn");
+        for (var an_i = 0; an_i < an_all.length; an_i++) {
+          an_all[an_i].classList.remove("an_on");
+        }
+        an_btn.classList.add("an_on");
+      });
+
+      /* 主图和缩略图都挂上兜底，图挂了也不会出现破图标 */
+      var an_pics = an_detail.querySelectorAll("img");
+      for (var an_j = 0; an_j < an_pics.length; an_j++) {
+        an_pics[an_j].addEventListener("error", function (an_ev) {
+          an_ev.target.src = an_placeholder();
+        });
+      }
+
+      document.title = an_p.title + " · 17-3-detail 商品详情";
+    }
+
+    /* ============ 4. 请求单个商品 ============ */
+    async function an_load() {
+      an_pill("正在请求 …/products/" + an_id, "an_wait");
+      an_detail.innerHTML = '<div class="an_state">加载中，请稍候…</div>';
+
+      var an_start = performance.now();
+      try {
+        var an_res = await fetch(AN_API + an_id);
+        if (an_res.status === 404) {
+          an_pill("HTTP 404 商品不存在", "an_bad");
+          an_renderError("没有找到这个商品", "id = " + an_id + " 的商品不存在（这个接口只有 1~194 号）。", false);
+          return;
+        }
+        if (!an_res.ok) {
+          throw new Error("HTTP " + an_res.status + " " + an_res.statusText);
+        }
+        var an_p = await an_res.json();
+        var an_cost = (performance.now() - an_start).toFixed(0);
+
+        an_render(an_p);
+        an_pill("#" + an_p.id + " " + an_p.title + " · " + an_cost + " ms", "an_ok");
+      } catch (an_err) {
+        an_pill("请求失败：" + an_err.message, "an_bad");
+        an_renderError("详情加载失败", an_err.message + "。请检查网络后重试。", true);
+      }
+    }
+
+    an_load();
+  </script>
+</body>
+</html>
+

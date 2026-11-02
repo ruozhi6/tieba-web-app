@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>秦梓焱｜高级网页设计课堂实践</title>
+    <style>
+        :root {
+            --navy: #172a46;
+            --blue: #2c6e9f;
+            --orange: #e47d4a;
+            --cream: #fffaf2;
+            --mist: #e7f0f3;
+            --muted: #66778a;
+            --line: #d5e0e4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-width: 320px;
+            color: var(--navy);
+            font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+            background:
+                radial-gradient(circle at 90% 8%, rgba(228, 125, 74, 0.2), transparent 25%),
+                linear-gradient(135deg, var(--mist), var(--cream) 68%);
+        }
+
+        .page {
+            width: min(1120px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 42px 0 56px;
+        }
+
+        header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 32px;
+            padding: 28px 0 42px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .kicker {
+            margin: 0 0 14px;
+            color: var(--orange);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 3px;
+        }
+
+        h1 {
+            max-width: 700px;
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(40px, 7vw, 78px);
+            font-weight: 700;
+            line-height: 1.02;
+            letter-spacing: 0;
+        }
+
+        .student {
+            flex: 0 0 auto;
+            padding: 14px 18px;
+            color: var(--cream);
+            background: var(--navy);
+            border-radius: 2px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .student strong {
+            display: block;
+            color: #f7bd8c;
+            font-size: 23px;
+        }
+
+        .intro {
+            display: flex;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 30px 0 24px;
+        }
+
+        .intro p {
+            max-width: 650px;
+            margin: 0;
+            color: var(--muted);
+            font-size: 17px;
+            line-height: 1.8;
+        }
+
+        .count {
+            white-space: nowrap;
+            color: var(--blue);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .works {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 18px;
+        }
+
+        .work {
+            display: flex;
+            min-height: 210px;
+            grid-column: span 2;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px;
+            color: var(--navy);
+            text-decoration: none;
+            background: rgba(255, 250, 242, 0.9);
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            box-shadow: 0 10px 28px rgba(23, 42, 70, 0.07);
+            transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+        }
+
+        .work:hover,
+        .work:focus-visible {
+            transform: translateY(-6px);
+            border-color: var(--orange);
+            box-shadow: 0 16px 34px rgba(23, 42, 70, 0.14);
+            outline: none;
+        }
+
+        .work-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        .number {
+            color: var(--orange);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 36px;
+            line-height: 1;
+        }
+
+        .topic {
+            padding: 5px 8px;
+            color: var(--blue);
+            background: #eaf3f6;
+            border-radius: 2px;
+            font-size: 12px;
+        }
+
+        .work h2 {
+            margin: 28px 0 7px;
+            font-size: 20px;
+        }
+
+        .work p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .open {
+            align-self: flex-end;
+            margin-top: 22px;
+            color: var(--orange);
+            font-size: 24px;
+        }
+
+        .prompt {
+            margin: 42px 0 0;
+            padding: 20px 24px;
+            color: var(--muted);
+            background: rgba(255, 250, 242, 0.72);
+            border-left: 4px solid var(--blue);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        footer {
+            margin-top: 22px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        @media (max-width: 720px) {
+            .page {
+                width: min(100% - 28px, 520px);
+                padding-top: 20px;
+            }
+
+            header,
+            .intro {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            header {
+                gap: 24px;
+                padding-bottom: 30px;
+            }
+
+            .works {
+                grid-template-columns: 1fr;
+            }
+
+            .work {
+                grid-column: auto;
+                min-height: 170px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <div>
+                <p class="kicker">ADVANCED WEB DESIGN / CLASS PRACTICE</p>
+                <h1>高级网页设计<br>课堂实践</h1>
+            </div>
+            <div class="student">
+                学生
+                <strong>秦梓焱</strong>
+            </div>
+        </header>
+
+        <section class="intro">
+            <p>这里收录本目录下的全部网页练习。从 HTML 基础结构到表单，再到 CSS 选择器、动画与媒体查询，接着到 JavaScript 程序结构、贴吧网页元素设计与图像解决方案，最后到 JSON 展示与接口数据（fetch）应用，按课堂实践顺序浏览每一个页面。</p>
+            <span class="count">18 个实践页面</span>
+        </section>
+
+        <nav class="works" aria-label="课堂实践页面">
+            <a class="work" href="2-1.html">
+                <span class="work-top"><span class="number">02-1</span><span class="topic">HTML</span></span>
+                <span><h2>HTML 元素</h2><p>文本、标题、列表与基础标签</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="2-2.html">
+                <span class="work-top"><span class="number">02-2</span><span class="topic">HTML</span></span>
+                <span><h2>超链接与图片</h2><p>链接、图片和页面跳转</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="3-1.html">
+                <span class="work-top"><span class="number">03-1</span><span class="topic">FORM</span></span>
+                <span><h2>HTML 表单</h2><p>输入框、单选框与提交控件</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="3-2.html">
+                <span class="work-top"><span class="number">03-2</span><span class="topic">CSS</span></span>
+                <span><h2>CSS 选择器</h2><p>样式规则与选择器基础</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="4-1%20css2.html">
+                <span class="work-top"><span class="number">04-1</span><span class="topic">CSS</span></span>
+                <span><h2>CSS 进阶</h2><p>群组、后代与层叠选择器</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="6-1.html">
+                <span class="work-top"><span class="number">06-1</span><span class="topic">FLEX</span></span>
+                <span><h2>弹性盒子布局</h2><p>flex 换行、居中与子项伸缩</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="6-2.html">
+                <span class="work-top"><span class="number">06-2</span><span class="topic">FLEX</span></span>
+                <span><h2>图文列表布局</h2><p>标题与“更多”按钮的弹性对齐</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="8-1%20css3%E9%80%89%E6%8B%A9%E5%99%A8.html">
+                <span class="work-top"><span class="number">08-1</span><span class="topic">CSS3</span></span>
+                <span><h2>CSS3 选择器</h2><p>12 个小盒子演示各类选择器</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="10-1.html">
+                <span class="work-top"><span class="number">10-1</span><span class="topic">ANIMATION</span></span>
+                <span><h2>盒子背景色动画</h2><p>4 色循环 + 6 种附加动画</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="10-2.html">
+                <span class="work-top"><span class="number">10-2</span><span class="topic">ANIMATION</span></span>
+                <span><h2>CSS 幻灯片</h2><p>位置动画切换图片</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="10-3.html">
+                <span class="work-top"><span class="number">10-3</span><span class="topic">MEDIA</span></span>
+                <span><h2>媒体查询</h2><p>viewport 变化切换背景色</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="15-2.html">
+                <span class="work-top"><span class="number">15-2</span><span class="topic">JS</span></span>
+                <span><h2>JavaScript 程序结构</h2><p>条件分支与循环结构演示</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="tieba.html">
+                <span class="work-top"><span class="number">16</span><span class="topic">PROJECT</span></span>
+                <span><h2>贴吧网页元素</h2><p>导航、上图下文卡片与左图右文列表</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="图像解决方案/tieba_nav.html">
+                <span class="work-top"><span class="number">17</span><span class="topic">ICON</span></span>
+                <span><h2>图像解决方案</h2><p>字体图标 + SVG 自适应下导航</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="17-1.html">
+                <span class="work-top"><span class="number">17-1</span><span class="topic">JSON</span></span>
+                <span><h2>展示 JSON</h2><p>字符串、格式化高亮、键值表格与校验工具</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="17-2.html">
+                <span class="work-top"><span class="number">17-2</span><span class="topic">FETCH</span></span>
+                <span><h2>跨域接口数据</h2><p>fetch 请狗狗接口，展示 JSON 与图片</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="17-3.html">
+                <span class="work-top"><span class="number">17-3</span><span class="topic">FETCH</span></span>
+                <span><h2>商品列表</h2><p>dummyjson 前 8 件商品卡片</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="17-3-detail.html?id=1">
+                <span class="work-top"><span class="number">17-3D</span><span class="topic">FETCH</span></span>
+                <span><h2>商品详情</h2><p>按地址栏 id 取单个商品</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+        </nav>
+
+        <blockquote class="prompt">“创建一个新页面，包括本目录下的所有网页的超链接，使用原生代码，不使用cdn，新页面名称为index.html，主题为秦梓焱的《高级网页设计》课堂实践，美化页面，页面中包括本提示词。”</blockquote>
+        <footer>秦梓焱 · 《高级网页设计》课堂实践</footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10-3 全屏盒子 · 媒体查询背景色变化</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ========== 全屏盒子：随 viewport 宽度变化背景颜色 ========== */
+    .an_fullscreen {
+      width: 100vw;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      color: #fff;
+      background-color: #0f766e;   /* 默认（最小屏）：青绿色 */
+      transition: background-color .45s ease, background-image .45s ease;
+    }
+
+    .an_title {
+      font-size: clamp(1.6rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+    .an_name {
+      font-size: clamp(1.3rem, 3.5vw, 2.1rem);
+      font-weight: 800;
+      margin-top: .5rem;
+      letter-spacing: .3em;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, .35);
+    }
+    .an_hint {
+      margin-top: 1rem;
+      font-size: clamp(.9rem, 1.6vw, 1.05rem);
+      opacity: .92;
+    }
+
+    /* 当前断点提示：用伪元素 content 在不同媒体查询下切换文字（纯 CSS） */
+    .an_bp {
+      margin-top: 1.75rem;
+      padding: .55rem 1.2rem;
+      border: 1px solid rgba(255, 255, 255, .55);
+      border-radius: 999px;
+      font-size: .95rem;
+      background: rgba(0, 0, 0, .18);
+    }
+    .an_bp::after { content: "小屏 < 600px ｜ 背景 #0f766e"; }
+
+    /* 返回首页 */
+    .an_back {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      padding: .4rem .9rem;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, .35);
+      border: 1px solid rgba(255, 255, 255, .4);
+      color: #fff;
+      text-decoration: none;
+      font-size: .88rem;
+      font-weight: 700;
+    }
+    .an_back:hover { background: rgba(0, 0, 0, .55); }
+
+    /* ================= media query 媒体查询 ================= */
+    @media (min-width: 600px) {
+      .an_fullscreen { background-color: #1d4ed8; }
+      .an_bp::after { content: "中屏 600px ~ 899px ｜ 背景 #1d4ed8"; }
+    }
+    @media (min-width: 900px) {
+      .an_fullscreen { background-color: #7c3aed; }
+      .an_bp::after { content: "大屏 900px ~ 1199px ｜ 背景 #7c3aed"; }
+    }
+    @media (min-width: 1200px) {
+      .an_fullscreen { background-color: #db2777; }
+      .an_bp::after { content: "超大屏 ≥ 1200px ｜ 背景 #db2777"; }
+    }
+
+    /* 大屏 + 横屏时再叠一层渐变，体现 media query 的组合条件 */
+    @media (min-width: 900px) and (orientation: landscape) {
+      .an_fullscreen {
+        background-image: linear-gradient(135deg, rgba(0, 0, 0, .38), rgba(0, 0, 0, 0));
+      }
+    }
+
+    /* 深色偏好时降低亮度，体现 prefers-color-scheme */
+    @media (prefers-color-scheme: dark) {
+      .an_hint { opacity: .8; }
+    }
+  </style>
+</head>
+<body>
+  <div class="an_fullscreen">
+    <h1 class="an_title">全屏盒子 · 媒体查询背景色</h1>
+    <p class="an_name">秦梓焱</p>
+    <p class="an_hint">拖动改变浏览器窗口宽度（viewport），背景颜色会随之变化</p>
+    <p class="an_bp"></p>
+  </div>
+
+  <a class="an_back" href="index.html">← 返回首页</a>
+</body>
+</html>

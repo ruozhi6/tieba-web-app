@@ -1,0 +1,9 @@
+﻿# 个人作业提交包（不随站点发布）
+*.docx
+*.zip
+
+# 系统 / 编辑器杂项
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log

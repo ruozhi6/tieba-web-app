@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>贴吧 · 图像解决方案｜字体图标 + SVG 下导航</title>
+    <meta name="author" content="24001010401 秦梓焱">
+    <meta name="description" content="《高级网页设计I》图像解决方案：贴吧移动端自适应下导航，4 枚自建字体图标 + 1 枚内联 SVG 发布按钮。">
+    <style>
+        /* ============================================================
+           图像解决方案 · 贴吧移动端下导航
+           学号：24001010401  姓名：秦梓焱  班级：24004班
+           技术：自建字体图标 + 内联 SVG + Flex/Grid 自适应
+           命名：所有 class / id 均以 an_ 开头
+           ============================================================ */
+
+        @font-face {
+            font-family: "an_tieba_icons";
+            src: url("fonts/an_tieba_icons.ttf") format("truetype");
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            --an_blue: #3d5afe;
+            --an_blue_deep: #2440c9;
+            --an_ink: #1b2333;
+            --an_muted: #7d8798;
+            --an_line: #e8ecf4;
+            --an_bg: #f4f6fb;
+            --an_orange: #ff7a45;
+            --an_icon_font: "an_tieba_icons";
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            min-height: 100%;
+        }
+
+        body {
+            color: #fff;
+            background:
+                radial-gradient(circle at 16% 12%, rgba(61, 90, 254, 0.28), transparent 30%),
+                radial-gradient(circle at 86% 78%, rgba(255, 122, 69, 0.18), transparent 28%),
+                #0d1424;
+            font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, p, figure, dl, dd {
+            margin: 0;
+        }
+
+        ul, ol {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        input, button {
+            font: inherit;
+        }
+
+        :focus-visible {
+            outline: 3px solid rgba(255, 255, 255, 0.62);
+            outline-offset: 3px;
+        }
+
+        .an_sr_only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .an_skip {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 200;
+            padding: 9px 14px;
+            color: #fff;
+            background: var(--an_blue);
+            border-radius: 9px;
+            transform: translateY(-160%);
+            transition: transform 160ms ease;
+        }
+
+        .an_skip:focus {
+            transform: translateY(0);
+        }
+
+        /* ---------- 桌面端说明区 ---------- */
+
+        .an_stage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 84px;
+            min-height: 100dvh;
+            padding: 44px;
+        }
+
+        .an_intro {
+            flex: 0 0 380px;
+            width: 380px;
+        }
+
+        .an_kicker {
+            color: #8fa3ff;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 3.2px;
+        }
+
+        .an_intro h1 {
+            margin: 16px 0 18px;
+            font-size: 66px;
+            font-weight: 800;
+            letter-spacing: -2px;
+            line-height: 1.02;
+        }
+
+        .an_intro h1 span {
+            color: #ffb48a;
+        }
+
+        .an_intro_text {
+            color: rgba(255, 255, 255, 0.66);
+            font-size: 14px;
+            line-height: 1.95;
+        }
+
+        .an_tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        .an_tags span {
+            padding: 6px 11px;
+            color: #c8d3ff;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            font-size: 11px;
+        }
+
+        .an_specs {
+            display: grid;
+            gap: 11px;
+            margin-top: 30px;
+        }
+
+        .an_specs > div {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 18px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .an_specs dt {
+            color: rgba(255, 255, 255, 0.42);
+            font-size: 11px;
+        }
+
+        .an_specs dd {
+            color: #dfe6ff;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 11px;
+            text-align: right;
+        }
+
+        .an_student {
+            margin-top: 28px;
+            color: rgba(255, 255, 255, 0.36);
+            font-size: 11px;
+            letter-spacing: 1.2px;
+        }
+
+        /* ---------- 手机壳 ---------- */
+
+        .an_phone_wrap {
+            position: relative;
+            flex: 0 0 auto;
+        }
+
+        .an_phone_wrap::before {
+            position: absolute;
+            top: 8%;
+            left: 50%;
+            width: 430px;
+            height: 76%;
+            background: radial-gradient(ellipse at center, rgba(61, 90, 254, 0.34), transparent 68%);
+            border-radius: 50%;
+            content: "";
+            filter: blur(34px);
+            transform: translateX(-50%);
+        }
+
+        .an_phone {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            width: 390px;
+            height: min(800px, calc(100dvh - 88px));
+            overflow: hidden;
+            color: var(--an_ink);
+            background: var(--an_bg);
+            border-radius: 40px;
+            box-shadow:
+                0 42px 90px rgba(0, 0, 0, 0.56),
+                0 0 0 7px rgba(255, 255, 255, 0.09),
+                0 0 0 8px rgba(255, 255, 255, 0.04);
+        }
+
+        /* ---------- 手机状态栏 / 顶栏 ---------- */
+
+        .an_statusbar {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 34px;
+            padding: 0 22px 5px;
+            color: #1b2333;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .an_status_icons {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #1b2333;
+        }
+
+        .an_status_icons svg {
+            display: block;
+        }
+
+        .an_appbar {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 10px;
+            padding: 2px 14px 10px;
+        }
+
+        .an_brand {
+            display: inline-flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .an_brand_mark {
+            display: grid;
+            width: 30px;
+            height: 30px;
+            place-items: center;
+            color: #fff;
+            background: linear-gradient(145deg, #5b7cff, var(--an_blue_deep));
+            border-radius: 9px;
+            box-shadow: 0 5px 12px rgba(61, 90, 254, 0.28);
+            font-size: 14px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .an_brand_name {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .an_search {
+            display: flex;
+            flex: 1 1 auto;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            height: 34px;
+            padding: 0 10px;
+            color: #8b95a7;
+            background: #eef1f8;
+            border: 1px solid transparent;
+            border-radius: 999px;
+        }
+
+        .an_search:focus-within {
+            background: #fff;
+            border-color: rgba(61, 90, 254, 0.4);
+        }
+
+        .an_search svg {
+            flex: 0 0 auto;
+        }
+
+        .an_search input {
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 100%;
+            padding: 0;
+            color: var(--an_ink);
+            background: transparent;
+            border: 0;
+            outline: 0;
+            font-size: 12px;
+        }
+
+        .an_search input::placeholder {
+            color: #9aa3b2;
+        }
+
+        .an_avatar {
+            display: grid;
+            flex: 0 0 auto;
+            width: 30px;
+            height: 30px;
+            place-items: center;
+            color: #fff;
+            background: linear-gradient(145deg, #ff9a6b, var(--an_orange));
+            border: 2px solid #fff;
+            border-radius: 50%;
+            box-shadow: 0 3px 9px rgba(255, 122, 69, 0.26);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* ---------- 频道 Tab ---------- */
+
+        .an_channel_tabs {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 18px;
+            padding: 2px 16px 12px;
+            border-bottom: 1px solid rgba(27, 35, 51, 0.04);
+        }
+
+        .an_channel {
+            position: relative;
+            padding-bottom: 6px;
+            color: #7d8798;
+            font-size: 13px;
+        }
+
+        .an_channel.an_is_active {
+            color: var(--an_ink);
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .an_channel.an_is_active::after {
+            position: absolute;
+            right: 50%;
+            bottom: 0;
+            width: 18px;
+            height: 3px;
+            background: var(--an_blue);
+            border-radius: 3px;
+            content: "";
+            transform: translateX(50%);
+        }
+
+        .an_channel_extra {
+            margin-left: auto;
+            padding: 4px 9px;
+            color: var(--an_blue);
+            background: #eef2ff;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        /* ---------- 内容区 ---------- */
+
+        .an_feed {
+            flex: 1 1 auto;
+            min-height: 0;
+            padding: 12px 14px 16px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: none;
+        }
+
+        .an_feed::-webkit-scrollbar {
+            display: none;
+        }
+
+        .an_hero_card {
+            position: relative;
+            padding: 18px;
+            overflow: hidden;
+            color: #fff;
+            background:
+                radial-gradient(circle at 84% 18%, rgba(255, 255, 255, 0.18), transparent 30%),
+                linear-gradient(135deg, #1b2a6b, #2440c9 58%, #3d5afe);
+            border-radius: 18px;
+            box-shadow: 0 12px 24px rgba(36, 64, 201, 0.22);
+        }
+
+        .an_hero_card::after {
+            position: absolute;
+            right: -54px;
+            bottom: -96px;
+            width: 220px;
+            height: 220px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            content: "";
+        }
+
+        .an_card_kicker {
+            color: #b9c6ff;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 2.2px;
+        }
+
+        .an_hero_card h2 {
+            position: relative;
+            z-index: 1;
+            margin: 9px 0 7px;
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            line-height: 1.38;
+        }
+
+        .an_hero_card > p {
+            position: relative;
+            z-index: 1;
+            color: rgba(255, 255, 255, 0.66);
+            font-size: 10px;
+        }
+
+        .an_hero_faces {
+            display: flex;
+            align-items: center;
+            margin-top: 17px;
+        }
+
+        .an_hero_faces span {
+            display: grid;
+            width: 23px;
+            height: 23px;
+            margin-left: -6px;
+            place-items: center;
+            color: #fff;
+            background: linear-gradient(145deg, #8aa2ff, #3d5afe);
+            border: 2px solid #2b43be;
+            border-radius: 50%;
+            font-size: 8px;
+            font-weight: 700;
+        }
+
+        .an_hero_faces span:first-child {
+            margin-left: 0;
+        }
+
+        .an_hero_faces span:last-child {
+            width: auto;
+            padding: 0 8px;
+            background: rgba(255, 255, 255, 0.14);
+            border-color: transparent;
+            border-radius: 999px;
+            font-size: 8px;
+        }
+
+        .an_post_card {
+            margin-top: 12px;
+            padding: 14px;
+            background: #fff;
+            border: 1px solid var(--an_line);
+            border-radius: 16px;
+        }
+
+        .an_post_head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .an_post_avatar {
+            display: grid;
+            flex: 0 0 auto;
+            width: 28px;
+            height: 28px;
+            place-items: center;
+            color: #fff;
+            background: linear-gradient(145deg, #8aa2ff, #3d5afe);
+            border-radius: 50%;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .an_post_avatar.an_is_warm {
+            background: linear-gradient(145deg, #ffb27a, #ff7a45);
+        }
+
+        .an_post_avatar.an_is_green {
+            background: linear-gradient(145deg, #5ee0b5, #10b981);
+        }
+
+        .an_post_meta {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .an_post_meta strong {
+            display: block;
+            overflow: hidden;
+            font-size: 11px;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .an_post_meta span {
+            color: #9aa3b2;
+            font-size: 9px;
+        }
+
+        .an_post_tag {
+            margin-left: 4px;
+            padding: 1px 5px;
+            color: var(--an_blue);
+            background: #eef2ff;
+            border-radius: 4px;
+            font-size: 9px;
+        }
+
+        .an_post_card h3 {
+            margin: 10px 0 5px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.1px;
+            line-height: 1.5;
+        }
+
+        .an_post_card > p {
+            color: var(--an_muted);
+            font-size: 11px;
+            line-height: 1.65;
+        }
+
+        .an_post_media {
+            margin: 10px 0 8px;
+            overflow: hidden;
+            background: #e9edf5;
+            border-radius: 10px;
+            aspect-ratio: 16 / 9;
+        }
+
+        .an_post_media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .an_post_foot {
+            display: flex;
+            gap: 14px;
+            color: #9aa3b2;
+            font-size: 10px;
+        }
+
+        .an_like {
+            color: #e06a3e;
+        }
+
+        .an_end {
+            margin: 18px 0 4px;
+            color: #a6aebc;
+            font-size: 10px;
+            letter-spacing: 0.4px;
+            text-align: center;
+        }
+
+        /* ---------- 下导航：字体图标 + SVG ---------- */
+
+        .an_bottom_nav {
+            position: relative;
+            z-index: 5;
+            display: grid;
+            flex: 0 0 auto;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            align-items: end;
+            height: 72px;
+            padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+            background: rgba(255, 255, 255, 0.97);
+            border-top: 1px solid var(--an_line);
+            box-shadow: 0 -8px 24px rgba(27, 35, 51, 0.06);
+        }
+
+        .an_nav_item {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 3px;
+            min-width: 0;
+            padding: 0 0 2px;
+            color: #8b95a7;
+            font-size: 10px;
+            line-height: 1;
+            transition: color 160ms ease;
+        }
+
+        .an_nav_item:hover,
+        .an_nav_item.an_is_active {
+            color: var(--an_blue);
+        }
+
+        .an_icon {
+            font-family: var(--an_icon_font);
+            font-size: 24px;
+            font-style: normal;
+            font-weight: 400;
+            line-height: 1;
+            transition: transform 160ms ease;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .an_nav_item:hover .an_icon {
+            transform: translateY(-2px);
+        }
+
+        .an_icon_home::before {
+            content: "\e900";
+        }
+
+        .an_icon_explore::before {
+            content: "\e901";
+        }
+
+        .an_icon_chat::before {
+            content: "\e902";
+        }
+
+        .an_icon_person::before {
+            content: "\e903";
+        }
+
+        .an_icon_search::before {
+            content: "\e904";
+        }
+
+        .an_icon_bell::before {
+            content: "\e905";
+        }
+
+        .an_icon_heart::before {
+            content: "\e906";
+        }
+
+        .an_nav_publish {
+            justify-content: flex-end;
+        }
+
+        .an_publish_btn {
+            display: grid;
+            width: 52px;
+            height: 52px;
+            margin-top: -24px;
+            place-items: center;
+            color: #fff;
+            background: linear-gradient(145deg, #5b7cff, var(--an_blue_deep));
+            border: 4px solid #fff;
+            border-radius: 50%;
+            box-shadow: 0 8px 18px rgba(61, 90, 254, 0.32);
+            transition: transform 160ms ease, box-shadow 160ms ease;
+        }
+
+        .an_nav_publish:hover .an_publish_btn {
+            box-shadow: 0 12px 24px rgba(61, 90, 254, 0.4);
+            transform: translateY(-3px);
+        }
+
+        .an_publish_svg {
+            display: block;
+            width: 23px;
+            height: 23px;
+        }
+
+        .an_nav_publish > span:last-child {
+            margin-top: 1px;
+        }
+
+        .an_badge {
+            position: absolute;
+            top: 0;
+            right: calc(50% - 18px);
+            min-width: 14px;
+            height: 14px;
+            padding: 0 4px;
+            color: #fff;
+            background: #ff5a5f;
+            border: 1.5px solid #fff;
+            border-radius: 999px;
+            font-size: 8px;
+            font-weight: 700;
+            line-height: 11px;
+            text-align: center;
+        }
+
+        /* ---------- 响应式 ---------- */
+
+        @media (max-width: 1120px) {
+            .an_stage {
+                gap: 44px;
+                padding: 30px;
+            }
+
+            .an_intro {
+                flex-basis: 320px;
+                width: 320px;
+            }
+
+            .an_intro h1 {
+                font-size: 52px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .an_stage {
+                gap: 24px;
+                padding: 20px;
+            }
+
+            .an_intro {
+                flex-basis: 270px;
+                width: 270px;
+            }
+
+            .an_intro h1 {
+                font-size: 42px;
+            }
+
+            .an_intro_text {
+                font-size: 12px;
+            }
+
+            .an_specs {
+                display: none;
+            }
+
+            .an_phone {
+                width: 360px;
+            }
+        }
+
+        @media (max-width: 760px) {
+            body {
+                background: var(--an_bg);
+            }
+
+            .an_stage {
+                display: block;
+                min-height: 100dvh;
+                padding: 0;
+            }
+
+            .an_intro {
+                display: none;
+            }
+
+            .an_phone_wrap {
+                width: 100%;
+                height: 100dvh;
+            }
+
+            .an_phone_wrap::before {
+                display: none;
+            }
+
+            .an_phone {
+                width: 100%;
+                height: 100dvh;
+                max-height: none;
+                border-radius: 0;
+                box-shadow: none;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .an_icon {
+                font-size: 22px;
+            }
+
+            .an_nav_item {
+                font-size: 9px;
+            }
+
+            .an_publish_btn {
+                width: 46px;
+                height: 46px;
+                margin-top: -20px;
+                border-width: 3px;
+            }
+
+            .an_publish_svg {
+                width: 20px;
+                height: 20px;
+            }
+
+            .an_appbar {
+                gap: 7px;
+                padding-right: 10px;
+                padding-left: 10px;
+            }
+
+            .an_brand_name {
+                display: none;
+            }
+
+            .an_search input::placeholder {
+                color: transparent;
+            }
+
+            .an_channel_tabs {
+                gap: 13px;
+                padding-right: 12px;
+                padding-left: 12px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 学号：24001010401  姓名：秦梓焱  班级：24004班 -->
+    <a class="an_skip" href="#an_feed">跳到主要内容</a>
+
+    <div class="an_stage">
+        <aside class="an_intro" aria-label="项目说明">
+            <p class="an_kicker">IMAGE SOLUTION / LAB 02</p>
+            <h1>贴吧<br><span>下导航</span></h1>
+            <p class="an_intro_text">把 5 个入口收进一条 100% 自适应的底栏：4 枚自建字体图标 + 1 枚内联 SVG 发布按钮，固定于手机壳底部，内容区独立滚动。</p>
+            <div class="an_tags" aria-label="技术要点">
+                <span>字体图标 ×4</span>
+                <span>内联 SVG ×1</span>
+                <span>320–768px</span>
+            </div>
+            <dl class="an_specs">
+                <div><dt>字体文件</dt><dd>an_tieba_icons.ttf</dd></div>
+                <div><dt>图标数量</dt><dd>7 枚 / PUA E900–E906</dd></div>
+                <div><dt>导航宽度</dt><dd>flex: 1; width: 100%</dd></div>
+                <div><dt>固定方式</dt><dd>手机壳内底栏固定</dd></div>
+            </dl>
+            <p class="an_student">24001010401 秦梓焱 · 24004班</p>
+        </aside>
+
+        <div class="an_phone_wrap">
+            <div class="an_phone">
+                <div class="an_statusbar" aria-hidden="true">
+                    <span>9:41</span>
+                    <span class="an_status_icons">
+                        <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><rect x="0" y="7" width="2.5" height="4" rx="0.7"/><rect x="4" y="5" width="2.5" height="6" rx="0.7"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="0.7"/><rect x="12" y="0" width="2.5" height="11" rx="0.7"/></svg>
+                        <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M1.5 4.2a9 9 0 0 1 12 0"/><path d="M4 6.7a5.6 5.6 0 0 1 7 0"/><circle cx="7.5" cy="9.3" r="0.8" fill="currentColor" stroke="none"/></svg>
+                        <svg width="20" height="11" viewBox="0 0 20 11" fill="none" stroke="currentColor"><rect x="0.6" y="0.6" width="16" height="9.8" rx="2.2"/><rect x="2.4" y="2.4" width="11" height="6.2" rx="1" fill="currentColor" stroke="none"/><path d="M18.6 4v3" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    </span>
+                </div>
+
+                <header class="an_appbar">
+                    <a class="an_brand" href="../index.html" aria-label="返回课程首页">
+                        <span class="an_brand_mark" aria-hidden="true">贴</span>
+                        <span class="an_brand_name">贴吧</span>
+                    </a>
+                    <form class="an_search" role="search" action="#" method="get">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="6.5"></circle>
+                            <path d="m16 16 4 4"></path>
+                        </svg>
+                        <label class="an_sr_only" for="an_search_input">搜索贴吧、帖子</label>
+                        <input id="an_search_input" name="kw" type="search" placeholder="搜索贴吧、帖子">
+                    </form>
+                    <a class="an_avatar" href="#an_bottom_nav" aria-label="秦梓焱的个人中心">秦</a>
+                </header>
+
+                <nav class="an_channel_tabs" aria-label="内容频道">
+                    <a class="an_channel an_is_active" href="#an_feed">推荐</a>
+                    <a class="an_channel" href="#an_feed">热门</a>
+                    <a class="an_channel" href="#an_feed">关注</a>
+                    <a class="an_channel_extra" href="#an_feed">签到 +5</a>
+                </nav>
+
+                <main class="an_feed" id="an_feed">
+                    <section class="an_hero_card" aria-labelledby="an_hero_title">
+                        <p class="an_card_kicker">TODAY / 今日热榜</p>
+                        <h2 id="an_hero_title">你手机里最舍不得删的一张照片</h2>
+                        <p>2.8 万人正在讨论 · 摄影吧</p>
+                        <div class="an_hero_faces" aria-hidden="true">
+                            <span>林</span><span>柚</span><span>满</span><span>+2.8w</span>
+                        </div>
+                    </section>
+
+                    <article class="an_post_card">
+                        <header class="an_post_head">
+                            <span class="an_post_avatar" aria-hidden="true">林</span>
+                            <div class="an_post_meta">
+                                <strong>林间有风 <span class="an_post_tag">摄影吧</span></strong>
+                                <span>2 分钟前 · 来自 摄影吧</span>
+                            </div>
+                        </header>
+                        <h3>第一次用胶片拍城市夜景，附上全部参数和踩坑记录</h3>
+                        <p>ISO 400、F2.8、曝光 8 秒，三脚架一定要稳。顺便聊聊冲扫店怎么选……</p>
+                        <figure class="an_post_media">
+                            <img src="img/an_post_city.jpg" alt="城市夜景缩略图" width="480" height="360">
+                        </figure>
+                        <footer class="an_post_foot">
+                            <span class="an_like">♡ 326</span>
+                            <span>128 回复</span>
+                            <span>1.2 万浏览</span>
+                        </footer>
+                    </article>
+
+                    <article class="an_post_card">
+                        <header class="an_post_head">
+                            <span class="an_post_avatar an_is_warm" aria-hidden="true">柚</span>
+                            <div class="an_post_meta">
+                                <strong>阿柚在路上 <span class="an_post_tag">旅行吧</span></strong>
+                                <span>18 分钟前 · 来自 旅行吧</span>
+                            </div>
+                        </header>
+                        <h3>整理了 12 个适合周末短途的宝藏小城，人少景美</h3>
+                        <p>从江浙沪到川渝，交通、住宿和两日路线都整理好了，可直接抄作业……</p>
+                        <figure class="an_post_media">
+                            <img src="img/an_post_travel.jpg" alt="山峦与日落缩略图" width="480" height="360">
+                        </figure>
+                        <footer class="an_post_foot">
+                            <span class="an_like">♡ 214</span>
+                            <span>96 回复</span>
+                            <span>8632 浏览</span>
+                        </footer>
+                    </article>
+
+                    <article class="an_post_card">
+                        <header class="an_post_head">
+                            <span class="an_post_avatar an_is_green" aria-hidden="true">满</span>
+                            <div class="an_post_meta">
+                                <strong>小满的厨房 <span class="an_post_tag">美食吧</span></strong>
+                                <span>1 小时前 · 来自 美食吧</span>
+                            </div>
+                        </header>
+                        <h3>一人食也要认真：15 分钟快手晚餐合集</h3>
+                        <p>冰箱里常见的食材，搭配出 7 天不重样的晚餐，附采购清单……</p>
+                        <figure class="an_post_media">
+                            <img src="img/an_post_food.jpg" alt="餐碗缩略图" width="480" height="360">
+                        </figure>
+                        <footer class="an_post_foot">
+                            <span class="an_like">♡ 189</span>
+                            <span>73 回复</span>
+                            <span>6541 浏览</span>
+                        </footer>
+                    </article>
+
+                    <p class="an_end">已经到底啦 · 去发现更多兴趣吧</p>
+                </main>
+
+                <nav class="an_bottom_nav" id="an_bottom_nav" aria-label="底部导航">
+                    <a class="an_nav_item an_is_active" href="#an_feed" aria-current="page">
+                        <i class="an_icon an_icon_home" aria-hidden="true"></i>
+                        <span>首页</span>
+                    </a>
+                    <a class="an_nav_item" href="#an_feed">
+                        <i class="an_icon an_icon_explore" aria-hidden="true"></i>
+                        <span>进吧</span>
+                    </a>
+                    <a class="an_nav_item an_nav_publish" href="#an_feed" aria-label="发布新帖">
+                        <span class="an_publish_btn">
+                            <svg class="an_publish_svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                                <path d="M12 5v14M5 12h14"></path>
+                            </svg>
+                        </span>
+                        <span>发布</span>
+                    </a>
+                    <a class="an_nav_item an_nav_msg" href="#an_feed">
+                        <i class="an_icon an_icon_chat" aria-hidden="true"></i>
+                        <span>消息</span>
+                        <b class="an_badge" aria-label="3 条未读消息">3</b>
+                    </a>
+                    <a class="an_nav_item" href="#an_feed">
+                        <i class="an_icon an_icon_person" aria-hidden="true"></i>
+                        <span>我的</span>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

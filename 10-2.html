@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10-2 基于 CSS animation 的幻灯片 · 秦梓焱</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #0b1020;
+      --an_panel: #101830;
+      --an_border: #2b2545;
+      --an_text: #e5eaf2;
+      --an_muted: #8fa3bf;
+      --an_accent: #38bdf8;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--an_bg);
+      color: var(--an_text);
+      line-height: 1.7;
+      padding: 2rem;
+    }
+    .an_wrap { max-width: 780px; margin: 0 auto; }
+    .an_h1 { font-size: 1.9rem; }
+    .an_sub { color: var(--an_muted); margin-bottom: 2rem; }
+    .an_sub strong { color: var(--an_accent); }
+    .an_section {
+      background: var(--an_panel);
+      border: 1px solid var(--an_border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+    .an_section h2 { color: var(--an_accent); font-size: 1.15rem; margin-bottom: .35rem; }
+    .an_note { color: var(--an_muted); font-size: .9rem; margin-bottom: 1.25rem; }
+    .an_back {
+      display: inline-block;
+      color: var(--an_accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .an_back:hover { text-decoration: underline; }
+
+    /* ============================================================
+       核心：图片切换使用「位置动画」——整条轨道左右平移，
+       而不是改变 opacity（透明度）。
+       ============================================================ */
+    @keyframes an_slide_move {
+      0%,  28% { transform: translateX(0); }
+      33%, 61% { transform: translateX(-33.3333%); }
+      66%, 94% { transform: translateX(-66.6666%); }
+      100%     { transform: translateX(0); }
+    }
+
+    .an_viewport {
+      overflow: hidden;
+      border-radius: .9rem;
+      border: 1px solid var(--an_border);
+      background: #0d1428;
+    }
+    .an_track {
+      display: flex;
+      width: 300%;
+      animation: an_slide_move 12s ease-in-out infinite;
+    }
+    /* 鼠标悬停暂停，便于观察 */
+    .an_viewport:hover .an_track { animation-play-state: paused; }
+
+    /* ---------- 基础版：上图下文 ---------- */
+    .an_slide {
+      flex: 0 0 33.3333%;
+      width: 33.3333%;
+    }
+    .an_slide img {
+      display: block;
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+    .an_caption {
+      padding: .85rem 1.1rem;
+      background: #131c33;
+      border-top: 1px solid var(--an_border);
+    }
+    .an_caption h3 { font-size: 1.02rem; color: var(--an_accent); }
+    .an_caption p { font-size: .9rem; color: var(--an_muted); }
+
+    /* ---------- 扩展版：文字叠加在图片上（半透明黑底白字） ---------- */
+    .an_slide_overlay {
+      flex: 0 0 33.3333%;
+      width: 33.3333%;
+      position: relative;
+    }
+    .an_slide_overlay img {
+      display: block;
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+    }
+    .an_overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: .9rem 1.15rem;
+      background: rgba(0, 0, 0, .6);   /* 半透明黑底 */
+      color: #fff;                      /* 白字 */
+      backdrop-filter: blur(2px);
+    }
+    .an_overlay h3 { font-size: 1.05rem; }
+    .an_overlay p { font-size: .88rem; opacity: .88; }
+
+    /* 底部指示圆点（纯装饰，用位置动画错开出现） */
+    .an_dots { display: flex; gap: .45rem; justify-content: center; margin-top: .9rem; }
+    .an_dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #3b4a6b;
+      animation: an_dot_blink 12s ease-in-out infinite;
+    }
+    .an_dot:nth-child(2) { animation-delay: 4s; }
+    .an_dot:nth-child(3) { animation-delay: 8s; }
+    @keyframes an_dot_blink {
+      0%, 28%   { background: var(--an_accent); }
+      33%, 100% { background: #3b4a6b; }
+    }
+  </style>
+</head>
+<body>
+  <div class="an_wrap">
+    <h1 class="an_h1">10-2 · 基于 CSS animation 的幻灯片</h1>
+    <p class="an_sub">作者：<strong>秦梓焱</strong> · 纯 CSS 实现，图片切换为「位置动画」而非透明度变化</p>
+
+    <!-- ============ 基础版：上图下文 ============ -->
+    <section class="an_section">
+      <h2>基础版：上图下文</h2>
+      <p class="an_note">
+        三张图片横向排列在一条 300% 宽的轨道上，<code>@keyframes an_slide_move</code>
+        平移整条轨道来切换图片（<code>translateX</code>），全程不改变 <code>opacity</code>。
+      </p>
+      <div class="an_viewport">
+        <div class="an_track">
+          <figure class="an_slide">
+            <img src="img/1.jpg" alt="第一张图片 1.jpg">
+            <figcaption class="an_caption">
+              <h3>第一张 · img/1.jpg</h3>
+              <p>图片在上，文字在下（上图下文结构）。</p>
+            </figcaption>
+          </figure>
+          <figure class="an_slide">
+            <img src="img/2.jpg" alt="第二张图片 2.jpg">
+            <figcaption class="an_caption">
+              <h3>第二张 · img/2.jpg</h3>
+              <p>由秦梓焱制作，CSS animation 自动轮播。</p>
+            </figcaption>
+          </figure>
+          <figure class="an_slide">
+            <img src="img/3.jpg" alt="第三张图片 3.jpg">
+            <figcaption class="an_caption">
+              <h3>第三张 · img/3.jpg</h3>
+              <p>切换靠轨道位移动画，不是淡入淡出。</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="an_dots">
+        <span class="an_dot"></span>
+        <span class="an_dot"></span>
+        <span class="an_dot"></span>
+      </div>
+    </section>
+
+    <!-- ============ 扩展版：文字在图片上 ============ -->
+    <section class="an_section">
+      <h2>扩展：文字叠加在图片上（半透明黑底白字）</h2>
+      <p class="an_note">
+        说明文字用 <code>position: absolute</code> 覆盖在图片底部，
+        背景为 <code>rgba(0, 0, 0, .6)</code> 半透明黑，文字为白色；
+        图片切换依旧使用位置动画。
+      </p>
+      <div class="an_viewport">
+        <div class="an_track">
+          <div class="an_slide_overlay">
+            <img src="img/1.jpg" alt="第一张图片 1.jpg">
+            <div class="an_overlay">
+              <h3>第一张 · 图片上叠字</h3>
+              <p>半透明黑底 + 白色文字</p>
+            </div>
+          </div>
+          <div class="an_slide_overlay">
+            <img src="img/2.jpg" alt="第二张图片 2.jpg">
+            <div class="an_overlay">
+              <h3>第二张 · 秦梓焱</h3>
+              <p>文字直接压在图片之上</p>
+            </div>
+          </div>
+          <div class="an_slide_overlay">
+            <img src="img/3.jpg" alt="第三张图片 3.jpg">
+            <div class="an_overlay">
+              <h3>第三张 · 位置动画切换</h3>
+              <p>轨道平移，非透明度变化</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <a class="an_back" href="index.html">← 返回首页</a>
+  </div>
+</body>
+</html>

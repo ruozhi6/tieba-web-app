@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10-1 盒子背景色动画（纯 CSS animation）</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #0b1020;
+      --an_panel: #101830;
+      --an_border: #2b2545;
+      --an_text: #e5eaf2;
+      --an_muted: #8fa3bf;
+      --an_accent: #f472b6;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--an_bg);
+      color: var(--an_text);
+      line-height: 1.7;
+      padding: 2rem;
+    }
+    .an_wrap { max-width: 900px; margin: 0 auto; }
+    .an_h1 { font-size: 1.9rem; }
+    .an_sub { color: var(--an_muted); margin-bottom: 2rem; }
+    .an_section {
+      background: var(--an_panel);
+      border: 1px solid var(--an_border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+    .an_section h2 { color: var(--an_accent); font-size: 1.15rem; margin-bottom: .35rem; }
+    .an_note { color: var(--an_muted); font-size: .9rem; margin-bottom: 1.25rem; }
+    .an_back {
+      display: inline-block;
+      color: var(--an_accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .an_back:hover { text-decoration: underline; }
+
+    /* ========== 主体要求：一个盒子，背景颜色随着时间变化，4 种颜色 ========== */
+    @keyframes an_color_cycle {
+      0%   { background-color: #ff6b6b; }   /* 1 红 */
+      25%  { background-color: #ffd93d; }   /* 2 黄 */
+      50%  { background-color: #4ecdc4; }   /* 3 青 */
+      75%  { background-color: #6c5ce7; }   /* 4 紫 */
+      100% { background-color: #ff6b6b; }   /* 回到红，无缝循环 */
+    }
+    .an_box {
+      width: 260px;
+      height: 260px;
+      margin: 0 auto;
+      border-radius: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, .45);
+      /* 动画方式：animation 名称 / 时长 / 缓动 / 无限循环 */
+      animation: an_color_cycle 8s ease-in-out infinite;
+    }
+
+    /* ========== 扩展：附加其他动画 ========== */
+    .an_grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+    }
+    .an_card {
+      height: 130px;
+      border-radius: .9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .9rem;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+    }
+
+    /* 扩展 1：上下浮动 */
+    @keyframes an_float {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-14px); }
+    }
+    .an_float { animation: an_float 2s ease-in-out infinite; }
+
+    /* 扩展 2：旋转 */
+    @keyframes an_spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    .an_spin {
+      animation: an_spin 4s linear infinite;
+      background: linear-gradient(135deg, #f472b6, #a855f7);
+    }
+
+    /* 扩展 3：缩放脉冲 */
+    @keyframes an_pulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.16); }
+    }
+    .an_pulse {
+      animation: an_pulse 1.6s ease-in-out infinite;
+      background: linear-gradient(135deg, #34d399, #059669);
+    }
+
+    /* 扩展 4：圆角变形（方块变圆） */
+    @keyframes an_morph {
+      0%, 100% { border-radius: .9rem; }
+      50%      { border-radius: 50%; }
+    }
+    .an_morph {
+      animation: an_morph 3s ease-in-out infinite;
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+    }
+
+    /* 扩展 5：阴影呼吸 */
+    @keyframes an_glow {
+      0%, 100% { box-shadow: 0 0 0 rgba(244, 114, 182, 0); }
+      50%      { box-shadow: 0 0 34px rgba(244, 114, 182, .95); }
+    }
+    .an_glow {
+      animation: an_glow 2.4s ease-in-out infinite;
+      background: linear-gradient(135deg, #818cf8, #4f46e5);
+    }
+
+    /* 扩展 6：渐变流动（背景位置动画） */
+    @keyframes an_gradient {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    .an_gradient {
+      background: linear-gradient(90deg, #22d3ee, #a855f7, #f472b6, #22d3ee);
+      background-size: 200% 100%;
+      animation: an_gradient 5s linear infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="an_wrap">
+    <h1 class="an_h1">10-1 · 盒子背景色动画</h1>
+    <p class="an_sub">动画方式：纯 CSS <code>@keyframes</code> + <code>animation</code>，不使用 JavaScript</p>
+
+    <section class="an_section">
+      <h2>主体要求：背景颜色随着时间变化（4 种颜色）</h2>
+      <p class="an_note">
+        <code>@keyframes an_color_cycle</code> 让盒子在 8 秒内依次经过
+        红 → 黄 → 青 → 紫 四种颜色，并首尾相接无限循环。
+      </p>
+      <div class="an_box">4 色背景动画</div>
+    </section>
+
+    <section class="an_section">
+      <h2>扩展：附加其他动画</h2>
+      <p class="an_note">6 个盒子分别演示 浮动 / 旋转 / 缩放 / 圆角变形 / 阴影呼吸 / 渐变流动</p>
+      <div class="an_grid">
+        <div class="an_card an_float">① 上下浮动</div>
+        <div class="an_card an_spin">② 旋转</div>
+        <div class="an_card an_pulse">③ 缩放脉冲</div>
+        <div class="an_card an_morph">④ 圆角变形</div>
+        <div class="an_card an_glow">⑤ 阴影呼吸</div>
+        <div class="an_card an_gradient">⑥ 渐变流动</div>
+      </div>
+    </section>
+
+    <a class="an_back" href="index.html">← 返回首页</a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,296 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>17-1 展示 JSON · 高级网页设计</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #0f172a;
+      --an_panel: #1e293b;
+      --an_panel2: #172033;
+      --an_border: #334155;
+      --an_accent: #38bdf8;
+      --an_orange: #f59e0b;
+      --an_ok: #34d399;
+      --an_text: #e2e8f0;
+      --an_muted: #94a3b8;
+      --an_code: #020617;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 85% 0%, rgba(56, 189, 248, .12), transparent 45%), var(--an_bg);
+      color: var(--an_text);
+      line-height: 1.65;
+      padding: 4.5rem 1.25rem 3rem;
+    }
+    .an_back {
+      position: fixed; top: 1rem; left: 1rem;
+      padding: .45rem 1rem; border-radius: 999px;
+      background: rgba(15, 23, 42, .85); border: 1px solid var(--an_border);
+      color: var(--an_accent); text-decoration: none;
+      font-size: .88rem; font-weight: 700; backdrop-filter: blur(6px);
+    }
+    .an_back:hover { background: var(--an_panel); }
+
+    .an_wrap { max-width: 1040px; margin: 0 auto; }
+    .an_header { text-align: center; margin-bottom: 2rem; }
+    .an_header h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); color: var(--an_accent); }
+    .an_sub { color: var(--an_muted); margin-top: .4rem; }
+    .an_author { margin-top: .5rem; font-weight: 700; letter-spacing: .2em; color: var(--an_orange); font-size: .85rem; }
+
+    .an_grid { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+    .an_panel {
+      background: var(--an_panel); border: 1px solid var(--an_border);
+      border-radius: .9rem; padding: 1rem 1.15rem;
+    }
+    .an_panel h2 { font-size: 1rem; color: var(--an_accent); margin-bottom: .35rem; }
+    .an_panel h2 small { color: var(--an_muted); font-weight: 400; font-size: .8rem; margin-left: .4rem; }
+    .an_desc { color: var(--an_muted); font-size: .84rem; margin-bottom: .7rem; }
+
+    .an_code {
+      background: var(--an_code); border: 1px solid var(--an_border);
+      border-radius: .6rem; padding: .8rem .9rem; overflow: auto;
+      font-family: Consolas, "Courier New", monospace; font-size: .82rem;
+      line-height: 1.6; white-space: pre; max-height: 340px;
+    }
+    .an_one { white-space: pre-wrap; word-break: break-all; }
+
+    /* 语法高亮 */
+    .an_k { color: #7dd3fc; }      /* key */
+    .an_s { color: #86efac; }      /* string */
+    .an_n { color: #fbbf24; }      /* number */
+    .an_b { color: #f472b6; }      /* boolean / null */
+    .an_p { color: #64748b; }      /* 标点 */
+
+    table.an_table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    table.an_table th, table.an_table td {
+      border-bottom: 1px solid var(--an_border);
+      padding: .45rem .5rem; text-align: left; vertical-align: top;
+    }
+    table.an_table th { color: var(--an_muted); font-weight: 600; width: 34%; }
+    table.an_table td code { color: var(--an_ok); font-family: Consolas, monospace; }
+    .an_type { color: var(--an_orange); font-size: .76rem; margin-left: .35rem; }
+
+    .an_row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin-bottom: .7rem; }
+    .an_btn {
+      background: var(--an_accent); color: #0b1220; border: 0; border-radius: .5rem;
+      padding: .48rem 1rem; font-size: .9rem; font-weight: 800; cursor: pointer;
+    }
+    .an_btn:hover { filter: brightness(1.1); }
+    .an_btn:active { transform: translateY(1px); }
+    .an_btn.an_ghost { background: transparent; color: var(--an_accent); border: 1px solid var(--an_accent); }
+
+    textarea.an_editor {
+      width: 100%; min-height: 190px; resize: vertical;
+      background: var(--an_code); color: var(--an_text);
+      border: 1px solid var(--an_border); border-radius: .6rem;
+      padding: .7rem .8rem; font-family: Consolas, "Courier New", monospace;
+      font-size: .82rem; line-height: 1.6;
+    }
+    textarea.an_editor:focus { outline: 2px solid var(--an_accent); outline-offset: 1px; }
+
+    .an_msg { margin-top: .55rem; font-size: .84rem; min-height: 1.3rem; }
+    .an_ok { color: var(--an_ok); }
+    .an_bad { color: #f87171; }
+
+    .an_notes { margin: .2rem 0 0 1.1rem; color: var(--an_muted); font-size: .84rem; }
+    .an_notes li { margin-bottom: .3rem; }
+    .an_notes b { color: var(--an_text); }
+
+    .an_footer { margin: 2rem auto 0; text-align: center; color: #64748b; font-size: .82rem; }
+    @media (max-width: 520px) {
+      .an_grid { grid-template-columns: 1fr; }
+      .an_code { font-size: .76rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="an_back" href="index.html">&larr; 返回首页</a>
+
+  <div class="an_wrap">
+    <header class="an_header">
+      <h1>展示 JSON</h1>
+      <p class="an_sub">JSON 字符串 &middot; 格式化高亮 &middot; 键值表格 &middot; 校验小工具</p>
+      <p class="an_author">秦梓焱</p>
+    </header>
+
+    <div class="an_grid">
+      <section class="an_panel">
+        <h2>1. 原始 JSON 字符串<small>JSON.stringify 后的单行文本</small></h2>
+        <p class="an_desc">JS 对象必须先转成字符串才能显示、传输、存文件。</p>
+        <div class="an_code an_one" id="an_raw"></div>
+      </section>
+
+      <section class="an_panel">
+        <h2>2. 格式化展示<small>缩进 2 个空格 + 语法高亮</small></h2>
+        <p class="an_desc">JSON.stringify(数据, null, 2) 把同一份数据排成可读的多行结构。</p>
+        <div class="an_code" id="an_pretty"></div>
+      </section>
+
+      <section class="an_panel">
+        <h2>3. 键值表格<small>遍历 JSON 的每个字段</small></h2>
+        <p class="an_desc">for...in 取出键名，typeof 判断值类型，数组再用 join 拼成一串。</p>
+        <table class="an_table">
+          <thead><tr><th>字段 key</th><th>值 value / 类型</th></tr></thead>
+          <tbody id="an_tbody"></tbody>
+        </table>
+      </section>
+
+      <section class="an_panel">
+        <h2>4. JSON 校验 / 格式化工具<small>试试改坏它</small></h2>
+        <p class="an_desc">粘贴任意 JSON 到下面，点按钮校验（JSON.parse）并格式化输出。</p>
+        <textarea class="an_editor" id="an_input" spellcheck="false"></textarea>
+        <div class="an_row" style="margin-top:.6rem">
+          <button class="an_btn" id="an_check" type="button">校验并格式化</button>
+          <button class="an_btn an_ghost" id="an_reset" type="button">恢复示例</button>
+        </div>
+        <div class="an_msg" id="an_msg"></div>
+        <div class="an_code" id="an_out" style="max-height:220px"></div>
+      </section>
+
+      <section class="an_panel" style="grid-column: 1 / -1">
+        <h2>5. 一张图看懂 JSON 的写法</h2>
+        <ul class="an_notes">
+          <li>键名必须用<b>双引号</b>包起来：<code>{"name":"秦梓焱"}</code>，单引号和不加引号都会报错。</li>
+          <li>值只能是：字符串、数字、布尔值 true / false、null、对象 {}、数组 [] —— <b>没有</b> 函数、日期、undefined、注释。</li>
+          <li>数组用方括号 <code>[ ]</code>，对象用花括号 <code>{ }</code>，最后一项后面<b>不能</b>多写逗号。</li>
+          <li>页面拿到的是<strong>字符串</strong>，要先用 <code>JSON.parse()</code> 转成对象才能取属性；反过来用 <code>JSON.stringify()</code> 变成字符串。</li>
+        </ul>
+      </section>
+    </div>
+
+    <footer class="an_footer">17-1 &middot; JSON 展示 &middot; 原生 HTML + CSS + JavaScript，不使用任何第三方库</footer>
+  </div>
+
+  <script>
+    /* ============ 0. 一份示例数据（JS 对象） ============ */
+    var an_data = {
+      student: "秦梓焱",
+      lesson: "17-1 展示 JSON",
+      date: "2026-11-02",
+      finished: true,
+      score: null,
+      tags: ["JSON", "fetch", "原生 JS"],
+      practice: {
+        pages: 4,
+        api: "https://dummyjson.com/products?limit=8",
+        crossover: true
+      }
+    };
+
+    /* ============ 1. 单行 JSON 字符串 ============ */
+    var an_rawText = JSON.stringify(an_data);
+
+    /* ============ 2. 格式化 + 高亮 ============ */
+    function an_escape(an_str) {
+      return an_str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    /* 用正则给格式化后的 JSON 上色：按 token 顺序匹配，避免破坏已插入的标签 */
+    function an_highlight(an_text) {
+      return an_escape(an_text).replace(
+        /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|[{}[\],])/g,
+        function (an_match) {
+          var an_cls = "an_n";
+          if (/^"/.test(an_match)) {
+            an_cls = /:$/.test(an_match) ? "an_k" : "an_s";
+          } else if (/true|false|null/.test(an_match)) {
+            an_cls = "an_b";
+          } else if (/^[{}[\],]$/.test(an_match)) {
+            an_cls = "an_p";
+          }
+          return '<span class="' + an_cls + '">' + an_match + "</span>";
+        }
+      );
+    }
+
+    /* ============ 3. 渲染到页面 ============ */
+    function an_typeOf(an_value) {
+      if (an_value === null) return "null";
+      if (Array.isArray(an_value)) return "array";
+      return typeof an_value;
+    }
+
+    function an_cellText(an_value) {
+      var an_kind = an_typeOf(an_value);
+      if (an_kind === "array") {
+        return "<code>" + an_escape(JSON.stringify(an_value)) + "</code>";
+      }
+      if (an_kind === "object") {
+        return "<code>" + an_escape(JSON.stringify(an_value)) + "</code>";
+      }
+      if (an_kind === "string") {
+        return "<code>\u201c" + an_escape(an_value) + "\u201d</code>";
+      }
+      return "<code>" + an_escape(String(an_value)) + "</code>";
+    }
+
+    function an_buildTable(an_obj) {
+      var an_body = document.getElementById("an_tbody");
+      an_body.innerHTML = "";
+      for (var an_key in an_obj) {
+        if (!Object.prototype.hasOwnProperty.call(an_obj, an_key)) continue;
+        var an_tr = document.createElement("tr");
+        var an_th = document.createElement("th");
+        an_th.textContent = an_key;
+        var an_td = document.createElement("td");
+        an_td.innerHTML = an_cellText(an_obj[an_key]) +
+          '<span class="an_type">' + an_typeOf(an_obj[an_key]) + "</span>";
+        an_tr.appendChild(an_th);
+        an_tr.appendChild(an_td);
+        an_body.appendChild(an_tr);
+      }
+    }
+
+    /* ============ 4. 校验工具 ============ */
+    var an_input = document.getElementById("an_input");
+    var an_msg = document.getElementById("an_msg");
+    var an_out = document.getElementById("an_out");
+
+    function an_showResult(an_text, an_isOk) {
+      an_out.innerHTML = an_isOk ? an_highlight(an_text) : an_escape(an_text);
+    }
+
+    function an_check() {
+      var an_source = an_input.value.trim();
+      if (!an_source) {
+        an_msg.className = "an_msg an_bad";
+        an_msg.textContent = "请先粘贴一段 JSON 文本。";
+        return;
+      }
+      try {
+        var an_parsed = JSON.parse(an_source);
+        var an_pretty = JSON.stringify(an_parsed, null, 2);
+        an_msg.className = "an_msg an_ok";
+        an_msg.textContent = "JSON 合法：解析成功，根类型是 " + an_typeOf(an_parsed) + "。";
+        an_showResult(an_pretty, true);
+      } catch (an_err) {
+        an_msg.className = "an_msg an_bad";
+        an_msg.textContent = "解析失败：" + an_err.message;
+        an_showResult(an_source, false);
+      }
+    }
+
+    /* ============ 5. 初始化 ============ */
+    document.getElementById("an_raw").innerHTML = an_highlight(an_rawText);
+    document.getElementById("an_pretty").innerHTML = an_highlight(JSON.stringify(an_data, null, 2));
+    an_buildTable(an_data);
+
+    an_input.value = JSON.stringify(an_data, null, 2);
+    an_showResult(JSON.stringify(an_data, null, 2), true);
+    an_msg.className = "an_msg an_ok";
+    an_msg.textContent = "示例 JSON 已载入，可直接修改后校验。";
+
+    document.getElementById("an_check").addEventListener("click", an_check);
+    document.getElementById("an_reset").addEventListener("click",
+      function () {
+        an_input.value = JSON.stringify(an_data, null, 2);
+        an_check();
+      });
+  </script>
+</body>
+</html>
+

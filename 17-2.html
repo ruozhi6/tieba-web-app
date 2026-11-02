@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>17-2 fetch 跨域接口 · 高级网页设计</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #0f172a;
+      --an_panel: #1e293b;
+      --an_border: #334155;
+      --an_accent: #38bdf8;
+      --an_orange: #f59e0b;
+      --an_ok: #34d399;
+      --an_bad: #f87171;
+      --an_text: #e2e8f0;
+      --an_muted: #94a3b8;
+      --an_code: #020617;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 12% 0%, rgba(245, 158, 11, .13), transparent 42%), var(--an_bg);
+      color: var(--an_text); line-height: 1.65; padding: 4.5rem 1.25rem 3rem;
+    }
+    .an_back {
+      position: fixed; top: 1rem; left: 1rem; padding: .45rem 1rem; border-radius: 999px;
+      background: rgba(15, 23, 42, .85); border: 1px solid var(--an_border);
+      color: var(--an_accent); text-decoration: none; font-size: .88rem; font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+    .an_back:hover { background: var(--an_panel); }
+
+    .an_wrap { max-width: 1040px; margin: 0 auto; }
+    .an_header { text-align: center; margin-bottom: 1.8rem; }
+    .an_header h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); color: var(--an_accent); }
+    .an_sub { color: var(--an_muted); margin-top: .4rem; }
+    .an_author { margin-top: .5rem; font-weight: 700; letter-spacing: .2em; color: var(--an_orange); font-size: .85rem; }
+
+    .an_bar {
+      display: flex; gap: .6rem; flex-wrap: wrap; align-items: center;
+      background: var(--an_panel); border: 1px solid var(--an_border);
+      border-radius: .9rem; padding: .9rem 1rem; margin-bottom: 1.1rem;
+    }
+    .an_input {
+      flex: 1 1 340px; min-width: 240px;
+      background: var(--an_code); border: 1px solid var(--an_border); color: var(--an_text);
+      border-radius: .5rem; padding: .5rem .75rem; font-size: .88rem;
+      font-family: Consolas, "Courier New", monospace;
+    }
+    .an_input:focus { outline: 2px solid var(--an_accent); outline-offset: 1px; }
+    .an_btn {
+      background: var(--an_accent); color: #0b1220; border: 0; border-radius: .5rem;
+      padding: .5rem 1.05rem; font-size: .9rem; font-weight: 800; cursor: pointer;
+    }
+    .an_btn:hover { filter: brightness(1.1); }
+    .an_btn:active { transform: translateY(1px); }
+    .an_btn:disabled { opacity: .55; cursor: progress; }
+    .an_btn.an_ghost { background: transparent; color: var(--an_accent); border: 1px solid var(--an_accent); }
+
+    .an_grid { display: grid; gap: 1.1rem; grid-template-columns: 1.05fr 1fr; }
+    .an_panel {
+      background: var(--an_panel); border: 1px solid var(--an_border);
+      border-radius: .9rem; padding: 1rem 1.15rem; min-width: 0;
+    }
+    .an_panel h2 { font-size: 1rem; color: var(--an_accent); margin-bottom: .35rem; }
+    .an_panel h2 small { color: var(--an_muted); font-weight: 400; font-size: .8rem; margin-left: .4rem; }
+    .an_desc { color: var(--an_muted); font-size: .84rem; margin-bottom: .7rem; }
+
+    .an_status { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .7rem; }
+    .an_pill {
+      font-size: .78rem; padding: .22rem .6rem; border-radius: 999px;
+      border: 1px solid var(--an_border); color: var(--an_muted);
+      font-family: Consolas, monospace;
+    }
+    .an_pill.an_ok { color: #06281e; background: var(--an_ok); border-color: var(--an_ok); font-weight: 800; }
+    .an_pill.an_bad { color: #2a0a0a; background: var(--an_bad); border-color: var(--an_bad); font-weight: 800; }
+    .an_pill.an_wait { color: #3b2503; background: var(--an_orange); border-color: var(--an_orange); font-weight: 800; }
+
+    .an_code {
+      background: var(--an_code); border: 1px solid var(--an_border); border-radius: .6rem;
+      padding: .75rem .85rem; overflow: auto; max-height: 330px;
+      font-family: Consolas, "Courier New", monospace; font-size: .8rem;
+      line-height: 1.6; white-space: pre-wrap; word-break: break-word; color: var(--an_text);
+    }
+    .an_k { color: #7dd3fc; }
+    .an_s { color: #86efac; }
+    .an_n { color: #fbbf24; }
+    .an_b { color: #f472b6; }
+    .an_p { color: #64748b; }
+
+    .an_pic {
+      display: block; width: 100%; min-height: 180px; border-radius: .6rem;
+      border: 1px solid var(--an_border); background: var(--an_code);
+      object-fit: cover;
+    }
+    .an_kv { display: grid; grid-template-columns: 96px 1fr; gap: .3rem .7rem; font-size: .86rem; margin-top: .8rem; }
+    .an_kv dt { color: var(--an_muted); }
+    .an_kv dd { color: var(--an_text); word-break: break-all; font-family: Consolas, monospace; font-size: .82rem; }
+    .an_kv dd.an_big { font-family: inherit; font-size: .86rem; }
+
+    .an_notes { margin: .2rem 0 0 1.1rem; color: var(--an_muted); font-size: .84rem; }
+    .an_notes li { margin-bottom: .35rem; }
+    .an_notes b { color: var(--an_text); }
+    code.an_inline { color: var(--an_ok); font-family: Consolas, monospace; font-size: .84em; }
+
+    .an_footer { margin: 2rem auto 0; text-align: center; color: #64748b; font-size: .82rem; }
+    @media (max-width: 860px) {
+      .an_grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a class="an_back" href="index.html">&larr; 返回首页</a>
+
+  <div class="an_wrap">
+    <header class="an_header">
+      <h1>fetch 获取跨域接口数据</h1>
+      <p class="an_sub">原生 fetch &middot; async / await &middot; 状态码与错误处理 &middot; 结果渲染</p>
+      <p class="an_author">秦梓焱</p>
+    </header>
+
+    <div class="an_bar">
+      <input class="an_input" id="an_url" type="text" spellcheck="false"
+             value="https://dog.ceo/api/breeds/image/random"
+             aria-label="接口地址">
+      <button class="an_btn" id="an_fetch" type="button">发起请求</button>
+      <button class="an_btn an_ghost" id="an_404" type="button">试试 404 接口</button>
+    </div>
+
+    <div class="an_grid">
+      <section class="an_panel">
+        <h2>响应内容<small>res.text() 原样拿到，再 JSON.parse</small></h2>
+        <div class="an_status" id="an_status">
+          <span class="an_pill">待请求</span>
+        </div>
+        <div class="an_code" id="an_json">点击「发起请求」，这里显示接口返回的 JSON。</div>
+      </section>
+
+      <section class="an_panel">
+        <h2>解析结果<small>把 JSON 字段取出来渲染成页面</small></h2>
+        <p class="an_desc">这个接口返回 <code class="an_inline">{"status":"success","message":"图片地址"}</code>，所以把 message 放进 img 的 src。</p>
+        <img class="an_pic" id="an_img" alt="接口返回的图片" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='260'%3E%3Crect width='400' height='260' fill='%23020617'/%3E%3Ctext x='200' y='136' fill='%2394a3b8' font-size='14' text-anchor='middle' font-family='sans-serif'%3E等待接口数据%3C/text%3E%3C/svg%3E">
+        <dl class="an_kv">
+          <dt>status</dt><dd id="an_k_status">—</dd>
+          <dt>message</dt><dd id="an_k_message">—</dd>
+          <dt>请求地址</dt><dd id="an_k_url">—</dd>
+          <dt>耗时</dt><dd id="an_k_time">—</dd>
+        </dl>
+      </section>
+
+      <section class="an_panel" style="grid-column: 1 / -1">
+        <h2>要点笔记</h2>
+        <ul class="an_notes">
+          <li><b>fetch 返回的是 Promise</b>，用 <code class="an_inline">await</code> 拿到的第一个对象是响应，不是数据；数据还要 <code class="an_inline">await res.text()</code> 或 <code class="an_inline">res.json()</code> 一次。</li>
+          <li><b>404 / 500 不会进 catch</b>：fetch 只在网络层失败（断网、域名不存在）时 reject，所以要自己判断 <code class="an_inline">res.ok</code>，否则会把错误页当成正常数据。</li>
+          <li><b>跨域能成功是因为对方服务器返回了 CORS 响应头</b>（<code class="an_inline">Access-Control-Allow-Origin</code>）；不是 fetch 的功劳，随便找个不给跨域头的接口一样会被浏览器拦住。</li>
+          <li><b>本地双击打开（file://）也算跨域</b>，Origin 是 null；调试时用 http 服务器打开更贴近真实环境。</li>
+          <li>示例接口：<code class="an_inline">https://dog.ceo/api/breeds/image/random</code>，每次请求返回一只随机狗狗的照片。</li>
+        </ul>
+      </section>
+    </div>
+
+    <footer class="an_footer">17-2 &middot; fetch 跨域接口 &middot; 原生 HTML + CSS + JavaScript，不使用任何第三方库</footer>
+  </div>
+
+  <script>
+    /* ============ 元素引用 ============ */
+    var an_urlInput = document.getElementById("an_url");
+    var an_fetchBtn = document.getElementById("an_fetch");
+    var an_404Btn = document.getElementById("an_404");
+    var an_statusBox = document.getElementById("an_status");
+    var an_jsonBox = document.getElementById("an_json");
+    var an_img = document.getElementById("an_img");
+    var an_kStatus = document.getElementById("an_k_status");
+    var an_kMessage = document.getElementById("an_k_message");
+    var an_kUrl = document.getElementById("an_k_url");
+    var an_kTime = document.getElementById("an_k_time");
+
+    var AN_TIMEOUT = 10000;   /* 10 秒超时 */
+
+    /* ============ 工具函数 ============ */
+    function an_escape(an_str) {
+      return String(an_str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function an_highlight(an_text) {
+      return an_escape(an_text).replace(
+        /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|[{}[\],])/g,
+        function (an_match) {
+          var an_cls = "an_n";
+          if (/^"/.test(an_match)) {
+            an_cls = /:$/.test(an_match) ? "an_k" : "an_s";
+          } else if (/true|false|null/.test(an_match)) {
+            an_cls = "an_b";
+          } else if (/^[{}[\],]$/.test(an_match)) {
+            an_cls = "an_p";
+          }
+          return '<span class="' + an_cls + '">' + an_match + "</span>";
+        }
+      );
+    }
+
+    function an_pill(an_text, an_kind) {
+      an_statusBox.innerHTML = '<span class="an_pill ' + (an_kind || "") + '">' + an_escape(an_text) + "</span>";
+    }
+
+    function an_setLoading(an_flag) {
+      an_fetchBtn.disabled = an_flag;
+      an_404Btn.disabled = an_flag;
+      an_fetchBtn.textContent = an_flag ? "请求中…" : "发起请求";
+    }
+
+    /* ============ 核心：fetch 请求 ============ */
+    async function an_request(an_target) {
+      an_urlInput.value = an_target;
+      an_setLoading(true);
+      an_pill("请求中…", "an_wait");
+      an_jsonBox.textContent = "正在请求 " + an_target;
+
+      var an_start = performance.now();
+      var an_ctrl = new AbortController();
+      var an_timer = setTimeout(function () { an_ctrl.abort(); }, AN_TIMEOUT);
+
+      try {
+        /* 第一个 await：拿到响应对象（还只是个头，没有正文） */
+        var an_res = await fetch(an_target, { signal: an_ctrl.signal });
+        /* 第二个 await：读取正文文本 */
+        var an_text = await an_res.text();
+        var an_cost = (performance.now() - an_start).toFixed(0);
+
+        an_kUrl.textContent = an_target;
+        an_kTime.textContent = an_cost + " ms";
+
+        /* HTTP 状态码不 ok（404/500…）要自己处理 */
+        if (!an_res.ok) {
+          an_pill("HTTP " + an_res.status + " " + an_res.statusText, "an_bad");
+          an_jsonBox.innerHTML = an_text ? an_highlight(an_text) : "（响应正文为空）";
+          an_kStatus.textContent = an_res.status;
+          an_kMessage.textContent = "请求失败，没有可展示的数据";
+          an_img.src = "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='260'%3E%3Crect width='400' height='260' fill='%23020617'/%3E%3Ctext x='200' y='136' fill='%23f87171' font-size='15' text-anchor='middle' font-family='sans-serif'%3E接口返回 %E2%9C%97%3C/text%3E%3C/svg%3E";
+          return;
+        }
+
+        /* 解析 JSON：这里接口返回 {"message": "...", "status": "success"} */
+        var an_data = JSON.parse(an_text);
+        an_pill("HTTP " + an_res.status + " OK", "an_ok");
+        an_jsonBox.innerHTML = an_highlight(JSON.stringify(an_data, null, 2));
+
+        an_kStatus.textContent = an_data.status !== undefined ? an_data.status : "（无 status 字段）";
+
+        /* 不同接口字段不同，这里兼容 message / url 两种常见写法 */
+        var an_pic = an_data.message || an_data.url || "";
+        an_kMessage.textContent = an_pic || "（无图片字段）";
+        if (an_pic) {
+          an_img.src = an_pic;
+          an_img.alt = "接口返回的图片";
+        }
+      } catch (an_err) {
+        var an_reason = an_err.name === "AbortError"
+          ? "请求超过 " + (AN_TIMEOUT / 1000) + " 秒，已超时取消"
+          : "网络或跨域失败：" + an_err.message;
+        an_pill("请求失败", "an_bad");
+        an_jsonBox.textContent = an_reason;
+        an_kStatus.textContent = "—";
+        an_kMessage.textContent = an_reason;
+        an_kUrl.textContent = an_target;
+        an_kTime.textContent = "—";
+      } finally {
+        clearTimeout(an_timer);
+        an_setLoading(false);
+      }
+    }
+
+    /* ============ 事件绑定 ============ */
+    an_fetchBtn.addEventListener("click", function () {
+      an_request(an_urlInput.value.trim() || "https://dog.ceo/api/breeds/image/random");
+    });
+
+    an_404Btn.addEventListener("click", function () {
+      /* dog.ceo 里不存在的品种，会返回 404，用来演示 res.ok 判断 */
+      an_request("https://dog.ceo/api/breed/an_no_such_breed/images");
+    });
+
+    an_urlInput.addEventListener("keydown", function (an_e) {
+      if (an_e.key === "Enter") {
+        an_fetchBtn.click();
+      }
+    });
+
+    /* 页面打开先自动请求一次 */
+    an_request(an_urlInput.value);
+  </script>
+</body>
+</html>

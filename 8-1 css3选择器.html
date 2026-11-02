@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>12个小盒子 · 小巧简洁</title>
+  <style>
+    /* 全局重置 & 柔和的背景 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #f5f7fa 0%, #e9edf5 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      padding: 1.5rem;
+    }
+
+    /* 网格容器：12个小盒子，3行4列 (桌面) */
+    .box-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;             /* 间距小巧 */
+      max-width: 700px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.3);  /* 极淡的底衬 */
+      padding: 1.2rem;
+      border-radius: 2.5rem;
+      box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.08);
+      backdrop-filter: blur(3px);
+    }
+
+    /* 每个小盒子的样式 —— 比常规更小，更精致 */
+    .box {
+      aspect-ratio: 1 / 1;          /* 保持正方形，让盒子看起来更小巧 */
+      width: 100%;
+      background: #ffffff;
+      border-radius: 1.2rem;        /* 圆润但不过分 */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 500;
+      font-size: 1.1rem;
+      color: #2d4059;
+      box-shadow: 
+        0 4px 8px -4px rgba(0, 0, 0, 0.06),
+        0 2px 6px -2px rgba(0, 0, 0, 0.03),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.8),
+        inset 0 1px 2px rgba(255, 255, 255, 0.9);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      /* 每个盒子内部数字用小字号更显精致 */
+      font-size: 0.95rem;
+    }
+
+    /* 给盒子微妙的渐变色 —— 每个都略有不同但整体和谐 */
+    .box:nth-child(1) { background: #fefefe; }
+    .box:nth-child(2) { background: #fdfdfe; }
+    .box:nth-child(3) { background: #fcfdff; }
+    .box:nth-child(4) { background: #fcfcfe; }
+    .box:nth-child(5) { background: #fbfcfe; }
+    .box:nth-child(6) { background: #fafbfd; }
+    .box:nth-child(7) { background: #f9fafd; }
+    .box:nth-child(8) { background: #f8fafc; }
+    .box:nth-child(9) { background: #f7f9fc; }
+    .box:nth-child(10) { background: #f6f8fb; }
+    .box:nth-child(11) { background: #f5f7fa; }
+    .box:nth-child(12) { background: #f4f6fa; }
+
+    /* 悬停微微上浮 + 更明显的阴影(但依然轻盈) */
+    .box:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 
+        0 12px 18px -10px rgba(0, 0, 0, 0.12),
+        0 6px 10px -6px rgba(0, 0, 0, 0.05),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.9),
+        inset 0 1px 2px rgba(255, 255, 255, 1);
+      background: #ffffff;
+    }
+
+    /* 给每个盒子一个柔和的文字颜色，有细微变化 */
+    .box span {
+      color: #1e2b3a;
+      opacity: 0.75;
+      font-weight: 450;
+      letter-spacing: 0.3px;
+    }
+
+    /* 调整一下盒子内部文字，也可以不显示数字，但为了直观保留 */
+    .box::after {
+      content: attr(data-label);
+    }
+    /* 如果不想用data-label也可以直接用文本，但这里用伪元素更干净 */
+    .box {
+      position: relative;
+      /* 去掉实际文字，用data-label或伪元素都可以，我们使用data-label属性来展示1~12 */
+    }
+    .box span {
+      display: none;  /* 隐藏实际文本，用伪元素显示数字 */
+    }
+    /* 为了可访问性保留文字，但视觉上使用伪元素+data-label */
+    .box::before {
+      content: attr(data-label);
+      font-size: 1rem;
+      font-weight: 500;
+      color: #2a3b4c;
+      opacity: 0.7;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .box:hover::before {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+
+    /* 响应式：小屏幕变成3列，让盒子仍然保持小尺寸 */
+    @media (max-width: 550px) {
+      .box-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.7rem;
+        padding: 1rem;
+        border-radius: 2rem;
+      }
+      .box {
+        border-radius: 1rem;
+      }
+      .box::before {
+        font-size: 0.9rem;
+      }
+    }
+
+    /* 再小一点变成2列，盒子更显小巧 */
+    @media (max-width: 380px) {
+      .box-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.6rem;
+        padding: 0.9rem;
+      }
+      .box {
+        border-radius: 0.9rem;
+      }
+      .box::before {
+        font-size: 0.85rem;
+      }
+    }
+
+    /* 细微的装饰：给每个盒子加点微妙的边缘光 */
+    .box {
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    /* 保持整体轻盈 */
+    .box-grid {
+      transition: all 0.2s;
+    }
+  </style>
+</head>
+<body>
+  <div class="box-grid">
+    <!-- 12个盒子，使用 data-label 属性显示数字 (从1到12) -->
+    <div class="box" data-label="1"><span>1</span></div>
+    <div class="box" data-label="2"><span>2</span></div>
+    <div class="box" data-label="3"><span>3</span></div>
+    <div class="box" data-label="4"><span>4</span></div>
+    <div class="box" data-label="5"><span>5</span></div>
+    <div class="box" data-label="6"><span>6</span></div>
+    <div class="box" data-label="7"><span>7</span></div>
+    <div class="box" data-label="8"><span>8</span></div>
+    <div class="box" data-label="9"><span>9</span></div>
+    <div class="box" data-label="10"><span>10</span></div>
+    <div class="box" data-label="11"><span>11</span></div>
+    <div class="box" data-label="12"><span>12</span></div>
+  </div>
+</body>
+</html>

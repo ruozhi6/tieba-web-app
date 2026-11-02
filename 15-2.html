@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>15-2 JavaScript 程序结构 · 循环与条件</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #0f172a;
+      --an_panel: #1e293b;
+      --an_border: #334155;
+      --an_accent: #38bdf8;
+      --an_ok: #34d399;
+      --an_text: #e2e8f0;
+      --an_muted: #94a3b8;
+      --an_code: #020617;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--an_bg);
+      color: var(--an_text);
+      line-height: 1.65;
+      padding: 4.5rem 1.25rem 3rem;
+    }
+    .an_back {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      padding: .45rem 1rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, .85);
+      border: 1px solid var(--an_border);
+      color: var(--an_accent);
+      text-decoration: none;
+      font-size: .88rem;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+    .an_back:hover { background: var(--an_panel); }
+
+    .an_header { text-align: center; margin: 0 auto 2.5rem; max-width: 900px; }
+    .an_header h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); color: var(--an_accent); }
+    .an_sub { color: var(--an_muted); margin-top: .4rem; }
+    .an_author { margin-top: .6rem; font-weight: 700; letter-spacing: .2em; }
+
+    .an_main {
+      display: grid;
+      gap: 1.25rem;
+      max-width: 900px;
+      margin: 0 auto;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    }
+    .an_panel {
+      background: var(--an_panel);
+      border: 1px solid var(--an_border);
+      border-radius: .9rem;
+      padding: 1.1rem 1.2rem;
+    }
+    .an_panel h2 { font-size: 1rem; color: var(--an_accent); margin-bottom: .5rem; }
+    .an_panel h2 span { color: var(--an_muted); font-weight: 400; font-size: .88rem; }
+    .an_desc { color: var(--an_muted); font-size: .86rem; margin-bottom: .7rem; }
+
+    .an_row { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: .7rem; }
+    .an_input {
+      background: var(--an_code);
+      border: 1px solid var(--an_border);
+      color: var(--an_text);
+      border-radius: .5rem;
+      padding: .45rem .7rem;
+      font-size: .95rem;
+      min-width: 8rem;
+    }
+    .an_input:focus { outline: 2px solid var(--an_accent); outline-offset: 1px; }
+    .an_btn {
+      background: var(--an_accent);
+      color: #0b1220;
+      border: 0;
+      border-radius: .5rem;
+      padding: .5rem 1.05rem;
+      font-size: .92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .an_btn:hover { filter: brightness(1.1); }
+    .an_btn:active { transform: translateY(1px); }
+
+    .an_out {
+      background: var(--an_code);
+      border: 1px solid var(--an_border);
+      border-radius: .55rem;
+      padding: .7rem .8rem;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: .86rem;
+      color: var(--an_ok);
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 2.6rem;
+    }
+    .an_out_tight { line-height: 1.4; font-size: .78rem; }
+
+    .an_footer {
+      max-width: 900px;
+      margin: 2rem auto 0;
+      text-align: center;
+      color: #64748b;
+      font-size: .82rem;
+    }
+    @media (max-width: 480px) {
+      .an_main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a class="an_back" href="index.html">← 返回首页</a>
+
+  <header class="an_header">
+    <h1>JavaScript 程序结构</h1>
+    <p class="an_sub">条件分支 if / switch / 三元运算符　·　循环 for / while / do...while / for...of</p>
+    <p class="an_author">秦梓焱</p>
+  </header>
+
+  <main class="an_main">
+
+    <!-- ============ 条件结构 ============ -->
+    <section class="an_panel">
+      <h2>① if / else if / else <span>多分支判断</span></h2>
+      <p class="an_desc">输入 0~100 的分数，按分值区间判断等级。</p>
+      <div class="an_row">
+        <input id="an_score_input" class="an_input" type="number" min="0" max="100" value="86">
+        <button id="an_btn_grade" class="an_btn">判断等级</button>
+      </div>
+      <pre id="an_grade_out" class="an_out"></pre>
+    </section>
+
+    <section class="an_panel">
+      <h2>② switch <span>等值多分支</span></h2>
+      <p class="an_desc">选择星期，用 switch 匹配对应安排；case 6 与 case 7 共用一段逻辑。</p>
+      <div class="an_row">
+        <select id="an_day_select" class="an_input">
+          <option value="1">星期一</option>
+          <option value="2">星期二</option>
+          <option value="3">星期三</option>
+          <option value="4">星期四</option>
+          <option value="5">星期五</option>
+          <option value="6">星期六</option>
+          <option value="7">星期日</option>
+        </select>
+        <button id="an_btn_day" class="an_btn">查询安排</button>
+      </div>
+      <pre id="an_day_out" class="an_out"></pre>
+    </section>
+
+    <section class="an_panel">
+      <h2>③ 三元运算符 <span>条件表达式</span></h2>
+      <p class="an_desc">条件 ? 值1 : 值2，一行完成判断。</p>
+      <div class="an_row">
+        <input id="an_num_input" class="an_input" type="number" value="7">
+        <button id="an_btn_ternary" class="an_btn">判断奇偶</button>
+      </div>
+      <pre id="an_ternary_out" class="an_out"></pre>
+    </section>
+
+    <!-- ============ 循环结构 ============ -->
+    <section class="an_panel">
+      <h2>④ for 循环（嵌套） <span>九九乘法表</span></h2>
+      <p class="an_desc">外层控制行、内层控制列，共 9 行、45 个算式。</p>
+      <div class="an_row">
+        <button id="an_btn_table" class="an_btn">生成乘法表</button>
+      </div>
+      <pre id="an_table_out" class="an_out an_out_tight"></pre>
+    </section>
+
+    <section class="an_panel">
+      <h2>⑤ while 循环 <span>1 加到 n</span></h2>
+      <p class="an_desc">先判断后执行，条件不成立时一次都不执行。</p>
+      <div class="an_row">
+        <input id="an_sum_input" class="an_input" type="number" min="1" value="100">
+        <button id="an_btn_sum" class="an_btn">求和</button>
+      </div>
+      <pre id="an_sum_out" class="an_out"></pre>
+    </section>
+
+    <section class="an_panel">
+      <h2>⑥ do...while 循环 <span>至少执行一次</span></h2>
+      <p class="an_desc">先执行后判断，所以哪怕条件一开始就是假，循环体也会跑一次。</p>
+      <div class="an_row">
+        <button id="an_btn_dowhile" class="an_btn">演示</button>
+      </div>
+      <pre id="an_dowhile_out" class="an_out"></pre>
+    </section>
+
+    <section class="an_panel">
+      <h2>⑦ for...of <span>遍历数组</span></h2>
+      <p class="an_desc">配合 entries() 同时拿到下标和元素，比传统 for 更直观。</p>
+      <div class="an_row">
+        <button id="an_btn_foreach" class="an_btn">遍历课程列表</button>
+      </div>
+      <pre id="an_foreach_out" class="an_out"></pre>
+    </section>
+
+    <section class="an_panel">
+      <h2>⑧ 循环 + 条件 <span>continue 筛选</span></h2>
+      <p class="an_desc">在 1~20 中挑出偶数，并用 continue 跳过 3 的倍数。</p>
+      <div class="an_row">
+        <button id="an_btn_filter" class="an_btn">执行筛选</button>
+      </div>
+      <pre id="an_filter_out" class="an_out"></pre>
+    </section>
+
+  </main>
+
+  <footer class="an_footer">规则见 agents.md　·　所有 class / id / JS 变量均以 an_ 开头</footer>
+
+  <script>
+    /* ===================================================================
+       ① 条件：if / else if / else
+       =================================================================== */
+    const an_scoreInput = document.getElementById('an_score_input');
+    const an_gradeOut = document.getElementById('an_grade_out');
+
+    function an_judgeGrade(an_score) {
+      if (Number.isNaN(an_score)) {
+        return '请输入一个数字';
+      }
+      if (an_score < 0 || an_score > 100) {
+        return '分数必须在 0 ~ 100 之间';
+      }
+      let an_level;
+      if (an_score >= 90) {
+        an_level = '优秀';
+      } else if (an_score >= 80) {
+        an_level = '良好';
+      } else if (an_score >= 70) {
+        an_level = '中等';
+      } else if (an_score >= 60) {
+        an_level = '及格';
+      } else {
+        an_level = '不及格';
+      }
+      return 'if (score >= 90) ... else if (score >= 80) ... else ...\n\n'
+        + '分数 ' + an_score + '  →  等级：' + an_level;
+    }
+
+    function an_refreshGrade() {
+      an_gradeOut.textContent = an_judgeGrade(Number(an_scoreInput.value));
+    }
+
+    document.getElementById('an_btn_grade').addEventListener('click', an_refreshGrade);
+
+    /* ===================================================================
+       ② 条件：switch
+       =================================================================== */
+    const an_daySelect = document.getElementById('an_day_select');
+    const an_dayOut = document.getElementById('an_day_out');
+
+    function an_planOfDay(an_day) {
+      let an_plan;
+      switch (an_day) {
+        case 1:
+          an_plan = '班会 + 专业课';
+          break;
+        case 2:
+          an_plan = '专业课';
+          break;
+        case 3:
+          an_plan = '实验课';
+          break;
+        case 4:
+          an_plan = '专业课';
+          break;
+        case 5:
+          an_plan = '专业课 + 周测';
+          break;
+        case 6:
+        case 7:
+          an_plan = '休息 / 赶作业';
+          break;
+        default:
+          an_plan = '无效的星期';
+      }
+      return 'switch (day) { case ... break; }\n\n星期' + an_day + '  →  ' + an_plan;
+    }
+
+    function an_refreshDay() {
+      an_dayOut.textContent = an_planOfDay(Number(an_daySelect.value));
+    }
+
+    document.getElementById('an_btn_day').addEventListener('click', an_refreshDay);
+
+    /* ===================================================================
+       ③ 条件：三元运算符
+       =================================================================== */
+    const an_numInput = document.getElementById('an_num_input');
+    const an_ternaryOut = document.getElementById('an_ternary_out');
+
+    function an_oddEven(an_num) {
+      if (Number.isNaN(an_num)) {
+        return '请输入一个数字';
+      }
+      const an_type = an_num % 2 === 0 ? '偶数' : '奇数';
+      const an_sign = an_num > 0 ? '正数' : (an_num < 0 ? '负数' : '零');
+      return '条件 ? 值1 : 值2\n\n'
+        + an_num + ' 是 ' + an_type + '，且是' + an_sign;
+    }
+
+    function an_refreshTernary() {
+      an_ternaryOut.textContent = an_oddEven(Number(an_numInput.value));
+    }
+
+    document.getElementById('an_btn_ternary').addEventListener('click', an_refreshTernary);
+
+    /* ===================================================================
+       ④ 循环：for 嵌套
+       =================================================================== */
+    const an_tableOut = document.getElementById('an_table_out');
+
+    function an_makeTable(an_size) {
+      let an_text = '';
+      for (let an_i = 1; an_i <= an_size; an_i++) {
+        let an_line = '';
+        for (let an_j = 1; an_j <= an_i; an_j++) {
+          const an_cell = an_j + '×' + an_i + '=' + String(an_j * an_i).padStart(2, ' ');
+          an_line += an_cell + '  ';
+        }
+        an_text += an_line + '\n';
+      }
+      return an_text;
+    }
+
+    document.getElementById('an_btn_table').addEventListener('click', function () {
+      an_tableOut.textContent = an_makeTable(9);
+    });
+
+    /* ===================================================================
+       ⑤ 循环：while
+       =================================================================== */
+    const an_sumInput = document.getElementById('an_sum_input');
+    const an_sumOut = document.getElementById('an_sum_out');
+
+    function an_sumTo(an_n) {
+      if (!Number.isFinite(an_n) || an_n < 1) {
+        return 'n 必须是大于等于 1 的整数';
+      }
+      const an_target = Math.floor(an_n);
+      let an_index = 1;
+      let an_sum = 0;
+      while (an_index <= an_target) {
+        an_sum += an_index;
+        an_index++;
+      }
+      const an_formula = an_target * (an_target + 1) / 2;
+      return 'while (i <= ' + an_target + ') { sum += i; i++; }\n\n'
+        + '1 + 2 + ... + ' + an_target + ' = ' + an_sum + '\n'
+        + '循环执行了 ' + (an_index - 1) + ' 次\n'
+        + '公式验证 n(n+1)/2 = ' + an_formula;
+    }
+
+    function an_refreshSum() {
+      an_sumOut.textContent = an_sumTo(Number(an_sumInput.value));
+    }
+
+    document.getElementById('an_btn_sum').addEventListener('click', an_refreshSum);
+
+    /* ===================================================================
+       ⑥ 循环：do...while
+       =================================================================== */
+    const an_doWhileOut = document.getElementById('an_dowhile_out');
+
+    function an_doWhileDemo() {
+      const an_lines = [];
+      let an_count = 5;
+      do {
+        an_lines.push('第 ' + (6 - an_count) + ' 次进入循环，剩余 ' + an_count);
+        an_count--;
+      } while (an_count > 0);
+
+      let an_falseCount = 0;
+      let an_note = '';
+      do {
+        an_note = '条件 0 < 0 一开始就不成立，但循环体照样执行了 1 次';
+        an_falseCount++;
+      } while (an_falseCount < 0);
+
+      return an_lines.join('\n')
+        + '\n\n—— 条件一开始为假 ——\n'
+        + an_note;
+    }
+
+    document.getElementById('an_btn_dowhile').addEventListener('click', function () {
+      an_doWhileOut.textContent = an_doWhileDemo();
+    });
+
+    /* ===================================================================
+       ⑦ 循环：for...of
+       =================================================================== */
+    const an_foreachOut = document.getElementById('an_foreach_out');
+
+    function an_listCourses() {
+      const an_courses = ['HTML 结构', 'CSS 样式', 'JavaScript 交互', 'Git 版本控制', 'HarmonyOS ArkTS'];
+      const an_lines = [];
+      for (const [an_index, an_course] of an_courses.entries()) {
+        an_lines.push((an_index + 1) + '. ' + an_course);
+      }
+      return 'for (const [i, c] of arr.entries())\n\n'
+        + '共 ' + an_courses.length + ' 项：\n'
+        + an_lines.join('\n');
+    }
+
+    document.getElementById('an_btn_foreach').addEventListener('click', function () {
+      an_foreachOut.textContent = an_listCourses();
+    });
+
+    /* ===================================================================
+       ⑧ 循环 + 条件：continue
+       =================================================================== */
+    const an_filterOut = document.getElementById('an_filter_out');
+
+    function an_filterEven() {
+      const an_result = [];
+      let an_skipped = 0;
+      for (let an_i = 1; an_i <= 20; an_i++) {
+        if (an_i % 3 === 0) {
+          an_skipped++;
+          continue;
+        }
+        if (an_i % 2 === 0) {
+          an_result.push(an_i);
+        }
+      }
+      return 'for (...) { if (i % 3 === 0) continue; if (i % 2 === 0) push(i); }\n\n'
+        + '结果：' + an_result.join(', ') + '\n'
+        + '共 ' + an_result.length + ' 个，跳过 3 的倍数 ' + an_skipped + ' 个';
+    }
+
+    document.getElementById('an_btn_filter').addEventListener('click', function () {
+      an_filterOut.textContent = an_filterEven();
+    });
+
+    /* ===================================================================
+       首次进入页面：先渲染一遍，避免出现空白结果区
+       =================================================================== */
+    an_refreshGrade();
+    an_refreshDay();
+    an_refreshTernary();
+    an_tableOut.textContent = an_makeTable(9);
+    an_refreshSum();
+    an_doWhileOut.textContent = an_doWhileDemo();
+    an_foreachOut.textContent = an_listCourses();
+    an_filterOut.textContent = an_filterEven();
+  </script>
+</body>
+</html>
