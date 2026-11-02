@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>17-5 JavaScript 两种定时器 · 高级网页设计</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #0f172a;
+      --an_panel: #1e293b;
+      --an_border: #334155;
+      --an_accent: #38bdf8;
+      --an_orange: #f59e0b;
+      --an_ok: #34d399;
+      --an_bad: #f87171;
+      --an_text: #e2e8f0;
+      --an_muted: #94a3b8;
+      --an_code: #020617;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 82% 0%, rgba(52, 211, 153, .1), transparent 42%), var(--an_bg);
+      color: var(--an_text); line-height: 1.65; padding: 4.5rem 1.25rem 3rem;
+    }
+    .an_back {
+      position: fixed; top: 1rem; left: 1rem; z-index: 5; padding: .45rem 1rem; border-radius: 999px;
+      background: rgba(15, 23, 42, .85); border: 1px solid var(--an_border);
+      color: var(--an_accent); text-decoration: none; font-size: .88rem; font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+    .an_back:hover { background: var(--an_panel); }
+
+    .an_wrap { max-width: 1060px; margin: 0 auto; }
+    .an_header { text-align: center; margin-bottom: 1.6rem; }
+    .an_header h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); color: var(--an_accent); }
+    .an_sub { color: var(--an_muted); margin-top: .4rem; }
+    .an_author { margin-top: .5rem; font-weight: 700; letter-spacing: .2em; color: var(--an_orange); font-size: .85rem; }
+
+    .an_grid { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); }
+    .an_card {
+      background: var(--an_panel); border: 1px solid var(--an_border);
+      border-radius: .9rem; padding: 1rem 1.15rem;
+    }
+    .an_card h2 { font-size: 1rem; color: var(--an_accent); margin-bottom: .3rem; }
+    .an_card h2 small { color: var(--an_muted); font-weight: 400; font-size: .78rem; margin-left: .4rem; }
+    .an_desc { color: var(--an_muted); font-size: .84rem; margin-bottom: .75rem; }
+
+    .an_row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-bottom: .6rem; }
+    .an_btn {
+      background: var(--an_accent); color: #0b1220; border: 0; border-radius: .5rem;
+      padding: .45rem 1rem; font-size: .88rem; font-weight: 800; cursor: pointer;
+    }
+    .an_btn:hover { filter: brightness(1.1); }
+    .an_btn:active { transform: translateY(1px); }
+    .an_btn:disabled { opacity: .5; cursor: not-allowed; }
+    .an_btn.an_ghost { background: transparent; color: var(--an_accent); border: 1px solid var(--an_accent); }
+    .an_btn.an_danger { background: transparent; color: var(--an_bad); border: 1px solid var(--an_bad); }
+
+    .an_input {
+      background: var(--an_code); border: 1px solid var(--an_border); color: var(--an_text);
+      border-radius: .5rem; padding: .42rem .6rem; font-size: .86rem; width: 6.5rem;
+      font-family: Consolas, monospace;
+    }
+    .an_input:focus { outline: 2px solid var(--an_accent); outline-offset: 1px; }
+
+    .an_display {
+      background: var(--an_code); border: 1px solid var(--an_border); border-radius: .65rem;
+      padding: .9rem 1rem; text-align: center; margin-bottom: .7rem;
+    }
+    .an_big { font-family: Georgia, serif; font-size: 2.2rem; line-height: 1.2; color: var(--an_accent); }
+    .an_big.an_ok { color: var(--an_ok); }
+    .an_big.an_bad { color: var(--an_bad); }
+    .an_small { color: var(--an_muted); font-size: .8rem; font-family: Consolas, monospace; }
+
+    .an_bar {
+      position: relative; height: 8px; border-radius: 999px; background: #0b1220;
+      border: 1px solid var(--an_border); overflow: hidden; margin-bottom: .6rem;
+    }
+    .an_fill {
+      position: absolute; inset: 0 auto 0 0; width: 0%;
+      background: linear-gradient(90deg, var(--an_accent), var(--an_ok));
+      transition: width .12s linear;
+    }
+
+    table.an_table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    table.an_table th, table.an_table td { border-bottom: 1px solid var(--an_border); padding: .5rem .55rem; text-align: left; vertical-align: top; }
+    table.an_table th { color: var(--an_muted); font-weight: 600; width: 26%; }
+    table.an_table td code { color: var(--an_ok); font-family: Consolas, monospace; font-size: .84em; }
+
+    .an_notes { margin: .2rem 0 0 1.1rem; color: var(--an_muted); font-size: .84rem; }
+    .an_notes li { margin-bottom: .32rem; }
+    .an_notes b { color: var(--an_text); }
+    code.an_inline { color: var(--an_ok); font-family: Consolas, monospace; font-size: .84em; }
+
+    .an_log {
+      background: var(--an_code); border: 1px solid var(--an_border); border-radius: .6rem;
+      padding: .7rem .85rem; font-family: Consolas, monospace; font-size: .8rem;
+      line-height: 1.7; height: 148px; overflow: auto; color: var(--an_muted);
+    }
+    .an_log b { color: var(--an_accent); font-weight: 400; }
+
+    .an_footer { margin: 2rem auto 0; text-align: center; color: #64748b; font-size: .82rem; }
+    @media (max-width: 520px) { .an_grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <a class="an_back" href="index.html">&larr; 返回首页</a>
+
+  <div class="an_wrap">
+    <header class="an_header">
+      <h1>JavaScript 的两种定时器</h1>
+      <p class="an_sub">setTimeout 只执行一次 &middot; setInterval 每隔一段时间重复执行</p>
+      <p class="an_author">秦梓焱</p>
+    </header>
+
+    <div class="an_grid">
+      <!-- ================= setTimeout ================= -->
+      <section class="an_card">
+        <h2>① setTimeout<small>延时执行一次</small></h2>
+        <p class="an_desc">到点后回调函数执行一次就结束；返回的 id 可以交给 clearTimeout 取消。</p>
+
+        <div class="an_display">
+          <div class="an_big" id="an_t1_big">等待开始</div>
+          <div class="an_small" id="an_t1_small">尚未设置定时器</div>
+        </div>
+        <div class="an_bar"><div class="an_fill" id="an_t1_fill"></div></div>
+
+        <div class="an_row">
+          <label class="an_small" for="an_t1_ms">延时</label>
+          <input class="an_input" id="an_t1_ms" type="number" value="3000" min="200" step="500">
+          <span class="an_small">毫秒</span>
+          <button class="an_btn" id="an_t1_start" type="button">开始计时</button>
+          <button class="an_btn an_danger" id="an_t1_cancel" type="button" disabled>clearTimeout 取消</button>
+        </div>
+        <div class="an_log" id="an_t1_log"></div>
+      </section>
+
+      <!-- ================= setInterval ================= -->
+      <section class="an_card">
+        <h2>② setInterval<small>每隔固定时间重复执行</small></h2>
+        <p class="an_desc">每隔 1 秒执行一次，直到调用 clearInterval 才停止；必须保存 id，否则关不掉。</p>
+
+        <div class="an_display">
+          <div class="an_big" id="an_t2_big">0</div>
+          <div class="an_small" id="an_t2_small">已停止 · 还没有 interval id</div>
+        </div>
+
+        <div class="an_row">
+          <button class="an_btn" id="an_t2_start" type="button">开始（每 1 秒 +1）</button>
+          <button class="an_btn an_ghost" id="an_t2_stop" type="button" disabled>暂停</button>
+          <button class="an_btn an_danger" id="an_t2_clear" type="button" disabled>清除并归零</button>
+        </div>
+        <div class="an_log" id="an_t2_log"></div>
+      </section>
+
+      <!-- ================= 对比 ================= -->
+      <section class="an_card">
+        <h2>③ 两者的区别</h2>
+        <table class="an_table">
+          <tbody>
+            <tr><th>执行次数</th><td>setTimeout 只执行 <b>一次</b>；setInterval <b>每隔一段时间</b>反复执行</td></tr>
+            <tr><th>返回值</th><td>都返回一个数字 id（浏览器里从 1 开始递增），用来取消</td></tr>
+            <tr><th>取消方法</th><td><code>clearTimeout(id)</code> / <code>clearInterval(id)</code></td></tr>
+            <tr><th>模拟间隔</th><td>递归 <code>setTimeout</code> 可以做到"上一次做完再排下一次"，比 setInterval 更不容易堆积</td></tr>
+            <tr><th>执行时机</th><td>都是<b>宏任务</b>，要等当前同步代码和微任务（Promise）跑完才会执行</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ================= 执行顺序 ================= -->
+      <section class="an_card">
+        <h2>④ 顺带看看执行顺序</h2>
+        <p class="an_desc">同步代码 → 微任务（Promise.then）→ 宏任务（setTimeout）。点一下按钮看输出。</p>
+        <div class="an_row">
+          <button class="an_btn" id="an_order" type="button">运行顺序演示</button>
+        </div>
+        <div class="an_log" id="an_order_log"></div>
+      </section>
+    </div>
+
+    <footer class="an_footer">17-5 &middot; 两种定时器 &middot; 原生 HTML + CSS + JavaScript，不使用任何第三方库</footer>
+  </div>
+
+  <script>
+    /* ============ 工具 ============ */
+    function an_now() { return (performance.now() / 1000).toFixed(2) + "s"; }
+    function an_log(an_box, an_text, an_clear) {
+      if (an_clear) an_box.innerHTML = "";
+      var an_line = document.createElement("div");
+      an_line.innerHTML = "<b>[" + an_now() + "]</b> " + an_text;
+      an_box.appendChild(an_line);
+      an_box.scrollTop = an_box.scrollHeight;
+    }
+
+    /* ================= ① setTimeout ================= */
+    var an_t1Big = document.getElementById("an_t1_big");
+    var an_t1Small = document.getElementById("an_t1_small");
+    var an_t1Fill = document.getElementById("an_t1_fill");
+    var an_t1Ms = document.getElementById("an_t1_ms");
+    var an_t1Start = document.getElementById("an_t1_start");
+    var an_t1Cancel = document.getElementById("an_t1_cancel");
+    var an_t1Log = document.getElementById("an_t1_log");
+
+    var an_t1Id = null;       /* setTimeout 返回的 id */
+    var an_t1Tick = null;     /* 只为显示进度条额外开的 interval */
+    var an_t1Begin = 0;
+    var an_t1Total = 0;
+
+    function an_t1Reset() {
+      clearTimeout(an_t1Id);
+      clearInterval(an_t1Tick);
+      an_t1Id = an_t1Tick = null;
+      an_t1Start.disabled = false;
+      an_t1Cancel.disabled = true;
+      an_t1Fill.style.width = "0%";
+    }
+
+    an_t1Start.addEventListener("click", function () {
+      an_t1Reset();
+      an_t1Total = Math.max(200, Number(an_t1Ms.value) || 3000);
+      an_t1Begin = performance.now();
+
+      an_t1Big.textContent = "倒计时中…";
+      an_t1Big.className = "an_big";
+      an_t1Small.textContent = "setTimeout 已安排 " + an_t1Total + " ms";
+      an_t1Start.disabled = true;
+      an_t1Cancel.disabled = false;
+
+      /* clearTimeout 之后回调不会再执行，所以必须把 id 存下来 */
+      an_t1Id = setTimeout(function () {
+        an_t1Big.textContent = "时间到！";
+        an_t1Big.className = "an_big an_ok";
+        an_t1Small.textContent = "回调执行完毕，定时器自动结束（只执行了一次）";
+        an_t1Fill.style.width = "100%";
+        an_t1Start.disabled = false;
+        an_t1Cancel.disabled = true;
+        clearInterval(an_t1Tick);
+        an_t1Tick = null;
+        an_log(an_t1Log, "setTimeout 回调触发：延时 " + an_t1Total + " ms 到了，id = " + an_t1Id + " 已失效");
+      }, an_t1Total);
+
+      an_log(an_t1Log, "调用 <b>setTimeout(fn, " + an_t1Total + ")</b>，返回 id = <b>" + an_t1Id + "</b>", true);
+
+      /* 进度条：每 60ms 刷新一次剩余时间 */
+      an_t1Tick = setInterval(function () {
+        var an_pass = performance.now() - an_t1Begin;
+        var an_pct = Math.min(100, (an_pass / an_t1Total) * 100);
+        an_t1Fill.style.width = an_pct.toFixed(1) + "%";
+        var an_left = Math.max(0, an_t1Total - an_pass);
+        an_t1Small.textContent = "剩余 " + (an_left / 1000).toFixed(2) + " 秒 · 进度 " + an_pct.toFixed(0) + "%";
+      }, 60);
+    });
+
+    an_t1Cancel.addEventListener("click", function () {
+      var an_old = an_t1Id;
+      an_t1Reset();
+      an_t1Big.textContent = "已取消";
+      an_t1Big.className = "an_big an_bad";
+      an_t1Small.textContent = "clearTimeout(" + an_old + ") 之后回调不会再执行";
+      an_log(an_t1Log, "调用 <b>clearTimeout(" + an_old + ")</b>：定时器被取消，回调不会执行");
+    });
+
+    /* ================= ② setInterval ================= */
+    var an_t2Big = document.getElementById("an_t2_big");
+    var an_t2Small = document.getElementById("an_t2_small");
+    var an_t2Start = document.getElementById("an_t2_start");
+    var an_t2Stop = document.getElementById("an_t2_stop");
+    var an_t2Clear = document.getElementById("an_t2_clear");
+    var an_t2Log = document.getElementById("an_t2_log");
+
+    var an_t2Id = null;
+    var an_t2Count = 0;
+    var an_t2Sec = 0;
+
+    an_t2Start.addEventListener("click", function () {
+      if (an_t2Id !== null) return;
+      an_t2Id = setInterval(function () {
+        an_t2Count++;
+        an_t2Sec++;
+        an_t2Big.textContent = an_t2Count;
+        an_t2Small.textContent = "运行中 · interval id = " + an_t2Id + " · 已运行 " + an_t2Sec + " 秒";
+        an_log(an_t2Log, "第 " + an_t2Count + " 次执行（每 1000 ms 一次）");
+      }, 1000);
+
+      an_t2Start.disabled = true;
+      an_t2Stop.disabled = false;
+      an_t2Clear.disabled = false;
+      an_t2Big.className = "an_big an_ok";
+      an_log(an_t2Log, "调用 <b>setInterval(fn, 1000)</b>，返回 id = <b>" + an_t2Id + "</b>", true);
+    });
+
+    an_t2Stop.addEventListener("click", function () {
+      if (an_t2Id === null) return;
+      var an_old = an_t2Id;
+      clearInterval(an_t2Id);
+      an_t2Id = null;
+      an_t2Start.disabled = false;
+      an_t2Stop.disabled = true;
+      an_t2Big.className = "an_big";
+      an_t2Small.textContent = "已暂停 · clearInterval(" + an_old + ") 已调用，计数保留";
+      an_log(an_t2Log, "调用 <b>clearInterval(" + an_old + ")</b>：停止重复执行，计数停在 " + an_t2Count);
+    });
+
+    an_t2Clear.addEventListener("click", function () {
+      if (an_t2Id !== null) {
+        var an_old = an_t2Id;
+        clearInterval(an_t2Id);
+        an_t2Id = null;
+        an_log(an_t2Log, "调用 <b>clearInterval(" + an_old + ")</b> 并归零");
+      }
+      an_t2Count = 0;
+      an_t2Sec = 0;
+      an_t2Big.textContent = "0";
+      an_t2Big.className = "an_big";
+      an_t2Small.textContent = "已停止 · 计数归零";
+      an_t2Start.disabled = false;
+      an_t2Stop.disabled = true;
+      an_t2Clear.disabled = true;
+    });
+
+    /* ================= ④ 执行顺序 ================= */
+    var an_orderLog = document.getElementById("an_order_log");
+    document.getElementById("an_order").addEventListener("click", function () {
+      an_orderLog.innerHTML = "";
+      an_log(an_orderLog, "1. 同步代码：console.log('A')　→ 先执行", true);
+      setTimeout(function () { an_log(an_orderLog, "4. setTimeout 回调（宏任务）：最后执行"); }, 0);
+      Promise.resolve().then(function () { an_log(an_orderLog, "3. Promise.then 回调（微任务）：比宏任务早"); });
+      an_log(an_orderLog, "2. 同步代码：console.log('B')　→ 仍在当前任务里");
+    });
+  </script>
+</body>
+</html>

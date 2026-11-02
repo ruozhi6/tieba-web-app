@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>17-6 Promise 异步流程 · 包饺子 · 高级网页设计</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #0f172a;
+      --an_panel: #1e293b;
+      --an_border: #334155;
+      --an_accent: #38bdf8;
+      --an_dough: #f59e0b;
+      --an_filling: #a78bfa;
+      --an_ok: #34d399;
+      --an_bad: #f87171;
+      --an_text: #e2e8f0;
+      --an_muted: #94a3b8;
+      --an_code: #020617;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 80% 0%, rgba(245, 158, 11, .12), transparent 45%), var(--an_bg);
+      color: var(--an_text); line-height: 1.65; padding: 4.5rem 1.25rem 3rem;
+    }
+    .an_back {
+      position: fixed; top: 1rem; left: 1rem; z-index: 5; padding: .45rem 1rem; border-radius: 999px;
+      background: rgba(15, 23, 42, .85); border: 1px solid var(--an_border);
+      color: var(--an_accent); text-decoration: none; font-size: .88rem; font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+    .an_back:hover { background: var(--an_panel); }
+
+    .an_wrap { max-width: 1120px; margin: 0 auto; }
+    .an_header { text-align: center; margin-bottom: 1.4rem; }
+    .an_header h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); color: var(--an_accent); }
+    .an_sub { color: var(--an_muted); margin-top: .4rem; }
+    .an_author { margin-top: .5rem; font-weight: 700; letter-spacing: .2em; color: var(--an_dough); font-size: .85rem; }
+
+    .an_toolbar {
+      display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      background: var(--an_panel); border: 1px solid var(--an_border);
+      border-radius: .9rem; padding: .85rem 1rem; margin-bottom: 1rem;
+    }
+    .an_btn {
+      background: var(--an_accent); color: #0b1220; border: 0; border-radius: .5rem;
+      padding: .5rem 1.1rem; font-size: .9rem; font-weight: 800; cursor: pointer;
+    }
+    .an_btn:hover { filter: brightness(1.1); }
+    .an_btn:disabled { opacity: .5; cursor: not-allowed; }
+    .an_btn.an_ghost { background: transparent; color: var(--an_accent); border: 1px solid var(--an_accent); }
+    .an_clock {
+      font-family: Consolas, monospace; font-size: .86rem; color: var(--an_muted);
+    }
+    .an_clock b { color: var(--an_ok); font-size: 1.05rem; }
+
+    .an_cols { display: grid; gap: 1rem; grid-template-columns: .95fr 1.05fr; }
+    .an_card {
+      background: var(--an_panel); border: 1px solid var(--an_border);
+      border-radius: .9rem; padding: 1rem 1.1rem; min-width: 0;
+    }
+    .an_card h2 { font-size: .98rem; color: var(--an_accent); margin-bottom: .6rem; }
+    .an_card h2 small { color: var(--an_muted); font-weight: 400; font-size: .78rem; margin-left: .4rem; }
+
+    /* ---------- 步骤列表 ---------- */
+    .an_steps { list-style: none; display: flex; flex-direction: column; gap: .45rem; }
+    .an_steps li {
+      display: grid; grid-template-columns: 26px 1fr auto; gap: .55rem; align-items: center;
+      padding: .5rem .65rem; border-radius: .55rem;
+      background: var(--an_code); border: 1px solid var(--an_border);
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .an_steps li.an_active { border-color: var(--an_accent); background: rgba(56, 189, 248, .1); }
+    .an_steps li.an_done { border-color: rgba(52, 211, 153, .55); }
+    .an_ico { font-size: 1rem; text-align: center; }
+    .an_name { font-size: .9rem; }
+    .an_name i { display: block; color: var(--an_muted); font-size: .76rem; font-style: normal; }
+    .an_dur { font-family: Consolas, monospace; font-size: .78rem; color: var(--an_muted); }
+    .an_steps li.an_active .an_dur { color: var(--an_accent); }
+    .an_steps li.an_done .an_dur { color: var(--an_ok); }
+
+    /* ---------- 甘特图 ---------- */
+    .an_gantt { display: flex; flex-direction: column; gap: .38rem; }
+    .an_grow { display: grid; grid-template-columns: 74px 1fr; gap: .5rem; align-items: center; }
+    .an_glabel { font-size: .8rem; color: var(--an_muted); text-align: right; }
+    .an_gtrack {
+      position: relative; height: 22px; border-radius: .35rem;
+      background: #0b1220; border: 1px solid var(--an_border); overflow: hidden;
+    }
+    .an_gbar {
+      position: absolute; top: 2px; bottom: 2px; width: 0; border-radius: .25rem;
+      
+    }
+    .an_gbar.an_dough { background: linear-gradient(90deg, #b45309, var(--an_dough)); }
+    .an_gbar.an_filling { background: linear-gradient(90deg, #6d28d9, var(--an_filling)); }
+    .an_gbar.an_flow { background: linear-gradient(90deg, #0369a1, var(--an_accent)); }
+    .an_gbar.an_eat { background: linear-gradient(90deg, #047857, var(--an_ok)); }
+    .an_ticks { display: grid; grid-template-columns: 74px 1fr; margin-top: .25rem; }
+    .an_tickrow {
+      display: flex; justify-content: space-between;
+      font-family: Consolas, monospace; font-size: .7rem; color: #475569;
+    }
+
+    /* ---------- 日志 ---------- */
+    .an_log {
+      background: var(--an_code); border: 1px solid var(--an_border); border-radius: .6rem;
+      padding: .7rem .85rem; font-family: Consolas, monospace; font-size: .8rem;
+      line-height: 1.75; height: 190px; overflow: auto; color: var(--an_muted);
+    }
+    .an_log b { color: var(--an_accent); font-weight: 400; }
+    .an_log .an_okline { color: var(--an_ok); }
+    .an_log .an_warn { color: var(--an_dough); }
+
+    .an_result {
+      margin-top: .8rem; padding: .75rem .9rem; border-radius: .6rem;
+      border: 1px solid rgba(52, 211, 153, .45); background: rgba(52, 211, 153, .1);
+      font-size: .86rem; display: none;
+    }
+    .an_result.an_show { display: block; }
+    .an_result b { color: var(--an_ok); }
+
+    .an_notes { margin: .2rem 0 0 1.1rem; color: var(--an_muted); font-size: .84rem; }
+    .an_notes li { margin-bottom: .32rem; }
+    .an_notes b { color: var(--an_text); }
+    code.an_inline { color: var(--an_ok); font-family: Consolas, monospace; font-size: .84em; }
+
+    .an_footer { margin: 2rem auto 0; text-align: center; color: #64748b; font-size: .82rem; }
+    @media (max-width: 900px) { .an_cols { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <a class="an_back" href="index.html">&larr; 返回首页</a>
+
+  <div class="an_wrap">
+    <header class="an_header">
+      <h1>Promise + async/await 包饺子</h1>
+      <p class="an_sub">买原料 &rarr; 取原料 &rarr; 和面 ∥ 和馅 &rarr; 包饺子 &rarr; 吃饺子，每一步用 setTimeout 模拟</p>
+      <p class="an_author">秦梓焱</p>
+    </header>
+
+    <div class="an_toolbar">
+      <div class="an_clock">已用时：<b id="an_elapsed">0.00</b> 秒　|　预计总时长 <b>19</b> 秒（和面、和馅并行）</div>
+      <div style="display:flex;gap:.6rem">
+        <button class="an_btn" id="an_start" type="button">开始包饺子</button>
+        <button class="an_btn an_ghost" id="an_reset" type="button">重置</button>
+      </div>
+    </div>
+
+    <div class="an_cols">
+      <section class="an_card">
+        <h2>流程步骤<small>谁在跑、跑完没有</small></h2>
+        <ul class="an_steps" id="an_steps">
+          <li data-an-step="buy"><span class="an_ico">🛒</span><span class="an_name">买原料<i>面粉、猪肉、白菜、调料</i></span><span class="an_dur">6s</span></li>
+          <li data-an-step="take"><span class="an_ico">📦</span><span class="an_name">取原料<i>把买好的原料取回来</i></span><span class="an_dur">2s</span></li>
+          <li data-an-step="dough"><span class="an_ico">🥣</span><span class="an_name">和面<i>与和馅同时进行</i></span><span class="an_dur">4s</span></li>
+          <li data-an-step="filling"><span class="an_ico">🥬</span><span class="an_name">和馅<i>与和面同时进行</i></span><span class="an_dur">3s</span></li>
+          <li data-an-step="wrap"><span class="an_ico">🥟</span><span class="an_name">包饺子<i>面 + 馅都好了才能包</i></span><span class="an_dur">5s</span></li>
+          <li data-an-step="eat"><span class="an_ico">😋</span><span class="an_name">吃饺子<i>完工</i></span><span class="an_dur">2s</span></li>
+        </ul>
+        <div class="an_result" id="an_result"></div>
+      </section>
+
+      <section class="an_card">
+        <h2>时间轴<small>橙 = 和面，紫 = 和馅，两条同时开始</small></h2>
+        <div class="an_gantt" id="an_gantt">
+          <div class="an_grow"><span class="an_glabel">买原料</span><div class="an_gtrack"><div class="an_gbar an_flow" id="an_bar_buy"></div></div></div>
+          <div class="an_grow"><span class="an_glabel">取原料</span><div class="an_gtrack"><div class="an_gbar an_flow" id="an_bar_take"></div></div></div>
+          <div class="an_grow"><span class="an_glabel">和面</span><div class="an_gtrack"><div class="an_gbar an_dough" id="an_bar_dough"></div></div></div>
+          <div class="an_grow"><span class="an_glabel">和馅</span><div class="an_gtrack"><div class="an_gbar an_filling" id="an_bar_filling"></div></div></div>
+          <div class="an_grow"><span class="an_glabel">包饺子</span><div class="an_gtrack"><div class="an_gbar an_flow" id="an_bar_wrap"></div></div></div>
+          <div class="an_grow"><span class="an_glabel">吃饺子</span><div class="an_gtrack"><div class="an_gbar an_eat" id="an_bar_eat"></div></div></div>
+          <div class="an_ticks"><span></span><div class="an_tickrow"><span>0s</span><span>5s</span><span>10s</span><span>15s</span><span>19s</span></div></div>
+        </div>
+      </section>
+
+      <section class="an_card" style="grid-column:1/-1">
+        <h2>运行日志<small>带时间戳</small></h2>
+        <div class="an_log" id="an_log">点右上角「开始包饺子」，这里会实时打印每一步。</div>
+      </section>
+
+      <section class="an_card" style="grid-column:1/-1">
+        <h2>代码思路</h2>
+        <ul class="an_notes">
+          <li>每个步骤都是一个返回 <b>Promise</b> 的函数，用 <code class="an_inline">setTimeout</code> 模拟耗时，用 <code class="an_inline">resolve</code> 报告完成。</li>
+          <li>有先后关系的步骤直接 <code class="an_inline">await</code> 串起来：买原料 → 取原料 → 包饺子 → 吃饺子。</li>
+          <li>和面、和馅互不依赖，用 <code class="an_inline">Promise.all([...])</code> 同时开始，一起 <code class="an_inline">await</code>，所以只花 <b>4 秒</b>而不是 4+3=7 秒。</li>
+          <li>整个过程写在 <code class="an_inline">async</code> 函数里，看起来像同步代码，实际是异步执行，不会卡住页面。</li>
+        </ul>
+      </section>
+    </div>
+
+    <footer class="an_footer">17-6 &middot; Promise / async-await 演示 &middot; 原生 JavaScript，不使用任何第三方库</footer>
+  </div>
+
+  <script>
+    /* ============ 配置：每一步的耗时（毫秒） ============ */
+    var AN_COST = {
+      buy: 6000,      /* 买原料 6 秒 */
+      take: 2000,     /* 取原料 2 秒 */
+      dough: 4000,    /* 和面 4 秒（并行） */
+      filling: 3000,  /* 和馅 3 秒（并行） */
+      wrap: 5000,     /* 包饺子 5 秒 */
+      eat: 2000       /* 吃饺子 2 秒 */
+    };
+    var AN_TOTAL_SCALE = 19000;   /* 时间轴刻度：预计 19 秒 */
+
+    var an_start = document.getElementById("an_start");
+    var an_reset = document.getElementById("an_reset");
+    var an_stepsBox = document.getElementById("an_steps");
+    var an_logBox = document.getElementById("an_log");
+    var an_elapsed = document.getElementById("an_elapsed");
+    var an_result = document.getElementById("an_result");
+
+    var an_t0 = 0;
+    var an_running = false;
+    var an_ticker = null;
+
+    /* ============ 工具 ============ */
+    function an_now() { return ((performance.now() - an_t0) / 1000).toFixed(2) + "s"; }
+
+    function an_log(an_html, an_cls, an_clear) {
+      if (an_clear) an_logBox.innerHTML = "";
+      var an_div = document.createElement("div");
+      if (an_cls) an_div.className = an_cls;
+      an_div.innerHTML = "<b>[" + an_now() + "]</b> " + an_html;
+      an_logBox.appendChild(an_div);
+      an_logBox.scrollTop = an_logBox.scrollHeight;
+    }
+
+    function an_row(an_key) { return an_stepsBox.querySelector('[data-an-step="' + an_key + '"]'); }
+    function an_bar(an_key) { return document.getElementById("an_bar_" + an_key); }
+
+    function an_markActive(an_key) {
+      var an_li = an_row(an_key);
+      an_li.classList.remove("an_done");
+      an_li.classList.add("an_active");
+    }
+    function an_markDone(an_key) {
+      var an_li = an_row(an_key);
+      an_li.classList.remove("an_active");
+      an_li.classList.add("an_done");
+    }
+
+    /* ============ 核心：用 Promise 包一个"耗时任务" ============ */
+    function an_wait(an_key, an_label) {
+      var an_cost = AN_COST[an_key];
+      var an_begin = performance.now() - an_t0;
+      var an_el = an_bar(an_key);
+
+      return new Promise(function (an_resolve) {
+        an_markActive(an_key);
+        an_log("开始 <b>" + an_label + "</b>（预计 " + (an_cost / 1000) + " 秒）");
+
+        /* setTimeout 模拟耗时；到点 resolve，把结果交给 await */
+        setTimeout(function () {
+          var an_end = performance.now() - an_t0;
+          an_markDone(an_key);
+          an_el.style.left = (an_begin / AN_TOTAL_SCALE) * 100 + "%";
+          an_el.style.width = ((an_end - an_begin) / AN_TOTAL_SCALE) * 100 + "%";
+          an_log("<b>" + an_label + "</b> 完成，用时 " + ((an_end - an_begin) / 1000).toFixed(1) + " 秒", "an_okline");
+          an_resolve(an_label);
+        }, an_cost);
+      });
+    }
+
+    /* ============ 主流程：async 函数里按顺序 await ============ */
+    async function an_makeDumplings() {
+      an_running = true;
+      an_start.disabled = true;
+      an_logBox.innerHTML = "";
+      an_result.className = "an_result";
+
+      /* 清空时间轴和步骤状态 */
+      Object.keys(AN_COST).forEach(function (an_k) {
+        an_markReset(an_k);
+        var an_el = an_bar(an_k);
+        an_el.style.left = "0%";
+        an_el.style.width = "0%";
+      });
+
+      an_t0 = performance.now();
+      an_ticker = setInterval(function () {
+        an_elapsed.textContent = ((performance.now() - an_t0) / 1000).toFixed(2);
+      }, 50);
+
+      an_log("开始包饺子：下面用 await 一步步等结果", "an_warn", true);
+
+      try {
+        /* 1. 有先后关系的步骤：串行 await */
+        await an_wait("buy", "买原料");
+        await an_wait("take", "取原料");
+
+        an_log("原料到手，和面、和馅 <b>同时开始</b>（Promise.all）", "an_warn");
+
+        /* 2. 互不依赖的步骤：Promise.all 并行，一起 await */
+        await Promise.all([
+          an_wait("dough", "和面"),
+          an_wait("filling", "和馅")
+        ]);
+
+        an_log("面和馅都好了，可以包了", "an_warn");
+
+        /* 3. 继续串行 */
+        await an_wait("wrap", "包饺子");
+        await an_wait("eat", "吃饺子");
+
+        var an_total = (performance.now() - an_t0) / 1000;
+        an_log("全部完成，总用时 <b>" + an_total.toFixed(2) + " 秒</b>", "an_okline");
+
+        an_result.className = "an_result an_show";
+        an_result.innerHTML =
+          "🥟 饺子吃完了！总用时 <b>" + an_total.toFixed(2) + " 秒</b>。" +
+          "如果和面、和馅也串行执行，就要 <b>22 秒</b>——用 Promise.all 并行只花了 19 秒，省下 3 秒。";
+      } catch (an_err) {
+        an_log("出错了：" + an_err.message, "an_okline");
+      } finally {
+        clearInterval(an_ticker);
+        an_elapsed.textContent = ((performance.now() - an_t0) / 1000).toFixed(2);
+        an_running = false;
+        an_start.disabled = false;
+      }
+    }
+
+    function an_markReset(an_key) {
+      var an_li = an_row(an_key);
+      an_li.classList.remove("an_active", "an_done");
+    }
+
+    /* ============ 按钮 ============ */
+    an_start.addEventListener("click", function () {
+      if (an_running) return;
+      an_makeDumplings();
+    });
+
+    an_reset.addEventListener("click", function () {
+      if (an_running) return;
+      clearInterval(an_ticker);
+      an_t0 = performance.now();
+      an_elapsed.textContent = "0.00";
+      an_result.className = "an_result";
+      Object.keys(AN_COST).forEach(function (an_k) {
+        an_markReset(an_k);
+        var an_el = an_bar(an_k);
+        an_el.style.left = "0%";
+        an_el.style.width = "0%";
+      });
+      an_logBox.textContent = "已重置，点右上角「开始包饺子」重新跑一遍。";
+    });
+  </script>
+</body>
+</html>

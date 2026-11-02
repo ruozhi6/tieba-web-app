@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>17-4 接口测试工具 · 高级网页设计</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #0f172a;
+      --an_panel: #1e293b;
+      --an_border: #334155;
+      --an_accent: #38bdf8;
+      --an_orange: #f59e0b;
+      --an_ok: #34d399;
+      --an_bad: #f87171;
+      --an_text: #e2e8f0;
+      --an_muted: #94a3b8;
+      --an_code: #020617;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 15% 0%, rgba(56, 189, 248, .12), transparent 42%), var(--an_bg);
+      color: var(--an_text); line-height: 1.6; padding: 4.5rem 1.25rem 3rem;
+    }
+    .an_back {
+      position: fixed; top: 1rem; left: 1rem; z-index: 5; padding: .45rem 1rem; border-radius: 999px;
+      background: rgba(15, 23, 42, .85); border: 1px solid var(--an_border);
+      color: var(--an_accent); text-decoration: none; font-size: .88rem; font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+    .an_back:hover { background: var(--an_panel); }
+
+    .an_wrap { max-width: 1180px; margin: 0 auto; }
+    .an_header { text-align: center; margin-bottom: 1.5rem; }
+    .an_header h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); color: var(--an_accent); }
+    .an_sub { color: var(--an_muted); margin-top: .4rem; }
+    .an_author { margin-top: .5rem; font-weight: 700; letter-spacing: .2em; color: var(--an_orange); font-size: .85rem; }
+
+    .an_card {
+      background: var(--an_panel); border: 1px solid var(--an_border);
+      border-radius: .9rem; padding: 1rem 1.1rem; margin-bottom: 1rem;
+    }
+    .an_card h2 { font-size: .98rem; color: var(--an_accent); margin-bottom: .6rem; }
+    .an_card h2 small { color: var(--an_muted); font-weight: 400; font-size: .78rem; margin-left: .4rem; }
+
+    .an_reqline { display: flex; gap: .6rem; flex-wrap: wrap; }
+    .an_method {
+      background: var(--an_code); color: var(--an_orange); border: 1px solid var(--an_border);
+      border-radius: .5rem; padding: .5rem .6rem; font-size: .86rem; font-weight: 800;
+      font-family: Consolas, monospace; cursor: pointer;
+    }
+    .an_url {
+      flex: 1 1 380px; min-width: 220px;
+      background: var(--an_code); border: 1px solid var(--an_border); color: var(--an_text);
+      border-radius: .5rem; padding: .5rem .7rem; font-size: .86rem;
+      font-family: Consolas, "Courier New", monospace;
+    }
+    .an_url:focus, .an_method:focus { outline: 2px solid var(--an_accent); outline-offset: 1px; }
+    .an_btn {
+      background: var(--an_accent); color: #0b1220; border: 0; border-radius: .5rem;
+      padding: .5rem 1.05rem; font-size: .9rem; font-weight: 800; cursor: pointer;
+    }
+    .an_btn:hover { filter: brightness(1.1); }
+    .an_btn:disabled { opacity: .55; cursor: progress; }
+    .an_btn.an_ghost { background: transparent; color: var(--an_accent); border: 1px solid var(--an_accent); }
+
+    .an_presets { display: flex; gap: .45rem; flex-wrap: wrap; margin-top: .7rem; }
+    .an_chip {
+      background: rgba(56, 189, 248, .1); color: var(--an_accent);
+      border: 1px solid rgba(56, 189, 248, .4); border-radius: 999px;
+      padding: .25rem .7rem; font-size: .78rem; cursor: pointer;
+    }
+    .an_chip:hover { background: rgba(56, 189, 248, .2); }
+
+    .an_bodyRow { margin-top: .7rem; display: none; }
+    .an_bodyRow.an_show { display: block; }
+    .an_bodyRow label { color: var(--an_muted); font-size: .8rem; display: block; margin-bottom: .3rem; }
+    textarea.an_body {
+      width: 100%; min-height: 110px; resize: vertical;
+      background: var(--an_code); color: var(--an_text); border: 1px solid var(--an_border);
+      border-radius: .55rem; padding: .6rem .7rem;
+      font-family: Consolas, "Courier New", monospace; font-size: .82rem; line-height: 1.55;
+    }
+    textarea.an_body:focus { outline: 2px solid var(--an_accent); outline-offset: 1px; }
+
+    .an_status { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: .2rem 0 .7rem; }
+    .an_pill {
+      font-size: .78rem; padding: .2rem .6rem; border-radius: 999px;
+      border: 1px solid var(--an_border); color: var(--an_muted); font-family: Consolas, monospace;
+    }
+    .an_pill.an_ok { color: #06281e; background: var(--an_ok); border-color: var(--an_ok); font-weight: 800; }
+    .an_pill.an_bad { color: #2a0a0a; background: var(--an_bad); border-color: var(--an_bad); font-weight: 800; }
+    .an_pill.an_wait { color: #3b2503; background: var(--an_orange); border-color: var(--an_orange); font-weight: 800; }
+
+    .an_alert {
+      display: none; margin-bottom: .7rem; padding: .6rem .8rem; border-radius: .55rem;
+      font-size: .84rem; border: 1px solid rgba(248, 113, 113, .45);
+      background: rgba(248, 113, 113, .12); color: #fecaca;
+    }
+    .an_alert.an_show { display: block; }
+
+    .an_code {
+      background: var(--an_code); border: 1px solid var(--an_border); border-radius: .6rem;
+      padding: .75rem .85rem; overflow: auto; max-height: 420px;
+      font-family: Consolas, "Courier New", monospace; font-size: .8rem;
+      line-height: 1.6; white-space: pre-wrap; word-break: break-word;
+    }
+    .an_k { color: #7dd3fc; }
+    .an_s { color: #86efac; }
+    .an_n { color: #fbbf24; }
+    .an_b { color: #f472b6; }
+    .an_p { color: #64748b; }
+
+    .an_cols { display: grid; gap: 1rem; grid-template-columns: 1.15fr .85fr; }
+    .an_hist { list-style: none; display: flex; flex-direction: column; gap: .35rem; max-height: 320px; overflow: auto; }
+    .an_hist li {
+      display: flex; gap: .55rem; align-items: baseline; font-size: .8rem;
+      padding: .35rem .5rem; border-radius: .4rem; background: var(--an_code);
+      border: 1px solid var(--an_border); cursor: pointer; font-family: Consolas, monospace;
+    }
+    .an_hist li:hover { border-color: var(--an_accent); }
+    .an_hist b { color: var(--an_orange); }
+    .an_hist span.an_u { color: var(--an_muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .an_hist span.an_c { color: var(--an_ok); }
+    .an_hist span.an_c.an_x { color: var(--an_bad); }
+
+    .an_notes { margin: .2rem 0 0 1.1rem; color: var(--an_muted); font-size: .84rem; }
+    .an_notes li { margin-bottom: .3rem; }
+    .an_notes b { color: var(--an_text); }
+    code.an_inline { color: var(--an_ok); font-family: Consolas, monospace; font-size: .84em; }
+
+    .an_footer { margin: 2rem auto 0; text-align: center; color: #64748b; font-size: .82rem; }
+    @media (max-width: 900px) { .an_cols { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <a class="an_back" href="index.html">&larr; 返回首页</a>
+
+  <div class="an_wrap">
+    <header class="an_header">
+      <h1>接口测试工具</h1>
+      <p class="an_sub">GET / POST / PUT / PATCH / DELETE &middot; 状态码与耗时 &middot; 响应体与错误提示</p>
+      <p class="an_author">秦梓焱</p>
+    </header>
+
+    <section class="an_card">
+      <h2>请求<small>选方法、填地址、按需写请求体</small></h2>
+      <div class="an_reqline">
+        <select class="an_method" id="an_method" aria-label="请求方法">
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+          <option value="PUT">PUT</option>
+          <option value="PATCH">PATCH</option>
+          <option value="DELETE">DELETE</option>
+        </select>
+        <input class="an_url" id="an_url" type="text" spellcheck="false"
+               value="https://jsonplaceholder.typicode.com/posts" aria-label="接口地址">
+        <button class="an_btn" id="an_send" type="button">发送请求</button>
+        <button class="an_btn an_ghost" id="an_clear" type="button">清空</button>
+      </div>
+
+      <div class="an_presets">
+        <button class="an_chip" type="button" data-an-act="get-list">GET 列表 /posts</button>
+        <button class="an_chip" type="button" data-an-act="get-one">GET 单条 /posts/1</button>
+        <button class="an_chip" type="button" data-an-act="post">POST 新建 /posts</button>
+        <button class="an_chip" type="button" data-an-act="put">PUT 修改 /posts/1</button>
+        <button class="an_chip" type="button" data-an-act="delete">DELETE /posts/1</button>
+        <button class="an_chip" type="button" data-an-act="bad">故意请求一个不存在的地址</button>
+      </div>
+
+      <div class="an_bodyRow" id="an_bodyRow">
+        <label for="an_body">请求体（JSON，POST / PUT / PATCH 时发送）</label>
+        <textarea class="an_body" id="an_body" spellcheck="false">{
+  "title": "秦梓焱的测试标题",
+  "body": "用原生 fetch 发送的 POST 请求",
+  "userId": 1
+}</textarea>
+      </div>
+    </section>
+
+    <div class="an_cols">
+      <section class="an_card">
+        <h2>响应<small>状态码、耗时、返回数据</small></h2>
+        <div class="an_status" id="an_status"><span class="an_pill">待请求</span></div>
+        <div class="an_alert" id="an_alert"></div>
+        <div class="an_code" id="an_result">填好地址后点「发送请求」，这里显示接口返回的数据。</div>
+      </section>
+
+      <section class="an_card">
+        <h2>请求历史<small>点一条可以重新填回表单</small></h2>
+        <ul class="an_hist" id="an_hist">
+          <li><span class="an_u">还没有请求记录</span></li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="an_card">
+      <h2>说明</h2>
+      <ul class="an_notes">
+        <li>示例接口 <code class="an_inline">https://jsonplaceholder.typicode.com/posts</code> 是公开的假数据接口，<b>支持跨域</b>，POST/PUT/DELETE 也会返回结果（不会真的写库）。</li>
+        <li><b>fetch 只在网络层失败时 reject</b>；400/404/500 这些要自己看 <code class="an_inline">res.ok</code> 和 <code class="an_inline">res.status</code>，本页把它们统一标红并给出提示。</li>
+        <li>POST 时浏览器会自动带上 <code class="an_inline">Content-Type: application/json</code>（本页手动设置），响应体用 <code class="an_inline">res.text()</code> 拿到后再 <code class="an_inline">JSON.parse</code>，这样即使返回的不是 JSON 也能显示原文。</li>
+        <li>15 秒超时用 <code class="an_inline">AbortController</code> 实现，超时会中断请求并提示。</li>
+      </ul>
+    </section>
+
+    <footer class="an_footer">17-4 &middot; 接口测试工具 &middot; 原生 fetch + async/await，不使用任何第三方库</footer>
+  </div>
+
+  <script>
+    /* ============ 元素 ============ */
+    var an_method = document.getElementById("an_method");
+    var an_url = document.getElementById("an_url");
+    var an_send = document.getElementById("an_send");
+    var an_clear = document.getElementById("an_clear");
+    var an_body = document.getElementById("an_body");
+    var an_bodyRow = document.getElementById("an_bodyRow");
+    var an_status = document.getElementById("an_status");
+    var an_alert = document.getElementById("an_alert");
+    var an_result = document.getElementById("an_result");
+    var an_hist = document.getElementById("an_hist");
+
+    var AN_TIMEOUT = 15000;
+    var an_history = [];          /* 最近 8 条 */
+
+    /* ============ 工具 ============ */
+    function an_escape(an_str) {
+      return String(an_str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    function an_highlight(an_text) {
+      return an_escape(an_text).replace(
+        /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|[{}[\],])/g,
+        function (an_match) {
+          var an_cls = "an_n";
+          if (/^"/.test(an_match)) { an_cls = /:$/.test(an_match) ? "an_k" : "an_s"; }
+          else if (/true|false|null/.test(an_match)) { an_cls = "an_b"; }
+          else if (/^[{}[\],]$/.test(an_match)) { an_cls = "an_p"; }
+          return '<span class="' + an_cls + '">' + an_match + "</span>";
+        }
+      );
+    }
+    function an_pill(an_text, an_kind) {
+      an_status.innerHTML = '<span class="an_pill ' + (an_kind || "") + '">' + an_escape(an_text) + "</span>";
+    }
+    function an_alertShow(an_text) {
+      an_alert.textContent = an_text;
+      an_alert.className = "an_alert an_show";
+    }
+    function an_alertHide() { an_alert.className = "an_alert"; }
+
+    /* 只有带请求体的方法才显示编辑框 */
+    function an_syncBodyRow() {
+      var an_m = an_method.value;
+      var an_need = an_m === "POST" || an_m === "PUT" || an_m === "PATCH";
+      an_bodyRow.className = an_need ? "an_bodyRow an_show" : "an_bodyRow";
+    }
+
+    /* ============ 渲染历史 ============ */
+    function an_renderHistory() {
+      if (!an_history.length) {
+        an_hist.innerHTML = '<li><span class="an_u">还没有请求记录</span></li>';
+        return;
+      }
+      an_hist.innerHTML = an_history.map(function (an_h, an_i) {
+        return '<li data-an-i="' + an_i + '">' +
+          "<b>" + an_escape(an_h.method) + "</b>" +
+          '<span class="an_u">' + an_escape(an_h.url) + "</span>" +
+          '<span class="an_c' + (an_h.ok ? "" : " an_x") + '">' + an_h.code + "</span>" +
+          "</li>";
+      }).join("");
+    }
+
+    an_hist.addEventListener("click", function (an_e) {
+      var an_li = an_e.target.closest("li");
+      if (!an_li || !an_li.hasAttribute("data-an-i")) return;
+      var an_h = an_history[Number(an_li.getAttribute("data-an-i"))];
+      an_method.value = an_h.method;
+      an_url.value = an_h.url;
+      if (an_h.body) an_body.value = an_h.body;
+      an_syncBodyRow();
+    });
+
+    /* ============ 核心：发送请求 ============ */
+    async function an_run() {
+      var an_m = an_method.value;
+      var an_target = an_url.value.trim();
+      var an_rawBody = an_body.value;
+
+      an_alertHide();
+      if (!an_target) {
+        an_pill("地址为空", "an_bad");
+        an_alertShow("请先填写接口地址。");
+        return;
+      }
+
+      an_send.disabled = true;
+      an_send.textContent = "请求中…";
+      an_pill("请求中…", "an_wait");
+      an_result.textContent = an_m + " " + an_target;
+
+      var an_opts = { method: an_m, headers: {} };
+      if (an_m === "POST" || an_m === "PUT" || an_m === "PATCH") {
+        an_opts.headers["Content-Type"] = "application/json; charset=UTF-8";
+        an_opts.body = an_rawBody;
+      }
+
+      var an_ctrl = new AbortController();
+      var an_timer = setTimeout(function () { an_ctrl.abort(); }, AN_TIMEOUT);
+      an_opts.signal = an_ctrl.signal;
+
+      var an_start = performance.now();
+      try {
+        var an_res = await fetch(an_target, an_opts);
+        var an_text = await an_res.text();          /* 先拿原文，避免非 JSON 时解析崩掉 */
+        var an_cost = (performance.now() - an_start).toFixed(0);
+        var an_size = new Blob([an_text]).size;
+
+        an_pill("HTTP " + an_res.status + " " + an_res.statusText + " · " + an_cost + " ms · " +
+          (an_size > 1024 ? (an_size / 1024).toFixed(1) + " KB" : an_size + " B"),
+          an_res.ok ? "an_ok" : "an_bad");
+
+        /* 尝试按 JSON 美化 */
+        var an_pretty = an_text;
+        var an_isJson = false;
+        try {
+          an_pretty = JSON.stringify(JSON.parse(an_text), null, 2);
+          an_isJson = true;
+        } catch (an_e2) {
+          an_isJson = false;
+        }
+        an_result.innerHTML = an_isJson
+          ? an_highlight(an_pretty)
+          : (an_text ? an_escape(an_text) : "（响应体为空）");
+
+        if (!an_res.ok) {
+          an_alertShow("接口返回 " + an_res.status + " " + an_res.statusText +
+            "：这是 HTTP 错误，fetch 本身不会抛异常，需要自己判断 res.ok。");
+        }
+
+        an_history.unshift({
+          method: an_m, url: an_target, code: an_res.status,
+          ok: an_res.ok, body: an_rawBody
+        });
+        an_history = an_history.slice(0, 8);
+        an_renderHistory();
+      } catch (an_err) {
+        var an_reason = an_err.name === "AbortError"
+          ? "请求超时（超过 " + (AN_TIMEOUT / 1000) + " 秒），已取消"
+          : "请求失败：" + an_err.message + "（常见原因：地址写错、接口不允许跨域、断网）";
+        an_pill("请求失败", "an_bad");
+        an_alertShow(an_reason);
+        an_result.textContent = an_reason;
+        an_history.unshift({ method: an_m, url: an_target, code: "ERR", ok: false, body: an_rawBody });
+        an_history = an_history.slice(0, 8);
+        an_renderHistory();
+      } finally {
+        clearTimeout(an_timer);
+        an_send.disabled = false;
+        an_send.textContent = "发送请求";
+      }
+    }
+
+    /* ============ 预设 ============ */
+    var AN_BASE = "https://jsonplaceholder.typicode.com";
+    var AN_PRESETS = {
+      "get-list": { method: "GET", url: AN_BASE + "/posts", body: null },
+      "get-one": { method: "GET", url: AN_BASE + "/posts/1", body: null },
+      "post": {
+        method: "POST", url: AN_BASE + "/posts",
+        body: '{\n  "title": "秦梓焱的测试标题",\n  "body": "用原生 fetch 发送的 POST 请求",\n  "userId": 1\n}'
+      },
+      "put": {
+        method: "PUT", url: AN_BASE + "/posts/1",
+        body: '{\n  "id": 1,\n  "title": "改过的标题",\n  "body": "PUT 用来整体替换一条数据",\n  "userId": 1\n}'
+      },
+      "delete": { method: "DELETE", url: AN_BASE + "/posts/1", body: null },
+      "bad": { method: "GET", url: "https://jsonplaceholder.typicode.com/an_no_such_path", body: null }
+    };
+
+    document.querySelectorAll("[data-an-act]").forEach(function (an_btn) {
+      an_btn.addEventListener("click", function () {
+        var an_p = AN_PRESETS[an_btn.getAttribute("data-an-act")];
+        an_method.value = an_p.method;
+        an_url.value = an_p.url;
+        if (an_p.body) an_body.value = an_p.body;
+        an_syncBodyRow();
+        an_run();
+      });
+    });
+
+    an_method.addEventListener("change", an_syncBodyRow);
+    an_send.addEventListener("click", an_run);
+    an_url.addEventListener("keydown", function (an_e) {
+      if (an_e.key === "Enter") an_run();
+    });
+    an_clear.addEventListener("click", function () {
+      an_result.textContent = "已清空，重新输入地址即可。";
+      an_pill("待请求");
+      an_alertHide();
+      an_history = [];
+      an_renderHistory();
+    });
+
+    an_syncBodyRow();
+    an_renderHistory();
+  </script>
+</body>
+</html>
