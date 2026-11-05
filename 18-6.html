@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18-6 Mermaid 智能客服流程图与 ER 图 · 高级网页设计</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #070c18;
+      --an_panel: #101a2e;
+      --an_border: #26344d;
+      --an_accent: #2dd4bf;
+      --an_text: #e6edf7;
+      --an_muted: #93a4bd;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      padding: 4.5rem 1.25rem 3rem;
+      color: var(--an_text);
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      background:
+        radial-gradient(1000px 520px at 18% -8%, rgba(45, 212, 191, .14), transparent 62%),
+        radial-gradient(900px 480px at 92% 8%, rgba(96, 165, 250, .10), transparent 60%),
+        var(--an_bg);
+    }
+    .an_back {
+      position: fixed; top: 1rem; left: 1rem; z-index: 5;
+      padding: .45rem 1rem; border-radius: 999px;
+      background: rgba(7, 12, 24, .86); border: 1px solid var(--an_border);
+      color: var(--an_accent); text-decoration: none; font-size: .88rem; font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+    .an_back:hover { background: #16223a; }
+
+    .an_wrap { width: min(1180px, 100%); margin: 0 auto; }
+    .an_header { text-align: center; margin-bottom: 1.1rem; }
+    .an_header h1 {
+      font-family: Georgia, "Times New Roman", "Microsoft YaHei", serif;
+      font-size: clamp(1.55rem, 3.5vw, 2.25rem);
+      background: linear-gradient(92deg, #99f6e4, #2dd4bf 52%, #93c5fd);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .an_sub { color: var(--an_muted); margin-top: .45rem; font-size: .92rem; }
+    .an_author { margin-top: .5rem; color: #5eead4; font-weight: 700; letter-spacing: .28em; font-size: .85rem; }
+
+    .an_bar {
+      display: flex; align-items: center; gap: .6rem; flex-wrap: wrap;
+      margin-bottom: .9rem; padding: .6rem .8rem;
+      background: rgba(16, 26, 46, .85); border: 1px solid var(--an_border);
+      border-radius: .85rem; font-size: .82rem; color: var(--an_muted);
+    }
+    .an_btn {
+      padding: .4rem .9rem; border: 0; border-radius: .5rem; cursor: pointer;
+      font-size: .82rem; font-weight: 800; font-family: inherit;
+      color: #04140f; background: linear-gradient(180deg, #99f6e4, #2dd4bf);
+      transition: filter .15s ease, transform .15s ease;
+    }
+    .an_btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .an_btn.an_ghost {
+      color: var(--an_accent); background: transparent;
+      border: 1px solid rgba(45, 212, 191, .5);
+    }
+    .an_bar .an_spacer { flex: 1 1 auto; }
+    .an_badge {
+      padding: .16rem .55rem; border-radius: 999px;
+      background: rgba(45, 212, 191, .14); border: 1px solid rgba(45, 212, 191, .4);
+      color: #99f6e4; font-size: .74rem; font-family: Consolas, monospace;
+    }
+
+    .an_panel {
+      padding: .9rem 1rem 1rem;
+      background: linear-gradient(180deg, rgba(16, 26, 46, .92), rgba(12, 19, 34, .92));
+      border: 1px solid var(--an_border);
+      border-radius: 16px;
+      box-shadow: 0 22px 52px rgba(0, 0, 0, .45);
+    }
+    .an_panel + .an_panel { margin-top: 1rem; }
+    .an_panel h2 {
+      display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+      font-size: .95rem; color: var(--an_accent); margin-bottom: .5rem;
+    }
+    .an_panel h2 small { color: var(--an_muted); font-weight: 400; font-size: .74rem; font-family: Consolas, monospace; }
+    .an_panel h2 .an_spacer { flex: 1 1 auto; }
+
+    .an_graph {
+      min-height: 220px; padding: .6rem;
+      background: rgba(6, 11, 21, .72);
+      border: 1px solid rgba(38, 52, 77, .8);
+      border-radius: 12px;
+      overflow: auto;
+      text-align: center;
+    }
+    .an_graph svg { max-width: 100%; height: auto; }
+    .an_graph .an_err { color: #fca5a5; font-size: .84rem; text-align: left; white-space: pre-wrap; }
+    .an_loading { color: var(--an_muted); font-size: .84rem; padding: 2rem 0; }
+
+    .an_src { margin-top: 1rem; }
+    .an_src summary {
+      cursor: pointer; color: var(--an_accent); font-size: .86rem; font-weight: 700;
+      padding: .4rem 0; outline: none;
+    }
+    .an_src summary:hover { color: #99f6e4; }
+    .an_src pre {
+      margin-top: .5rem; padding: .9rem 1rem;
+      background: #050a13; border: 1px solid var(--an_border); border-radius: 12px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: .78rem; line-height: 1.7; color: #9fb3cc;
+      overflow: auto; white-space: pre;
+    }
+
+    .an_notes {
+      display: grid; gap: 1rem; margin-top: 1.1rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .an_card {
+      padding: .9rem 1rem;
+      background: rgba(16, 26, 46, .72); border: 1px solid var(--an_border);
+      border-radius: .85rem;
+    }
+    .an_card h3 { font-size: .9rem; color: #99f6e4; margin-bottom: .3rem; }
+    .an_card p { font-size: .82rem; color: var(--an_muted); }
+    .an_card b { color: var(--an_text); }
+    code.an_inline { font-family: Consolas, monospace; color: #5eead4; font-size: .86em; }
+
+    .an_footer { margin: 2rem auto 0; text-align: center; color: #5f7089; font-size: .82rem; }
+    .an_footer a { color: #8aa0bd; text-decoration: none; margin: 0 .5rem; }
+    .an_footer a:hover { color: var(--an_accent); }
+
+    @media (max-width: 860px) {
+      .an_notes { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a class="an_back" href="index.html">&larr; 返回首页</a>
+
+  <div class="an_wrap">
+    <header class="an_header">
+      <h1>Mermaid：智能客服流程图 + ER 图</h1>
+      <p class="an_sub">用一段文本描述图形，mermaid 现场渲染成 SVG；脚本已下载到本地 <b>cdn/mermaid.min.js</b>，断网可用</p>
+      <p class="an_author">秦梓焱</p>
+    </header>
+
+    <div class="an_bar">
+      <button class="an_btn" id="an_render" type="button">重新渲染</button>
+      <button class="an_btn an_ghost" id="an_export_flow" type="button">下载流程图 SVG</button>
+      <button class="an_btn an_ghost" id="an_export_er" type="button">下载 ER 图 SVG</button>
+      <span class="an_spacer"></span>
+      <span class="an_badge" id="an_ver">mermaid 检测中…</span>
+    </div>
+
+    <section class="an_panel">
+      <h2>图一 · 智能客服会话流程图<small>flowchart TD</small><span class="an_spacer"></span></h2>
+      <div class="an_graph" id="an_flow">
+        <div class="an_loading">正在用 mermaid 渲染流程图…</div>
+      </div>
+    </section>
+
+    <section class="an_panel">
+      <h2>图二 · 智能客服系统 ER 图<small>erDiagram</small><span class="an_spacer"></span></h2>
+      <div class="an_graph" id="an_er">
+        <div class="an_loading">正在用 mermaid 渲染 ER 图…</div>
+      </div>
+    </section>
+
+    <details class="an_src">
+      <summary>展开查看两段 mermaid 源码（页面渲染用的就是它们）</summary>
+      <pre id="an_src_flow"></pre>
+      <pre id="an_src_er"></pre>
+    </details>
+
+    <section class="an_notes">
+      <div class="an_card">
+        <h3>为什么用 mermaid</h3>
+        <p>图形由<b>文本</b>描述：改一个节点只改一行文字，不用拖拽连线；天生是 SVG 矢量图，放进文档、论文、Git 仓库都能直接渲染和版本对比。</p>
+      </div>
+      <div class="an_card">
+        <h3>流程图读了什么</h3>
+        <p>从「用户发起咨询」到「会话归档」的完整链路：渠道识别 → 意图识别 → FAQ 直答 / 向量检索 → 大模型生成 → 校验 → 满意度 → 转人工 → 知识回流。</p>
+      </div>
+      <div class="an_card">
+        <h3>ER 图读了什么</h3>
+        <p>六张核心表：用户、会话、消息、知识、工单、坐席。<code class="an_inline">||--o{</code> 表示一对多，<code class="an_inline">}o--o|</code> 表示消息可选地引用一条知识。</p>
+      </div>
+    </section>
+
+    <footer class="an_footer">
+      18-6 &middot; mermaid 流程图 + ER 图 &middot; mermaid.min.js 已下载到本地 cdn 目录
+      <div style="margin-top:.5rem">
+        <a href="18-1.html">18-1</a><a href="18-2.html">18-2</a><a href="18-3.html">18-3</a><a href="18-4.html">18-4</a><a href="18-6.html">18-6</a><a href="18-7.html">18-7</a><a href="index.html">首页</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="cdn/mermaid.min.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var an_flowBox = document.getElementById("an_flow");
+    var an_erBox = document.getElementById("an_er");
+    var an_renderBtn = document.getElementById("an_render");
+    var an_exportFlow = document.getElementById("an_export_flow");
+    var an_exportEr = document.getElementById("an_export_er");
+    var an_ver = document.getElementById("an_ver");
+    var an_srcFlow = document.getElementById("an_src_flow");
+    var an_srcEr = document.getElementById("an_src_er");
+
+    /* ================= 流程图源码 ================= */
+    var AN_FLOW = [
+      'flowchart TD',
+      '  A["用户发起咨询<br/>网页 / App / 微信 / 电话"] --> B{"渠道与身份识别"}',
+      '  B -->|已登录| C["加载用户画像<br/>最近订单与物流"]',
+      '  B -->|游客| D["按渠道建立临时会话"]',
+      '  C --> E["意图识别 NLU<br/>分类 + 槽位抽取"]',
+      '  D --> E',
+      '  E --> F{"是否命中高频 FAQ"}',
+      '  F -->|命中| G["直接返回标准答案"]',
+      '  F -->|未命中| H["向量检索 + 重排<br/>召回知识片段"]',
+      '  H --> I{"检索置信度 ≥ 阈值"}',
+      '  I -->|是| J["大模型依据知识片段生成答复"]',
+      '  I -->|否| K["澄清追问 / 补充槽位"]',
+      '  K --> E',
+      '  J --> L["答案校验与引用标注"]',
+      '  G --> M["推送答复给用户"]',
+      '  L --> M',
+      '  M --> N{"用户是否满意"}',
+      '  N -->|满意| O["结束会话，记录满意度"]',
+      '  N -->|不满意 / 要求人工| P["转人工坐席"]',
+      '  P --> Q["坐席处理并把新问答沉淀为知识"]',
+      '  Q --> R["知识审核后入库"]',
+      '  R --> H',
+      '  O --> S["会话归档 · 埋点与评测样本"]',
+      '  classDef an_ok fill:#0f3d33,stroke:#2dd4bf,color:#d1fae5',
+      '  classDef an_bad fill:#3d1418,stroke:#f87171,color:#fecaca',
+      '  classDef an_hi fill:#132a45,stroke:#38bdf8,color:#dbeafe',
+      '  class G,O an_ok',
+      '  class P an_bad',
+      '  class E,J an_hi'
+    ].join("\n");
+
+    /* ================= ER 图源码 ================= */
+    var AN_ER = [
+      'erDiagram',
+      '  USER ||--o{ SESSION : "发起"',
+      '  SESSION ||--o{ MESSAGE : "包含"',
+      '  MESSAGE }o--o| KNOWLEDGE : "引用"',
+      '  SESSION ||--o| TICKET : "升级为"',
+      '  AGENT ||--o{ SESSION : "接管"',
+      '  AGENT ||--o{ TICKET : "处理"',
+      '',
+      '  USER {',
+      '    bigint user_id PK "用户ID"',
+      '    varchar nickname "昵称"',
+      '    varchar channel "来源渠道"',
+      '    datetime created_at "注册时间"',
+      '  }',
+      '  SESSION {',
+      '    bigint session_id PK "会话ID"',
+      '    bigint user_id FK "所属用户"',
+      '    varchar status "状态：机器人/人工/已结束"',
+      '    datetime started_at "开始时间"',
+      '    int satisfaction "满意度 1-5"',
+      '  }',
+      '  MESSAGE {',
+      '    bigint message_id PK "消息ID"',
+      '    bigint session_id FK "所属会话"',
+      '    varchar role "user / assistant / agent"',
+      '    text content "消息内容"',
+      '    bigint knowledge_id FK "引用的知识"',
+      '  }',
+      '  KNOWLEDGE {',
+      '    bigint knowledge_id PK "知识ID"',
+      '    varchar title "标题"',
+      '    text content "正文"',
+      '    varchar category "分类"',
+      '    int hit_count "命中次数"',
+      '  }',
+      '  TICKET {',
+      '    bigint ticket_id PK "工单ID"',
+      '    bigint session_id FK "来源会话"',
+      '    varchar priority "紧急程度"',
+      '    varchar status "待处理/处理中/已完成"',
+      '  }',
+      '  AGENT {',
+      '    bigint agent_id PK "坐席ID"',
+      '    varchar name "姓名"',
+      '    varchar skill_group "技能组"',
+      '    int online "在线状态"',
+      '  }'
+    ].join("\n");
+
+    an_srcFlow.textContent = AN_FLOW;
+    an_srcEr.textContent = AN_ER;
+
+    var an_flowSvg = "";
+    var an_erSvg = "";
+    var an_seq = 0;
+
+    function an_showError(an_box, an_message) {
+      an_box.innerHTML = '<div class="an_err">mermaid 渲染失败：\n' + an_message + "</div>";
+    }
+
+    if (typeof window.mermaid === "undefined") {
+      an_ver.textContent = "未加载 cdn/mermaid.min.js";
+      an_showError(an_flowBox, "没有找到 cdn/mermaid.min.js，请把文件下载到本目录的 cdn 文件夹下。");
+      an_erBox.innerHTML = "";
+      return;
+    }
+
+    var an_version = (window.mermaid.version ? "mermaid " + window.mermaid.version : "mermaid") + " · 本地 cdn";
+    an_ver.textContent = an_version;
+
+    window.mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "loose",
+      theme: "base",
+      fontFamily: '"Microsoft YaHei","Segoe UI",sans-serif',
+      themeVariables: {
+        darkMode: true,
+        background: "#060b15",
+        primaryColor: "#132a45",
+        primaryTextColor: "#e6edf7",
+        primaryBorderColor: "#38bdf8",
+        secondaryColor: "#0f3d33",
+        tertiaryColor: "#1b1030",
+        lineColor: "#5b7290",
+        textColor: "#dbe6f3",
+        mainBkg: "#132a45",
+        nodeBorder: "#38bdf8",
+        clusterBkg: "rgba(255,255,255,.03)",
+        clusterBorder: "#334155",
+        edgeLabelBackground: "#0b1424",
+        attributeBackgroundColorEven: "#0e1830",
+        attributeBackgroundColorOdd: "#0b1424",
+        entityBkg: "#132a45",
+        fontSize: "14px"
+      },
+      flowchart: { curve: "basis", htmlLabels: true, padding: 10, nodeSpacing: 34, rankSpacing: 36, useMaxWidth: true },
+      er: { useMaxWidth: true, entityPadding: 12, minEntityWidth: 120, minEntityHeight: 60 }
+    });
+
+    async function an_renderAll() {
+      an_flowBox.innerHTML = '<div class="an_loading">正在用 mermaid 渲染流程图…</div>';
+      an_erBox.innerHTML = '<div class="an_loading">正在用 mermaid 渲染 ER 图…</div>';
+
+      try {
+        an_seq++;
+        var an_flowResult = await window.mermaid.render("an_flow_svg_" + an_seq, AN_FLOW);
+        an_flowSvg = an_flowResult.svg;
+        an_flowBox.innerHTML = an_flowSvg;
+        if (an_flowResult.bindFunctions) an_flowResult.bindFunctions(an_flowBox);
+      } catch (an_err) {
+        an_showError(an_flowBox, String(an_err && an_err.message ? an_err.message : an_err));
+      }
+
+      try {
+        an_seq++;
+        var an_erResult = await window.mermaid.render("an_er_svg_" + an_seq, AN_ER);
+        an_erSvg = an_erResult.svg;
+        an_erBox.innerHTML = an_erSvg;
+        if (an_erResult.bindFunctions) an_erResult.bindFunctions(an_erBox);
+      } catch (an_err2) {
+        an_showError(an_erBox, String(an_err2 && an_err2.message ? an_err2.message : an_err2));
+      }
+    }
+
+    function an_downloadSvg(an_svg, an_name) {
+      if (!an_svg) {
+        alert("图表还没渲染完成，请稍等一秒再点。");
+        return;
+      }
+      var an_blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + an_svg], { type: "image/svg+xml;charset=utf-8" });
+      var an_url = URL.createObjectURL(an_blob);
+      var an_link = document.createElement("a");
+      an_link.href = an_url;
+      an_link.download = an_name;
+      an_link.click();
+      setTimeout(function () { URL.revokeObjectURL(an_url); }, 3000);
+    }
+
+    an_renderBtn.addEventListener("click", an_renderAll);
+    an_exportFlow.addEventListener("click", function () {
+      an_downloadSvg(an_flowSvg, "18-6-智能客服流程图.svg");
+    });
+    an_exportEr.addEventListener("click", function () {
+      an_downloadSvg(an_erSvg, "18-6-智能客服ER图.svg");
+    });
+
+    an_renderAll();
+  })();
+  </script>
+</body>
+</html>

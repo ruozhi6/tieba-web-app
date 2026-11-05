@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18-7 Three.js 两个 3D 图表 · 高级网页设计</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #06090f;
+      --an_panel: #0e1626;
+      --an_border: #26344d;
+      --an_accent: #f59e0b;
+      --an_text: #e6edf7;
+      --an_muted: #93a4bd;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      padding: 4.5rem 1.25rem 3rem;
+      color: var(--an_text);
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      background:
+        radial-gradient(1000px 520px at 22% -8%, rgba(245, 158, 11, .13), transparent 62%),
+        radial-gradient(900px 500px at 88% 6%, rgba(56, 189, 248, .12), transparent 60%),
+        var(--an_bg);
+    }
+    .an_back {
+      position: fixed; top: 1rem; left: 1rem; z-index: 5;
+      padding: .45rem 1rem; border-radius: 999px;
+      background: rgba(6, 9, 15, .88); border: 1px solid var(--an_border);
+      color: var(--an_accent); text-decoration: none; font-size: .88rem; font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+    .an_back:hover { background: #17202f; }
+
+    .an_wrap { width: min(1180px, 100%); margin: 0 auto; }
+    .an_header { text-align: center; margin-bottom: 1.1rem; }
+    .an_header h1 {
+      font-family: Georgia, "Times New Roman", "Microsoft YaHei", serif;
+      font-size: clamp(1.55rem, 3.5vw, 2.25rem);
+      background: linear-gradient(92deg, #fde68a, #f59e0b 55%, #38bdf8);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .an_sub { color: var(--an_muted); margin-top: .45rem; font-size: .92rem; }
+    .an_author { margin-top: .5rem; color: #fbbf24; font-weight: 700; letter-spacing: .28em; font-size: .85rem; }
+
+    .an_bar {
+      display: flex; align-items: center; gap: .6rem; flex-wrap: wrap;
+      margin-bottom: .9rem; padding: .6rem .8rem;
+      background: rgba(14, 22, 38, .85); border: 1px solid var(--an_border);
+      border-radius: .85rem; font-size: .82rem; color: var(--an_muted);
+    }
+    .an_btn {
+      padding: .4rem .9rem; border: 0; border-radius: .5rem; cursor: pointer;
+      font-size: .82rem; font-weight: 800; font-family: inherit;
+      color: #1a1002; background: linear-gradient(180deg, #fde68a, #f59e0b);
+      transition: filter .15s ease, transform .15s ease;
+    }
+    .an_btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .an_btn.an_ghost {
+      color: var(--an_accent); background: transparent;
+      border: 1px solid rgba(245, 158, 11, .5);
+    }
+    .an_bar .an_spacer { flex: 1 1 auto; }
+    .an_badge {
+      padding: .16rem .55rem; border-radius: 999px;
+      background: rgba(245, 158, 11, .14); border: 1px solid rgba(245, 158, 11, .4);
+      color: #fde68a; font-size: .74rem; font-family: Consolas, monospace;
+    }
+
+    .an_grid { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }
+    .an_panel {
+      padding: .85rem .95rem .95rem;
+      background: linear-gradient(180deg, rgba(14, 22, 38, .94), rgba(10, 16, 28, .94));
+      border: 1px solid var(--an_border);
+      border-radius: 16px;
+      box-shadow: 0 22px 52px rgba(0, 0, 0, .5);
+      min-width: 0;
+    }
+    .an_panel h2 {
+      display: flex; align-items: center; gap: .45rem; flex-wrap: wrap;
+      font-size: .95rem; color: var(--an_accent); margin-bottom: .5rem;
+    }
+    .an_panel h2 small { color: var(--an_muted); font-weight: 400; font-size: .74rem; }
+    .an_panel h2 .an_spacer { flex: 1 1 auto; }
+
+    .an_stage {
+      position: relative;
+      height: 400px;
+      border-radius: 12px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(56, 189, 248, .12), rgba(6, 9, 15, 0) 62%),
+        linear-gradient(180deg, #070c15, #05080f);
+      border: 1px solid rgba(38, 52, 77, .8);
+      cursor: grab;
+      touch-action: none;
+    }
+    .an_stage.an_dragging { cursor: grabbing; }
+    .an_tip {
+      position: absolute; z-index: 4; pointer-events: none;
+      padding: .35rem .6rem; border-radius: .45rem;
+      background: rgba(6, 9, 15, .95); border: 1px solid rgba(245, 158, 11, .5);
+      font-size: .76rem; color: var(--an_text); white-space: nowrap;
+      opacity: 0; transition: opacity .12s ease;
+    }
+    .an_tip.an_show { opacity: 1; }
+
+    .an_tools { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .6rem; }
+    .an_tools .an_btn { padding: .32rem .7rem; font-size: .76rem; }
+    .an_legend { display: flex; gap: .9rem; flex-wrap: wrap; font-size: .76rem; color: var(--an_muted); margin-top: .45rem; }
+    .an_legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: .3rem; }
+
+    .an_notes {
+      display: grid; gap: 1rem; margin-top: 1.1rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .an_card {
+      padding: .9rem 1rem;
+      background: rgba(14, 22, 38, .75); border: 1px solid var(--an_border);
+      border-radius: .85rem;
+    }
+    .an_card h3 { font-size: .9rem; color: #fde68a; margin-bottom: .3rem; }
+    .an_card p { font-size: .82rem; color: var(--an_muted); }
+    .an_card b { color: var(--an_text); }
+    code.an_inline { font-family: Consolas, monospace; color: #fbbf24; font-size: .86em; }
+
+    .an_footer { margin: 2rem auto 0; text-align: center; color: #5f7089; font-size: .82rem; }
+    .an_footer a { color: #8aa0bd; text-decoration: none; margin: 0 .5rem; }
+    .an_footer a:hover { color: var(--an_accent); }
+
+    @media (max-width: 900px) {
+      .an_grid { grid-template-columns: 1fr; }
+      .an_stage { height: 340px; }
+      .an_notes { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a class="an_back" href="index.html">&larr; 返回首页</a>
+
+  <div class="an_wrap">
+    <header class="an_header">
+      <h1>Three.js：两个 3D 图表</h1>
+      <p class="an_sub">图一为 3D 柱状图，图二为 3D 散点图；都用 WebGL 实时渲染，脚本已下载到本地 <b>cdn/three.min.js</b>，可拖拽旋转、滚轮缩放</p>
+      <p class="an_author">秦梓焱</p>
+    </header>
+
+    <div class="an_bar">
+      <button class="an_btn" id="an_save_all" type="button">保存两张图</button>
+      <button class="an_btn an_ghost" id="an_rotate_all" type="button">全部暂停旋转</button>
+      <span class="an_spacer"></span>
+      <span class="an_badge" id="an_ver">three.js 检测中…</span>
+    </div>
+
+    <div class="an_grid">
+      <section class="an_panel" id="an_panel_bar">
+        <h2>图一 · 3D 柱状图<small>2024 年各月销售额（万元）</small></h2>
+        <div class="an_stage" id="an_stage_bar">
+          <div class="an_tip" id="an_tip_bar"></div>
+        </div>
+        <div class="an_tools">
+          <button class="an_btn an_ghost" data-an-act="rotate" type="button">自动旋转：开</button>
+          <button class="an_btn an_ghost" data-an-act="reset" type="button">重置视角</button>
+          <button class="an_btn" data-an-act="save" type="button">保存图片</button>
+        </div>
+      </section>
+
+      <section class="an_panel" id="an_panel_scatter">
+        <h2>图二 · 3D 散点图<small>会员分层：访问频次 × 客单价 × 复购率</small></h2>
+        <div class="an_stage" id="an_stage_scatter">
+          <div class="an_tip" id="an_tip_scatter"></div>
+        </div>
+        <div class="an_tools">
+          <button class="an_btn an_ghost" data-an-act="rotate" type="button">自动旋转：开</button>
+          <button class="an_btn an_ghost" data-an-act="reset" type="button">重置视角</button>
+          <button class="an_btn" data-an-act="save" type="button">保存图片</button>
+        </div>
+        <div class="an_legend">
+          <span><i style="background:#38bdf8"></i>高活跃会员</span>
+          <span><i style="background:#34d399"></i>成长型新客</span>
+          <span><i style="background:#f59e0b"></i>待唤醒用户</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="an_notes">
+      <div class="an_card">
+        <h3>3D 图表怎么搭</h3>
+        <p>三件套：<b>场景 Scene</b> 放物体、<b>相机 Camera</b> 决定视角、<b>渲染器 Renderer</b> 把画面画到 canvas。柱状图用 <code class="an_inline">BoxGeometry</code>，散点图用 <code class="an_inline">InstancedMesh</code> 一次画 210 个球。</p>
+      </div>
+      <div class="an_card">
+        <h3>旋转与缩放</h3>
+        <p>拖拽改的是相机绕目标的球坐标（方位角 θ、俯仰角 φ），滚轮改半径 r，每帧重算 <code class="an_inline">camera.position</code> 再 <code class="an_inline">lookAt</code> 目标点，比旋转物体更自然。</p>
+      </div>
+      <div class="an_card">
+        <h3>坐标轴文字</h3>
+        <p>WebGL 里没有现成的文字，做法是把文字画到一张 canvas 上做成 <code class="an_inline">CanvasTexture</code>，再贴到 <code class="an_inline">Sprite</code> 上，于是月份、刻度、轴名都能始终朝向相机。</p>
+      </div>
+    </section>
+
+    <footer class="an_footer">
+      18-7 &middot; three.js 3D 柱状图 + 3D 散点图 &middot; three.min.js 已下载到本地 cdn 目录
+      <div style="margin-top:.5rem">
+        <a href="18-1.html">18-1</a><a href="18-2.html">18-2</a><a href="18-3.html">18-3</a><a href="18-4.html">18-4</a><a href="18-6.html">18-6</a><a href="18-7.html">18-7</a><a href="index.html">首页</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="cdn/three.min.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var an_ver = document.getElementById("an_ver");
+    var an_tipBar = document.getElementById("an_tip_bar");
+    var an_tipScatter = document.getElementById("an_tip_scatter");
+    var an_views = [];
+
+    if (typeof window.THREE === "undefined") {
+      an_ver.textContent = "未加载 cdn/three.min.js";
+      an_ver.style.borderColor = "#f87171";
+      an_ver.style.color = "#fca5a5";
+      return;
+    }
+
+    an_ver.textContent = "three.js r" + window.THREE.REVISION + " · 本地 cdn";
+
+    /* ================= 通用工具 ================= */
+    function an_makeLabel(an_text, an_color, an_scaleX, an_scaleY) {
+      var an_canvas = document.createElement("canvas");
+      an_canvas.width = 256;
+      an_canvas.height = 64;
+      var an_g = an_canvas.getContext("2d");
+      an_g.font = 'bold 38px "Microsoft YaHei", "Segoe UI", sans-serif';
+      an_g.textAlign = "center";
+      an_g.textBaseline = "middle";
+      an_g.fillStyle = an_color;
+      an_g.fillText(an_text, 128, 34);
+
+      var an_tex = new THREE.CanvasTexture(an_canvas);
+      an_tex.minFilter = THREE.LinearFilter;
+      an_tex.needsUpdate = true;
+
+      var an_sprite = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: an_tex, transparent: true, depthWrite: false })
+      );
+      an_sprite.scale.set(an_scaleX || 1.5, an_scaleY || 0.38, 1);
+      return an_sprite;
+    }
+
+    function an_addLights(an_scene) {
+      an_scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+      var an_key = new THREE.DirectionalLight(0xffffff, 0.85);
+      an_key.position.set(6, 10, 7);
+      an_scene.add(an_key);
+      var an_fill = new THREE.DirectionalLight(0x38bdf8, 0.35);
+      an_fill.position.set(-8, 5, -6);
+      an_scene.add(an_fill);
+    }
+
+    function an_addFloor(an_scene, an_size) {
+      var an_grid = new THREE.GridHelper(an_size, an_size, 0x33507a, 0x1b2740);
+      an_grid.material.transparent = true;
+      an_grid.material.opacity = 0.75;
+      an_scene.add(an_grid);
+
+      var an_plane = new THREE.Mesh(
+        new THREE.PlaneGeometry(an_size, an_size),
+        new THREE.MeshBasicMaterial({ color: 0x070d18, transparent: true, opacity: 0.55 })
+      );
+      an_plane.rotation.x = -Math.PI / 2;
+      an_plane.position.y = -0.02;
+      an_scene.add(an_plane);
+    }
+
+    /* 极简轨道控制：球坐标 + 阻尼，不依赖 OrbitControls 插件 */
+    function an_attachOrbit(an_view) {
+      var an_el = an_view.renderer.domElement;
+      var an_state = { down: false, x: 0, y: 0 };
+
+      an_el.addEventListener("pointerdown", function (an_event) {
+        an_state.down = true;
+        an_state.x = an_event.clientX;
+        an_state.y = an_event.clientY;
+        an_el.setPointerCapture(an_event.pointerId);
+        an_el.parentElement.classList.add("an_dragging");
+      });
+
+      an_el.addEventListener("pointerup", function (an_event) {
+        an_state.down = false;
+        try { an_el.releasePointerCapture(an_event.pointerId); } catch (e) {}
+        an_el.parentElement.classList.remove("an_dragging");
+      });
+
+      an_el.addEventListener("pointerleave", function () {
+        an_state.down = false;
+        an_el.parentElement.classList.remove("an_dragging");
+      });
+
+      an_el.addEventListener("pointermove", function (an_event) {
+        if (an_state.down) {
+          var an_dx = an_event.clientX - an_state.x;
+          var an_dy = an_event.clientY - an_state.y;
+          an_state.x = an_event.clientX;
+          an_state.y = an_event.clientY;
+          an_view.theta -= an_dx * 0.008;
+          an_view.phi = Math.min(1.42, Math.max(0.18, an_view.phi - an_dy * 0.006));
+        }
+        an_view.pointer = { x: an_event.clientX, y: an_event.clientY };
+        an_view.pick = true;
+      });
+
+      an_el.addEventListener("pointerleave", function () {
+        an_view.pointer = null;
+        an_view.pick = true;
+      });
+
+      an_el.addEventListener("wheel", function (an_event) {
+        an_event.preventDefault();
+        an_view.radius = Math.min(26, Math.max(4.5, an_view.radius * (1 + an_event.deltaY * 0.0012)));
+      }, { passive: false });
+    }
+
+    function an_updateCamera(an_view) {
+      var an_t = an_view.target;
+      var an_x = an_view.radius * Math.sin(an_view.phi) * Math.sin(an_view.theta);
+      var an_y = an_view.radius * Math.cos(an_view.phi);
+      var an_z = an_view.radius * Math.sin(an_view.phi) * Math.cos(an_view.theta);
+      an_view.camera.position.set(an_t.x + an_x, an_t.y + an_y, an_t.z + an_z);
+      an_view.camera.lookAt(an_t);
+    }
+
+    function an_createView(an_host, an_target, an_radius) {
+      var an_renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      an_renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      an_renderer.setClearColor(0x000000, 0);
+      var an_w = an_host.clientWidth || 520;
+      var an_h = an_host.clientHeight || 380;
+      an_renderer.setSize(an_w, an_h, false);
+      an_renderer.domElement.style.width = "100%";
+      an_renderer.domElement.style.height = "100%";
+      an_renderer.domElement.style.display = "block";
+      an_host.insertBefore(an_renderer.domElement, an_host.firstChild);
+
+      var an_scene = new THREE.Scene();
+      var an_camera = new THREE.PerspectiveCamera(45, an_w / an_h, 0.1, 300);
+      var an_view = {
+        host: an_host,
+        renderer: an_renderer,
+        scene: an_scene,
+        camera: an_camera,
+        target: an_target,
+        radius: an_radius,
+        theta: 0.85,
+        phi: 1.02,
+        autoRotate: true,
+        raycaster: new THREE.Raycaster(),
+        pointer: null,
+        pick: false,
+        hit: null
+      };
+      an_addLights(an_scene);
+      an_attachOrbit(an_view);
+      return an_view;
+    }
+
+    /* ================= 图一：3D 柱状图 ================= */
+    var AN_MONTHS = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
+    var AN_SALES = [420, 380, 460, 510, 560, 640, 610, 700, 760, 820, 980, 1160];
+    var AN_MAX_SALES = 1200;
+    var AN_BAR_HEIGHT = 4.2;
+
+    function an_buildBarChart() {
+      var an_host = document.getElementById("an_stage_bar");
+      var an_view = an_createView(an_host, new THREE.Vector3(0, 1.8, 0), 13);
+      an_view.kind = "bar";
+      an_view.tip = an_tipBar;
+      an_view.bars = [];
+      an_view.defaults = { theta: 0.42, phi: 1.06, radius: 13 };
+      an_view.theta = 0.42;
+      an_view.phi = 1.06;
+
+      an_addFloor(an_view.scene, 14);
+
+      /* 底板 */
+      var an_baseMat = new THREE.MeshStandardMaterial({ color: 0x0d1a2c, roughness: 0.85, metalness: 0.2 });
+      var an_base = new THREE.Mesh(new THREE.BoxGeometry(13.6, 0.24, 3.6), an_baseMat);
+      an_base.position.set(0, -0.12, 0);
+      an_view.scene.add(an_base);
+
+      var an_barGeo = new THREE.BoxGeometry(0.62, 1, 0.62);
+      an_barGeo.translate(0, 0.5, 0);
+
+      for (var i = 0; i < AN_MONTHS.length; i++) {
+        var an_value = AN_SALES[i];
+        var an_height = (an_value / AN_MAX_SALES) * AN_BAR_HEIGHT;
+        var an_color = new THREE.Color().setHSL(0.54 + i * 0.016, 0.72, 0.56);
+
+        var an_mat = new THREE.MeshStandardMaterial({
+          color: an_color,
+          roughness: 0.32,
+          metalness: 0.25,
+          emissive: an_color.clone().multiplyScalar(0.16)
+        });
+
+        var an_bar = new THREE.Mesh(an_barGeo, an_mat);
+        an_bar.position.set(-6.05 + i * 1.1, 0, 0);
+        an_bar.scale.y = Math.max(0.02, an_height);
+        an_bar.userData = { month: AN_MONTHS[i], value: an_value };
+        an_view.scene.add(an_bar);
+        an_view.bars.push(an_bar);
+
+        /* 月份标签 */
+        var an_monthLabel = an_makeLabel(AN_MONTHS[i], "#b7c7dc", 1.05, 0.27);
+        an_monthLabel.position.set(-6.05 + i * 1.1, 0.06, 1.05);
+        an_view.scene.add(an_monthLabel);
+
+        /* 数值标签（只标 4 个，避免太挤） */
+        if (i % 3 === 2) {
+          var an_valLabel = an_makeLabel(String(an_value), "#e6edf7", 1.0, 0.26);
+          an_valLabel.position.set(-6.05 + i * 1.1, an_height + 0.55, 0);
+          an_view.scene.add(an_valLabel);
+        }
+      }
+
+      /* Y 轴刻度 */
+      var an_ticks = [0, 400, 800, 1200];
+      for (var t = 0; t < an_ticks.length; t++) {
+        var an_tv = an_ticks[t];
+        var an_ty = (an_tv / AN_MAX_SALES) * AN_BAR_HEIGHT;
+        var an_tick = an_makeLabel(an_tv === 0 ? "0" : String(an_tv), "#8fa3bd", 0.85, 0.24);
+        an_tick.position.set(-7.35, an_ty + 0.12, 0);
+        an_view.scene.add(an_tick);
+
+        var an_lineGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(-6.95, an_ty, 0),
+          new THREE.Vector3(6.7, an_ty, 0)
+        ]);
+        var an_line = new THREE.Line(
+          an_lineGeo,
+          new THREE.LineBasicMaterial({ color: 0x2b3f5c, transparent: true, opacity: 0.55 })
+        );
+        an_view.scene.add(an_line);
+      }
+
+      var an_axisLabel = an_makeLabel("销售额 / 万元", "#7d90ad", 2.0, 0.34);
+      an_axisLabel.position.set(-7.5, AN_BAR_HEIGHT + 0.55, 0);
+      an_view.scene.add(an_axisLabel);
+
+      an_views.push(an_view);
+      return an_view;
+    }
+
+    /* ================= 图二：3D 散点图 ================= */
+    var AN_CLUSTERS = [
+      { name: "高活跃会员", color: 0x38bdf8, center: [16.5, 720, 62], spread: [4.2, 150, 12], n: 70 },
+      { name: "成长型新客", color: 0x34d399, center: [21, 380, 28], spread: [3.6, 130, 11], n: 70 },
+      { name: "待唤醒用户", color: 0xf59e0b, center: [7.5, 260, 74], spread: [3.4, 120, 12], n: 70 }
+    ];
+
+    function an_normX(an_v) { return (an_v / 30 - 0.5) * 6.2; }       /* 访问频次 0~30 */
+    function an_normY(an_v) { return (an_v / 1200) * 4.6; }           /* 客单价 0~1200 */
+    function an_normZ(an_v) { return (an_v / 100 - 0.5) * 6.2; }      /* 复购率 0~100 */
+
+    function an_buildScatter() {
+      var an_host = document.getElementById("an_stage_scatter");
+      var an_view = an_createView(an_host, new THREE.Vector3(0, 2.0, 0), 12.5);
+      an_view.kind = "scatter";
+      an_view.tip = an_tipScatter;
+      an_view.points = [];
+      an_view.defaults = { theta: -0.55, phi: 1.0, radius: 12.5 };
+      an_view.theta = -0.55;
+
+      an_addFloor(an_view.scene, 9);
+
+      var an_total = 0;
+      for (var c = 0; c < AN_CLUSTERS.length; c++) an_total += AN_CLUSTERS[c].n;
+
+      var an_geo = new THREE.SphereGeometry(0.088, 14, 10);
+      var an_mat = new THREE.MeshStandardMaterial({
+        roughness: 0.28,
+        metalness: 0.15,
+        emissive: 0x0a1524,
+        emissiveIntensity: 0.6
+      });
+      var an_mesh = new THREE.InstancedMesh(an_geo, an_mat, an_total);
+      an_mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+
+      var an_matrix = new THREE.Matrix4();
+      var an_index = 0;
+
+      for (var k = 0; k < AN_CLUSTERS.length; k++) {
+        var an_cluster = AN_CLUSTERS[k];
+        for (var p = 0; p < an_cluster.n; p++) {
+          /* 正态分布的随机偏移 */
+          var an_g = function (an_sigma) {
+            var an_u = 0, an_v = 0;
+            while (an_u === 0) an_u = Math.random();
+            while (an_v === 0) an_v = Math.random();
+            return Math.sqrt(-2 * Math.log(an_u)) * Math.cos(2 * Math.PI * an_v) * an_sigma;
+          };
+
+          var an_visit = Math.min(30, Math.max(0, an_cluster.center[0] + an_g(an_cluster.spread[0])));
+          var an_price = Math.min(1200, Math.max(0, an_cluster.center[1] + an_g(an_cluster.spread[1])));
+          var an_repay = Math.min(100, Math.max(0, an_cluster.center[2] + an_g(an_cluster.spread[2])));
+
+          var an_pos = new THREE.Vector3(an_normX(an_visit), an_normY(an_price) + 0.1, an_normZ(an_repay));
+          an_matrix.makeTranslation(an_pos.x, an_pos.y, an_pos.z);
+          an_mesh.setMatrixAt(an_index, an_matrix);
+          an_mesh.setColorAt(an_index, new THREE.Color(an_cluster.color));
+          an_view.points.push({
+            cluster: an_cluster.name,
+            visit: Math.round(an_visit),
+            price: Math.round(an_price),
+            repay: Math.round(an_repay)
+          });
+          an_index++;
+        }
+      }
+
+      an_mesh.instanceMatrix.needsUpdate = true;
+      if (an_mesh.instanceColor) an_mesh.instanceColor.needsUpdate = true;
+      an_view.scatterMesh = an_mesh;
+      an_view.scene.add(an_mesh);
+
+      /* 三条坐标轴 */
+      var an_axisMat = new THREE.LineBasicMaterial({ color: 0x35507a });
+      var an_axes = [
+        [new THREE.Vector3(-3.4, 0, -3.4), new THREE.Vector3(3.4, 0, -3.4)],
+        [new THREE.Vector3(-3.4, 0, -3.4), new THREE.Vector3(-3.4, 4.9, -3.4)],
+        [new THREE.Vector3(-3.4, 0, -3.4), new THREE.Vector3(-3.4, 0, 3.4)]
+      ];
+      for (var a = 0; a < an_axes.length; a++) {
+        var an_axis = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(an_axes[a]),
+          an_axisMat
+        );
+        an_view.scene.add(an_axis);
+      }
+
+      var an_axisX = an_makeLabel("访问频次 / 次", "#7d90ad", 2.1, 0.34);
+      an_axisX.position.set(5.7, 0.3, -3.4);
+      an_view.scene.add(an_axisX);
+
+      var an_axisY = an_makeLabel("客单价 / 元", "#7d90ad", 1.9, 0.32);
+      an_axisY.position.set(-3.4, 5.3, -3.4);
+      an_view.scene.add(an_axisY);
+
+      var an_axisZ = an_makeLabel("复购率 / %", "#7d90ad", 1.9, 0.32);
+      an_axisZ.position.set(-3.4, 0.3, 5.15);
+      an_view.scene.add(an_axisZ);
+
+      an_views.push(an_view);
+      return an_view;
+    }
+
+    /* ================= 拾取（悬停提示） ================= */
+    function an_handlePick(an_view) {
+      if (!an_view.pointer || !an_view.renderer.domElement) return;
+      var an_rect = an_view.renderer.domElement.getBoundingClientRect();
+      var an_ndc = new THREE.Vector2(
+        ((an_view.pointer.x - an_rect.left) / an_rect.width) * 2 - 1,
+        -((an_view.pointer.y - an_rect.top) / an_rect.height) * 2 + 1
+      );
+      an_view.raycaster.setFromCamera(an_ndc, an_view.camera);
+
+      var an_hit = null;
+      if (an_view.kind === "bar") {
+        var an_hits = an_view.raycaster.intersectObjects(an_view.bars, false);
+        if (an_hits.length) {
+          var an_data = an_hits[0].object.userData;
+          an_hit = an_data.month + "：" + an_data.value + " 万元";
+        }
+      } else if (an_view.kind === "scatter") {
+        var an_points = an_view.raycaster.intersectObject(an_view.scatterMesh, false);
+        if (an_points.length && an_points[0].instanceId !== undefined) {
+          var an_point = an_view.points[an_points[0].instanceId];
+          an_hit = an_point.cluster + "｜访问 " + an_point.visit + " 次 · 客单价 " + an_point.price +
+                   " 元 · 复购 " + an_point.repay + "%";
+        }
+      }
+
+      if (an_hit) {
+        an_view.tip.textContent = an_hit;
+        an_view.tip.classList.add("an_show");
+        an_view.tip.style.left = Math.min(an_rect.width - an_view.tip.offsetWidth - 8, an_view.pointer.x - an_rect.left + 14) + "px";
+        an_view.tip.style.top = Math.max(6, an_view.pointer.y - an_rect.top - 30) + "px";
+      } else {
+        an_view.tip.classList.remove("an_show");
+      }
+      an_view.hit = an_hit;
+    }
+
+    /* ================= 循环与自适应 ================= */
+    function an_resizeAll() {
+      for (var i = 0; i < an_views.length; i++) {
+        var an_view = an_views[i];
+        var an_w = an_view.host.clientWidth || 520;
+        var an_h = an_view.host.clientHeight || 380;
+        var an_aspect = an_w / an_h;
+        an_view.renderer.setSize(an_w, an_h, false);
+        an_view.camera.aspect = an_aspect;
+        /* 窄屏时放宽视野，保证横向不会被裁掉 */
+        an_view.camera.fov = an_aspect < 1.3 ? Math.min(66, 45 * (1.3 / an_aspect)) : 45;
+        an_view.camera.updateProjectionMatrix();
+      }
+    }
+
+    function an_animate() {
+      for (var i = 0; i < an_views.length; i++) {
+        var an_view = an_views[i];
+        if (an_view.autoRotate) an_view.theta += 0.0022;
+        an_updateCamera(an_view);
+        if (an_view.pick) {
+          an_view.pick = false;
+          an_handlePick(an_view);
+        }
+        an_view.renderer.render(an_view.scene, an_view.camera);
+      }
+      window.requestAnimationFrame(an_animate);
+    }
+
+    /* ================= 按钮 ================= */
+    function an_wireTools() {
+      var an_buttons = document.querySelectorAll("[data-an-act]");
+      Array.prototype.forEach.call(an_buttons, function (an_btn) {
+        an_btn.addEventListener("click", function () {
+          var an_panel = an_btn.closest(".an_panel");
+          var an_view = null;
+          for (var i = 0; i < an_views.length; i++) {
+            if (an_views[i].host.closest(".an_panel") === an_panel) an_view = an_views[i];
+          }
+          if (!an_view) return;
+          var an_act = an_btn.getAttribute("data-an-act");
+
+          if (an_act === "rotate") {
+            an_view.autoRotate = !an_view.autoRotate;
+            an_btn.textContent = "自动旋转：" + (an_view.autoRotate ? "开" : "关");
+          } else if (an_act === "reset") {
+            an_view.theta = an_view.defaults.theta;
+            an_view.phi = an_view.defaults.phi;
+            an_view.radius = an_view.defaults.radius;
+          } else if (an_act === "save") {
+            an_view.renderer.render(an_view.scene, an_view.camera);
+            var an_link = document.createElement("a");
+            an_link.download = (an_view.kind === "bar" ? "18-7-3D柱状图" : "18-7-3D散点图") + ".png";
+            an_link.href = an_view.renderer.domElement.toDataURL("image/png");
+            an_link.click();
+          }
+        });
+      });
+
+      document.getElementById("an_save_all").addEventListener("click", function () {
+        for (var i = 0; i < an_views.length; i++) {
+          (function (an_view, an_delay) {
+            setTimeout(function () {
+              an_view.renderer.render(an_view.scene, an_view.camera);
+              var an_link = document.createElement("a");
+              an_link.download = (an_view.kind === "bar" ? "18-7-3D柱状图" : "18-7-3D散点图") + ".png";
+              an_link.href = an_view.renderer.domElement.toDataURL("image/png");
+              an_link.click();
+            }, an_delay);
+          })(an_views[i], i * 450);
+        }
+      });
+
+      document.getElementById("an_rotate_all").addEventListener("click", function () {
+        var an_on = !an_views[0].autoRotate;
+        for (var i = 0; i < an_views.length; i++) an_views[i].autoRotate = an_on;
+        this.textContent = an_on ? "全部暂停旋转" : "全部开始旋转";
+        var an_btnList = document.querySelectorAll('[data-an-act="rotate"]');
+        Array.prototype.forEach.call(an_btnList, function (an_b) {
+          an_b.textContent = "自动旋转：" + (an_on ? "开" : "关");
+        });
+      });
+    }
+
+    var an_resizeTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(an_resizeTimer);
+      an_resizeTimer = setTimeout(an_resizeAll, 150);
+    });
+
+    /* ================= 启动 ================= */
+    try {
+      an_buildBarChart();
+      an_buildScatter();
+      an_wireTools();
+      an_resizeAll();
+      an_animate();
+    } catch (an_err) {
+      an_ver.textContent = "渲染失败：" + (an_err && an_err.message ? an_err.message : an_err);
+      an_ver.style.color = "#fca5a5";
+    }
+  })();
+  </script>
+</body>
+</html>

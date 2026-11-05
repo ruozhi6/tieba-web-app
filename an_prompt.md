@@ -34,3 +34,14 @@
 - 18-1.html：动画默认文字由「袁磊」改为「秦梓焱」（含输入框默认值、HUD 文字、页头说明、AN_DEFAULT_WORD）。
 - index.html 首页 18-1 卡片描述、README.md 目录说明同步更新。
 - 三字版画布实测正常：粒子 6567、60fps，字宽自适应不裁切。
+
+## 2026-11-05 14:40:05
+- 模型：deepseek-flash（DeepSeek Harness）
+- 提示词：用户提供课堂任务截图（同一份 txt 的第 4、5 条）：4、实现 18-6.html，实现基于 mermaid 的智能客服系统的流程图和 er 图，cdn 文件下载到 cdn 目录下；5、实现 18-7.html，实现基于 three.js 的两个图表，cdn 文件下载到 cdn 目录下。
+
+### 执行结果 2026-11-05 14:40
+- 下载 mermaid 11.4.1 → cdn/mermaid.min.js（2.5 MB）、three.js r149 → cdn/three.min.js（608 KB），页面用相对路径引入。
+- 新建 18-6.html：mermaid 现场渲染「智能客服会话流程图」（flowchart TD，24 个节点，含 FAQ 直答、RAG 检索、转人工、知识回流闭环）与「智能客服 ER 图」（erDiagram，USER/SESSION/MESSAGE/KNOWLEDGE/TICKET/AGENT 六表，含 PK/FK 与中文注释）；支持重新渲染、分别下载 SVG，可展开查看两段 mermaid 源码。
+- 新建 18-7.html：three.js 两个 3D 图表——3D 柱状图（12 个月销售额，渐变配色 + 月份/刻度 Sprite 文字）与 3D 散点图（三类会员 210 个点，InstancedMesh + 按类着色）；自写轨道控制（拖拽旋转、滚轮缩放、自动旋转、重置视角），射线拾取悬停显示数值，支持保存 PNG；窄屏自动放宽相机 fov 避免裁切。
+- index.html 增补 18-6、18-7 两个入口，页面数更新为 27；README.md 同步目录、第三方库说明与约定。
+- 全部类名 / ID / JS 变量使用 an_ 前缀。
