@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18-2 Canvas 全站系统架构图（电商系统）· 高级网页设计</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #070c18;
+      --an_panel: #101a2e;
+      --an_border: #26344d;
+      --an_accent: #34d399;
+      --an_text: #e6edf7;
+      --an_muted: #93a4bd;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      padding: 4.5rem 1.25rem 3rem;
+      color: var(--an_text);
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      background:
+        radial-gradient(1000px 520px at 12% -6%, rgba(52, 211, 153, .14), transparent 60%),
+        radial-gradient(900px 520px at 88% 8%, rgba(56, 189, 248, .10), transparent 62%),
+        var(--an_bg);
+    }
+    .an_back {
+      position: fixed; top: 1rem; left: 1rem; z-index: 5;
+      padding: .45rem 1rem; border-radius: 999px;
+      background: rgba(7, 12, 24, .86); border: 1px solid var(--an_border);
+      color: var(--an_accent); text-decoration: none; font-size: .88rem; font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+    .an_back:hover { background: #16223a; }
+
+    .an_wrap { width: min(1240px, 100%); margin: 0 auto; }
+    .an_header { text-align: center; margin-bottom: 1.2rem; }
+    .an_header h1 {
+      font-family: Georgia, "Times New Roman", "Microsoft YaHei", serif;
+      font-size: clamp(1.6rem, 3.6vw, 2.3rem);
+      background: linear-gradient(92deg, #6ee7b7, #38bdf8 60%, #c4b5fd);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .an_sub { color: var(--an_muted); margin-top: .45rem; font-size: .92rem; }
+    .an_author { margin-top: .5rem; color: #6ee7b7; font-weight: 700; letter-spacing: .28em; font-size: .85rem; }
+
+    .an_bar {
+      display: flex; align-items: center; gap: .6rem; flex-wrap: wrap;
+      margin-bottom: .85rem; padding: .6rem .8rem;
+      background: rgba(16, 26, 46, .82); border: 1px solid var(--an_border);
+      border-radius: .85rem; font-size: .82rem; color: var(--an_muted);
+    }
+    .an_btn {
+      padding: .42rem .95rem; border: 0; border-radius: .5rem; cursor: pointer;
+      font-size: .84rem; font-weight: 800; font-family: inherit;
+      color: #04140c; background: linear-gradient(180deg, #6ee7b7, #34d399);
+      transition: filter .15s ease, transform .15s ease;
+    }
+    .an_btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .an_btn.an_ghost {
+      color: var(--an_accent); background: transparent;
+      border: 1px solid rgba(52, 211, 153, .5);
+    }
+    .an_bar .an_spacer { flex: 1 1 auto; }
+
+    .an_stage { position: relative; }
+    #an_canvas {
+      display: block; width: 100%;
+      border: 1px solid var(--an_border); border-radius: 16px;
+      box-shadow: 0 26px 60px rgba(0, 0, 0, .5);
+    }
+    .an_tip {
+      position: absolute; z-index: 3; max-width: 260px;
+      padding: .5rem .65rem; border-radius: .5rem;
+      background: rgba(8, 14, 26, .96); border: 1px solid rgba(52, 211, 153, .55);
+      font-size: .78rem; line-height: 1.55; color: var(--an_text);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .55);
+      pointer-events: none; opacity: 0; transform: translateY(4px);
+      transition: opacity .12s ease, transform .12s ease;
+    }
+    .an_tip.an_show { opacity: 1; transform: translateY(0); }
+    .an_tip b { display: block; color: #6ee7b7; font-size: .82rem; margin-bottom: .12rem; }
+
+    .an_notes {
+      display: grid; gap: 1rem; margin-top: 1.1rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .an_card {
+      padding: 1rem 1.1rem;
+      background: rgba(16, 26, 46, .72); border: 1px solid var(--an_border);
+      border-radius: .9rem;
+    }
+    .an_card h2 { font-size: .95rem; color: var(--an_accent); margin-bottom: .45rem; }
+    .an_card p, .an_card li { font-size: .84rem; color: var(--an_muted); }
+    .an_card ul { margin-left: 1.1rem; }
+    .an_card li { margin-bottom: .26rem; }
+    .an_card b { color: var(--an_text); }
+    code.an_inline { font-family: Consolas, monospace; color: #6ee7b7; font-size: .86em; }
+
+    .an_footer { margin: 2rem auto 0; text-align: center; color: #5f7089; font-size: .82rem; }
+    .an_footer a { color: #8aa0bd; text-decoration: none; margin: 0 .5rem; }
+    .an_footer a:hover { color: var(--an_accent); }
+
+    @media (max-width: 860px) {
+      .an_notes { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a class="an_back" href="index.html">&larr; 返回首页</a>
+
+  <div class="an_wrap">
+    <header class="an_header">
+      <h1>电商系统 · 全站系统架构图</h1>
+      <p class="an_sub">整张图由 canvas 逐层绘制：用户访问 → 接入分发 → 业务应用 → 中台微服务 → 数据存储，两侧竖带是安全与运维保障</p>
+      <p class="an_author">秦梓焱</p>
+    </header>
+
+    <div class="an_bar">
+      <button class="an_btn" id="an_export" type="button">导出 PNG</button>
+      <button class="an_btn an_ghost" id="an_replay" type="button">重播数据流</button>
+      <span class="an_spacer"></span>
+      <span>把鼠标移到任意模块上，可以看到该模块的职责说明</span>
+    </div>
+
+    <div class="an_stage" id="an_stage">
+      <canvas id="an_canvas" aria-label="电商系统全站架构图"></canvas>
+      <div class="an_tip" id="an_tip"></div>
+    </div>
+
+    <section class="an_notes">
+      <div class="an_card">
+        <h2>分层怎么切</h2>
+        <ul>
+          <li><b>用户访问层</b>：四种前端入口，PC、App、小程序、H5。</li>
+          <li><b>接入与分发层</b>：CDN、Nginx、API 网关挡住第一波流量。</li>
+          <li><b>业务应用层</b>：买家能点到的每个页面。</li>
+          <li><b>中台微服务层</b>：可独立部署、独立扩容的领域服务。</li>
+          <li><b>数据与存储层</b>：关系库、缓存、搜索、消息、对象存储。</li>
+        </ul>
+      </div>
+      <div class="an_card">
+        <h2>为什么这样分层</h2>
+        <p>每一层只依赖下一层：页面改版不动服务，服务扩容不动数据库。上层横向扩展靠加机器，下层靠读写分离、缓存和分库分表，所以大促时先压 CDN 和缓存，再考虑扩容微服务。</p>
+      </div>
+      <div class="an_card">
+        <h2>画法（canvas）</h2>
+        <ul>
+          <li>先定逻辑坐标系 <code class="an_inline">1280&times;840</code>，再按容器宽度整体缩放，保证任何屏幕都清晰。</li>
+          <li>每层用 <code class="an_inline">roundRect</code> 画底板，内部按数量均分出模块框。</li>
+          <li>层间画三根箭头，箭头上跑的小圆点表示请求 / 数据流向。</li>
+          <li>静态画面先画到离屏 canvas，每帧只叠加动画点，避免重复绘制文字。</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="an_footer">
+      18-2 &middot; Canvas 绘制全站架构图 &middot; 原生 Canvas 2D，不使用任何第三方库
+      <div style="margin-top:.5rem">
+        <a href="18-1.html">18-1</a><a href="18-2.html">18-2</a><a href="18-3.html">18-3</a><a href="18-4.html">18-4</a><a href="index.html">首页</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* ================= 逻辑坐标系 ================= */
+    var AN_W = 1280;
+    var AN_H = 840;
+
+    /* ================= 架构数据 ================= */
+    var AN_LAYERS = [
+      {
+        title: "用户访问层",
+        color: "#38bdf8",
+        items: [
+          { label: "PC 商城", desc: "桌面浏览器访问的首页、搜索、详情与结算页" },
+          { label: "移动 App", desc: "iOS / Android 原生页面与 Hybrid 容器" },
+          { label: "微信小程序", desc: "社交分享、拼团、小程序内直接下单" },
+          { label: "H5 活动页", desc: "秒杀、大促等临时投放页面，快速上线快速下线" }
+        ]
+      },
+      {
+        title: "接入与分发层",
+        color: "#22d3ee",
+        items: [
+          { label: "CDN 静态资源", desc: "图片、CSS、JS 就近分发，缓存命中率 95% 以上" },
+          { label: "Nginx 负载均衡", desc: "七层反向代理，按权重与健康检查把请求分给应用集群" },
+          { label: "API 网关", desc: "统一鉴权、限流、灰度路由、协议转换，所有接口的唯一入口" }
+        ]
+      },
+      {
+        title: "业务应用层",
+        color: "#34d399",
+        items: [
+          { label: "首页与搜索", desc: "个性化推荐、类目导航、关键词搜索" },
+          { label: "商品详情", desc: "SKU 规格、库存提示、评价与图文详情" },
+          { label: "购物车", desc: "加购、优惠试算、跨店合并结算" },
+          { label: "订单中心", desc: "下单、拆单、状态流转、售后与退款" },
+          { label: "支付收银", desc: "微信 / 支付宝 / 银联，对账与回调通知" },
+          { label: "会员中心", desc: "账号、地址簿、积分、优惠券与等级权益" }
+        ]
+      },
+      {
+        title: "中台微服务层",
+        color: "#facc15",
+        items: [
+          { label: "用户服务", desc: "注册登录、实名、地址、会员等级" },
+          { label: "商品服务", desc: "类目、SPU/SKU、价格与上下架" },
+          { label: "库存服务", desc: "可售库存、预占与释放、超卖校验" },
+          { label: "订单服务", desc: "订单创建、状态机、履约调度" },
+          { label: "支付服务", desc: "下单支付、渠道对接、退款与对账" },
+          { label: "消息中心", desc: "短信、站内信、推送，异步通知下游" }
+        ]
+      },
+      {
+        title: "数据与存储层",
+        color: "#fb923c",
+        items: [
+          { label: "MySQL 主从", desc: "交易主库 + 只读从库，读写分离与分库分表" },
+          { label: "Redis 缓存", desc: "热点商品、购物车、秒杀令牌与分布式锁" },
+          { label: "Elasticsearch", desc: "商品与订单的全文检索、拼音与联想词" },
+          { label: "Kafka 消息队列", desc: "订单、库存、通知的异步解耦与削峰" },
+          { label: "OSS 与数仓", desc: "图片视频对象存储，离线数仓做报表与画像" }
+        ]
+      },
+      {
+        title: "保障与治理",
+        color: "#a78bfa",
+        items: [
+          { label: "监控告警", desc: "接口成功率、耗时、GC 与机器指标，异常立即告警" },
+          { label: "日志中心", desc: "统一采集与检索，按 traceId 串起一次请求" },
+          { label: "链路追踪", desc: "跨服务调用链可视化，定位慢在哪一跳" },
+          { label: "灰度发布", desc: "按用户 / 比例放量，出问题一键回滚" },
+          { label: "容灾备份", desc: "同城双活、异地备份，定期演练切换" }
+        ]
+      }
+    ];
+
+    /* ================= 布局常量 ================= */
+    var AN_MAIN_X = 120;
+    var AN_MAIN_W = 1040;
+    var AN_RAIL_W = 80;
+    var AN_LABEL_W = 150;
+    var AN_LAYER_H = 90;
+    var AN_LAYER_GAP = 24;
+    var AN_TOP = 104;
+
+    /* ================= 元素 ================= */
+    var an_stage = document.getElementById("an_stage");
+    var an_canvas = document.getElementById("an_canvas");
+    var an_ctx = an_canvas.getContext("2d");
+    var an_tip = document.getElementById("an_tip");
+    var an_export = document.getElementById("an_export");
+    var an_replay = document.getElementById("an_replay");
+
+    var an_base = document.createElement("canvas");
+    var an_baseCtx = an_base.getContext("2d");
+
+    var an_width = 0;        /* 画布 CSS 宽度（px） */
+    var an_height = 0;
+    var an_dpr = 1;
+    var an_scale = 1;        /* 逻辑坐标 -> CSS 像素 的比例 */
+    var an_boxes = [];
+    var an_connectors = [];
+    var an_hover = null;
+    var an_flowStart = 0;
+    var an_time = 0;
+
+    /* ================= 绘图工具 ================= */
+    function an_roundRect(an_c, an_x, an_y, an_w, an_h, an_r) {
+      var an_rr = Math.min(an_r, an_w / 2, an_h / 2);
+      an_c.beginPath();
+      an_c.moveTo(an_x + an_rr, an_y);
+      an_c.lineTo(an_x + an_w - an_rr, an_y);
+      an_c.quadraticCurveTo(an_x + an_w, an_y, an_x + an_w, an_y + an_rr);
+      an_c.lineTo(an_x + an_w, an_y + an_h - an_rr);
+      an_c.quadraticCurveTo(an_x + an_w, an_y + an_h, an_x + an_w - an_rr, an_y + an_h);
+      an_c.lineTo(an_x + an_rr, an_y + an_h);
+      an_c.quadraticCurveTo(an_x, an_y + an_h, an_x, an_y + an_h - an_rr);
+      an_c.lineTo(an_x, an_y + an_rr);
+      an_c.quadraticCurveTo(an_x, an_y, an_x + an_rr, an_y);
+      an_c.closePath();
+    }
+
+    function an_hexAlpha(an_hex, an_alpha) {
+      var an_h = an_hex.replace("#", "");
+      var an_r = parseInt(an_h.substring(0, 2), 16);
+      var an_g = parseInt(an_h.substring(2, 4), 16);
+      var an_b = parseInt(an_h.substring(4, 6), 16);
+      return "rgba(" + an_r + "," + an_g + "," + an_b + "," + an_alpha + ")";
+    }
+
+    /* ================= 计算布局 ================= */
+    function an_layout() {
+      an_boxes = [];
+      an_connectors = [];
+      var an_index = 0;
+      var an_y = AN_TOP;
+
+      for (var li = 0; li < AN_LAYERS.length; li++) {
+        var an_layer = AN_LAYERS[li];
+        var an_items = an_layer.items;
+        var an_n = an_items.length;
+        var an_left = AN_MAIN_X + AN_LABEL_W + 24;
+        var an_right = AN_MAIN_X + AN_MAIN_W - 14;
+        var an_gap = 12;
+        var an_iw = (an_right - an_left - an_gap * (an_n - 1)) / an_n;
+        var an_ih = AN_LAYER_H - 22;
+
+        for (var i = 0; i < an_n; i++) {
+          an_boxes.push({
+            x: an_left + i * (an_iw + an_gap),
+            y: an_y + 11,
+            w: an_iw,
+            h: an_ih,
+            label: an_items[i].label,
+            desc: an_items[i].desc,
+            color: an_layer.color,
+            layer: li,
+            fontSize: an_n >= 6 ? 12.5 : 13.5
+          });
+        }
+
+        /* 层与层之间的三根箭头 */
+        if (li < AN_LAYERS.length - 1) {
+          var an_nextY = an_y + AN_LAYER_H + AN_LAYER_GAP;
+          var an_xs = [AN_MAIN_X + AN_MAIN_W * 0.22, AN_MAIN_X + AN_MAIN_W * 0.5, AN_MAIN_X + AN_MAIN_W * 0.78];
+          for (var k = 0; k < an_xs.length; k++) {
+            an_connectors.push({
+              x: an_xs[k],
+              y1: an_y + AN_LAYER_H + 2,
+              y2: an_nextY - 2,
+              color: an_layer.color,
+              phase: (an_index * 0.23 + k * 0.31) % 1
+            });
+          }
+        }
+
+        an_y += AN_LAYER_H + AN_LAYER_GAP;
+        an_index++;
+      }
+    }
+
+    /* ================= 静态画面（离屏） ================= */
+    function an_drawBase() {
+      var an_c = an_baseCtx;
+      an_c.setTransform(an_scale * an_dpr, 0, 0, an_scale * an_dpr, 0, 0);
+      an_c.clearRect(0, 0, AN_W, AN_H);
+
+      /* 背景 */
+      var an_bg = an_c.createLinearGradient(0, 0, AN_W, AN_H);
+      an_bg.addColorStop(0, "#0a1220");
+      an_bg.addColorStop(0.55, "#0b1526");
+      an_bg.addColorStop(1, "#08101d");
+      an_c.fillStyle = an_bg;
+      an_c.fillRect(0, 0, AN_W, AN_H);
+
+      /* 顶部标题 */
+      an_c.textAlign = "left";
+      an_c.textBaseline = "alphabetic";
+      an_c.fillStyle = "#e6edf7";
+      an_c.font = "700 26px Georgia, 'Microsoft YaHei', serif";
+      an_c.fillText("电商系统 · 全站系统架构图", 64, 52);
+      an_c.fillStyle = "#7d90ad";
+      an_c.font = "13px 'Microsoft YaHei', sans-serif";
+      an_c.fillText("自顶向下一次请求的完整链路：用户访问 → 接入分发 → 业务应用 → 中台微服务 → 数据存储", 64, 76);
+
+      /* 右上角图例 */
+      an_c.strokeStyle = "rgba(148,163,184,.7)";
+      an_c.lineWidth = 1.4;
+      an_c.beginPath();
+      an_c.moveTo(1050, 46);
+      an_c.lineTo(1092, 46);
+      an_c.stroke();
+      an_c.beginPath();
+      an_c.moveTo(1086, 42);
+      an_c.lineTo(1092, 46);
+      an_c.lineTo(1086, 50);
+      an_c.stroke();
+      an_c.fillStyle = "#94a3b8";
+      an_c.font = "12px 'Microsoft YaHei', sans-serif";
+      an_c.fillText("请求 / 数据流向", 1100, 50);
+
+      /* 左侧竖带：安全 */
+      an_drawRail(an_c, 24, AN_TOP, AN_RAIL_W, AN_LAYER_H * 6 + AN_LAYER_GAP * 5,
+        "SECURITY", "安全与合规", "#f87171");
+      /* 右侧竖带：运维 */
+      an_drawRail(an_c, AN_MAIN_X + AN_MAIN_W + 16, AN_TOP, AN_RAIL_W, AN_LAYER_H * 6 + AN_LAYER_GAP * 5,
+        "DEVOPS", "运维保障", "#38bdf8");
+
+      /* 分层 */
+      var an_y = AN_TOP;
+      for (var li = 0; li < AN_LAYERS.length; li++) {
+        var an_layer = AN_LAYERS[li];
+        var an_bandH = AN_LAYER_H;
+        var an_bandColor = an_layer.color;
+
+        /* 层底板 */
+        an_roundRect(an_c, AN_MAIN_X, an_y, AN_MAIN_W, an_bandH, 14);
+        an_c.fillStyle = "rgba(255,255,255,.028)";
+        an_c.fill();
+        an_c.strokeStyle = an_hexAlpha(an_bandColor, 0.30);
+        an_c.lineWidth = 1.2;
+        an_c.stroke();
+
+        /* 左侧层名色块 */
+        an_roundRect(an_c, AN_MAIN_X + 12, an_y + 11, AN_LABEL_W, an_bandH - 22, 10);
+        an_c.fillStyle = an_hexAlpha(an_bandColor, 0.14);
+        an_c.fill();
+        an_c.strokeStyle = an_hexAlpha(an_bandColor, 0.55);
+        an_c.lineWidth = 1.2;
+        an_c.stroke();
+
+        an_c.fillStyle = an_bandColor;
+        an_c.font = "700 15px 'Microsoft YaHei', sans-serif";
+        an_c.textAlign = "center";
+        an_c.textBaseline = "middle";
+        an_c.fillText(an_layer.title, AN_MAIN_X + 12 + AN_LABEL_W / 2, an_y + an_bandH / 2 - 8);
+        an_c.fillStyle = "rgba(226,232,240,.55)";
+        an_c.font = "11px 'Microsoft YaHei', sans-serif";
+        an_c.fillText("L" + (li + 1), AN_MAIN_X + 12 + AN_LABEL_W / 2, an_y + an_bandH / 2 + 12);
+
+        an_y += AN_LAYER_H + AN_LAYER_GAP;
+      }
+
+      /* 模块框 */
+      for (var bi = 0; bi < an_boxes.length; bi++) {
+        an_drawBox(an_c, an_boxes[bi]);
+      }
+
+      /* 层间箭头 */
+      for (var ci = 0; ci < an_connectors.length; ci++) {
+        var an_con = an_connectors[ci];
+        an_c.strokeStyle = an_hexAlpha(an_con.color, 0.55);
+        an_c.fillStyle = an_hexAlpha(an_con.color, 0.75);
+        an_c.lineWidth = 1.6;
+        an_c.beginPath();
+        an_c.moveTo(an_con.x, an_con.y1);
+        an_c.lineTo(an_con.x, an_con.y2 - 6);
+        an_c.stroke();
+        an_c.beginPath();
+        an_c.moveTo(an_con.x - 4, an_con.y2 - 7);
+        an_c.lineTo(an_con.x + 4, an_con.y2 - 7);
+        an_c.lineTo(an_con.x, an_con.y2);
+        an_c.closePath();
+        an_c.fill();
+      }
+
+      /* 底部说明 */
+      an_c.textAlign = "left";
+      an_c.textBaseline = "alphabetic";
+      an_c.fillStyle = "rgba(148,163,184,.75)";
+      an_c.font = "12px 'Microsoft YaHei', sans-serif";
+      an_c.fillText("说明：实线箭头表示一次请求自上而下的调用路径；小圆点表示流量方向。模块可独立部署与横向扩容。", 64, AN_H - 26);
+      an_c.fillStyle = "rgba(148,163,184,.45)";
+      an_c.font = "11px 'Microsoft YaHei', sans-serif";
+      an_c.fillText("CANVAS 2D · 逻辑坐标系 1280 × 840", 64, AN_H - 8);
+    }
+
+    function an_drawRail(an_c, an_x, an_y, an_w, an_h, an_en, an_cn, an_color) {
+      an_roundRect(an_c, an_x, an_y, an_w, an_h, 12);
+      an_c.fillStyle = an_hexAlpha(an_color, 0.06);
+      an_c.fill();
+      an_c.strokeStyle = an_hexAlpha(an_color, 0.28);
+      an_c.lineWidth = 1.2;
+      an_c.stroke();
+
+      var an_cx = an_x + an_w / 2;
+
+      /* 顶部英文标注（横排） */
+      an_c.textAlign = "center";
+      an_c.textBaseline = "alphabetic";
+      an_c.fillStyle = "rgba(148,163,184,.6)";
+      an_c.font = "9px Consolas, monospace";
+      an_c.fillText(an_en, an_cx, an_y + 22);
+
+      /* 中文逐字竖排，保持正立，阅读更自然 */
+      var an_chars = an_cn.split("");
+      var an_lineH = 23;
+      var an_total = an_chars.length * an_lineH;
+      var an_startY = an_y + an_h / 2 - an_total / 2 + an_lineH * 0.7;
+
+      an_c.textAlign = "center";
+      an_c.textBaseline = "middle";
+      an_c.font = "700 16px 'Microsoft YaHei', sans-serif";
+      for (var i = 0; i < an_chars.length; i++) {
+        an_c.fillStyle = an_hexAlpha(an_color, 0.92);
+        an_c.fillText(an_chars[i], an_cx, an_startY + i * an_lineH);
+        /* 字与字之间的小连接线 */
+        if (i < an_chars.length - 1) {
+          an_c.beginPath();
+          an_c.moveTo(an_cx, an_startY + i * an_lineH + 12);
+          an_c.lineTo(an_cx, an_startY + (i + 1) * an_lineH - 12);
+          an_c.strokeStyle = an_hexAlpha(an_color, 0.25);
+          an_c.lineWidth = 1;
+          an_c.stroke();
+        }
+      }
+
+      /* 小刻度，模拟覆盖整条链路 */
+      for (var t = 1; t <= 5; t++) {
+        var an_ty = an_y + (an_h / 6) * t;
+        an_c.beginPath();
+        an_c.moveTo(an_x + 10, an_ty);
+        an_c.lineTo(an_x + an_w - 10, an_ty);
+        an_c.strokeStyle = an_hexAlpha(an_color, 0.10);
+        an_c.lineWidth = 1;
+        an_c.stroke();
+      }
+    }
+
+    function an_drawBox(an_c, an_box) {
+      an_roundRect(an_c, an_box.x, an_box.y, an_box.w, an_box.h, 9);
+      var an_grad = an_c.createLinearGradient(an_box.x, an_box.y, an_box.x, an_box.y + an_box.h);
+      an_grad.addColorStop(0, an_hexAlpha(an_box.color, 0.17));
+      an_grad.addColorStop(1, an_hexAlpha(an_box.color, 0.07));
+      an_c.fillStyle = an_grad;
+      an_c.fill();
+      an_c.strokeStyle = an_hexAlpha(an_box.color, 0.45);
+      an_c.lineWidth = 1.1;
+      an_c.stroke();
+
+      an_c.fillStyle = "#e9f2ff";
+      an_c.font = "600 " + an_box.fontSize + "px 'Microsoft YaHei', sans-serif";
+      an_c.textAlign = "center";
+      an_c.textBaseline = "middle";
+      an_c.fillText(an_box.label, an_box.x + an_box.w / 2, an_box.y + an_box.h / 2 + 0.5);
+    }
+
+    /* ================= 每帧叠加：流动点 + 悬停高亮 ================= */
+    function an_drawOverlay(an_c, an_now) {
+      var an_span = 1700;
+      for (var ci = 0; ci < an_connectors.length; ci++) {
+        var an_con = an_connectors[ci];
+        var an_t = ((an_now - an_flowStart) / an_span + an_con.phase) % 1;
+        var an_cy = an_con.y1 + (an_con.y2 - an_con.y1) * an_t;
+        an_c.beginPath();
+        an_c.arc(an_con.x, an_cy, 2.6, 0, Math.PI * 2);
+        an_c.fillStyle = an_hexAlpha(an_con.color, 0.95);
+        an_c.fill();
+        an_c.beginPath();
+        an_c.arc(an_con.x, an_cy, 5.4, 0, Math.PI * 2);
+        an_c.fillStyle = an_hexAlpha(an_con.color, 0.16);
+        an_c.fill();
+      }
+
+      if (an_hover) {
+        an_roundRect(an_c, an_hover.x - 2, an_hover.y - 2, an_hover.w + 4, an_hover.h + 4, 11);
+        an_c.strokeStyle = "#f8fafc";
+        an_c.lineWidth = 1.6;
+        an_c.stroke();
+        an_c.shadowColor = an_hexAlpha(an_hover.color, 0.9);
+        an_c.shadowBlur = 18;
+        an_c.stroke();
+        an_c.shadowBlur = 0;
+      }
+
+      /* 时间水印（很淡） */
+      an_c.fillStyle = "rgba(148,163,184,.35)";
+      an_c.font = "11px Consolas, monospace";
+      an_c.textAlign = "right";
+      an_c.textBaseline = "alphabetic";
+      an_c.fillText("flow t = " + (((an_now - an_flowStart) / 1000) % 1000).toFixed(1) + "s", AN_W - 64, AN_H - 8);
+    }
+
+    /* ================= 尺寸 ================= */
+    function an_resize() {
+      var an_rect = an_stage.getBoundingClientRect();
+      an_width = Math.max(320, Math.round(an_rect.width));
+      an_height = Math.round((an_width * AN_H) / AN_W);
+      an_dpr = Math.min(window.devicePixelRatio || 1, 2);
+      an_scale = an_width / AN_W;
+
+      an_canvas.width = Math.round(an_width * an_dpr);
+      an_canvas.height = Math.round(an_height * an_dpr);
+      an_canvas.style.height = an_height + "px";
+      an_ctx.setTransform(an_dpr, 0, 0, an_dpr, 0, 0);
+
+      an_base.width = an_canvas.width;
+      an_base.height = an_canvas.height;
+
+      an_drawBase();
+    }
+
+    /* ================= 主循环 ================= */
+    function an_loop(an_now) {
+      an_ctx.clearRect(0, 0, an_width, an_height);
+      an_ctx.drawImage(an_base, 0, 0, an_width, an_height);
+
+      an_ctx.setTransform(an_dpr * an_scale, 0, 0, an_dpr * an_scale, 0, 0);
+      an_drawOverlay(an_ctx, an_now);
+      an_ctx.setTransform(an_dpr, 0, 0, an_dpr, 0, 0);
+
+      window.requestAnimationFrame(an_loop);
+    }
+
+    /* ================= 悬停提示 ================= */
+    function an_logicalPoint(an_event) {
+      var an_rect = an_canvas.getBoundingClientRect();
+      return {
+        x: (an_event.clientX - an_rect.left) / an_scale,
+        y: (an_event.clientY - an_rect.top) / an_scale
+      };
+    }
+
+    an_canvas.addEventListener("pointermove", function (an_event) {
+      var an_p = an_logicalPoint(an_event);
+      var an_found = null;
+      for (var i = 0; i < an_boxes.length; i++) {
+        var an_b = an_boxes[i];
+        if (an_p.x >= an_b.x && an_p.x <= an_b.x + an_b.w && an_p.y >= an_b.y && an_p.y <= an_b.y + an_b.h) {
+          an_found = an_b;
+          break;
+        }
+      }
+      an_hover = an_found;
+
+      if (an_found) {
+        an_tip.innerHTML = "<b>" + an_found.label + "</b>" + an_found.desc;
+        an_tip.classList.add("an_show");
+        var an_tipX = an_event.clientX - an_canvas.getBoundingClientRect().left + 14;
+        var an_tipY = an_event.clientY - an_canvas.getBoundingClientRect().top + 14;
+        var an_maxX = an_width - an_tip.offsetWidth - 10;
+        if (an_tipX > an_maxX) an_tipX = an_maxX;
+        an_tip.style.left = Math.max(6, an_tipX) + "px";
+        an_tip.style.top = Math.max(6, an_tipY) + "px";
+      } else {
+        an_tip.classList.remove("an_show");
+      }
+    });
+
+    an_canvas.addEventListener("pointerleave", function () {
+      an_hover = null;
+      an_tip.classList.remove("an_show");
+    });
+
+    /* ================= 按钮 ================= */
+    an_export.addEventListener("click", function () {
+      var an_link = document.createElement("a");
+      an_link.download = "18-2-电商全站架构图.png";
+      an_link.href = an_base.toDataURL("image/png");
+      an_link.click();
+    });
+
+    an_replay.addEventListener("click", function () {
+      an_flowStart = performance.now();
+    });
+
+    var an_resizeTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(an_resizeTimer);
+      an_resizeTimer = setTimeout(an_resize, 160);
+    });
+
+    /* ================= 启动 ================= */
+    an_layout();
+    an_resize();
+    an_flowStart = performance.now();
+    window.requestAnimationFrame(an_loop);
+  })();
+  </script>
+</body>
+</html>

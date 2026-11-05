@@ -1,12 +1,12 @@
-﻿# 高级网页设计 · 课堂实践
+# 高级网页设计 · 课堂实践
 
-秦梓焱的《高级网页设计》课程实践页面集合，纯原生 HTML + CSS + JavaScript，不使用任何框架与 CDN。
+秦梓焱的《高级网页设计》课程实践页面集合，纯原生 HTML + CSS + JavaScript；除 18-4 的 ECharts（已下载到本地 `cdn/` 目录）外不使用任何框架与 CDN。
 
 ## 目录
 
 | 页面 | 内容 |
 | --- | --- |
-| `index.html` | 首页导航（18 个实践页面） |
+| `index.html` | 首页导航（25 个实践页面） |
 | `2-1.html` / `2-2.html` | HTML 元素、超链接与图片 |
 | `3-1.html` / `3-2.html` | 表单、CSS 选择器 |
 | `4-1 css2.html` | CSS 进阶选择器 |
@@ -18,6 +18,10 @@
 | `17-1.html` | 展示 JSON（格式化高亮、键值表格、校验工具） |
 | `17-2.html` | fetch 获取跨域接口数据（dog.ceo） |
 | `17-3.html` / `17-3-detail.html` | dummyjson 商品列表与详情 |
+| `18-1.html` | canvas 粒子文字动画（文字「袁磊」，可改写） |
+| `18-2.html` | canvas 绘制电商系统全站架构图（悬停说明 / 导出 PNG） |
+| `18-3.html` | SVG 绘制知识库智能客服系统架构图（科研方向，可下载 SVG） |
+| `18-4.html` | ECharts 两个图：渐变柱状图 + 双 Y 轴折线图（`cdn/echarts.min.js`） |
 | `an_prompt.md` | 提示词执行日志 |
 
 ## 本地预览
@@ -33,3 +37,4 @@ python -m http.server 8000
 
 - 所有 CSS 类名、ID、JavaScript 变量均以 `an_` 开头
 - 新增页面必须加入 `index.html` 导航
+- 第三方库必须下载到项目内（如 `cdn/echarts.min.js`），页面用相对路径引入，不直接引用外网地址

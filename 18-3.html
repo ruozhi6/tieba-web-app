@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18-3 SVG 知识库智能客服系统架构（科研方向）· 高级网页设计</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #080b16;
+      --an_panel: #111a2d;
+      --an_border: #26334a;
+      --an_accent: #a78bfa;
+      --an_text: #e6edf7;
+      --an_muted: #93a4bd;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      padding: 4.5rem 1.25rem 3rem;
+      color: var(--an_text);
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      background:
+        radial-gradient(1000px 540px at 78% -8%, rgba(167, 139, 250, .16), transparent 62%),
+        radial-gradient(900px 500px at 6% 6%, rgba(56, 189, 248, .10), transparent 60%),
+        var(--an_bg);
+    }
+    .an_back {
+      position: fixed; top: 1rem; left: 1rem; z-index: 5;
+      padding: .45rem 1rem; border-radius: 999px;
+      background: rgba(8, 11, 22, .88); border: 1px solid var(--an_border);
+      color: var(--an_accent); text-decoration: none; font-size: .88rem; font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+    .an_back:hover { background: #1a2440; }
+
+    .an_wrap { width: min(1180px, 100%); margin: 0 auto; }
+    .an_header { text-align: center; margin-bottom: 1.1rem; }
+    .an_header h1 {
+      font-family: Georgia, "Times New Roman", "Microsoft YaHei", serif;
+      font-size: clamp(1.55rem, 3.5vw, 2.25rem);
+      background: linear-gradient(92deg, #c4b5fd, #7dd3fc 58%, #6ee7b7);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .an_sub { color: var(--an_muted); margin-top: .45rem; font-size: .92rem; }
+    .an_author { margin-top: .5rem; color: #c4b5fd; font-weight: 700; letter-spacing: .28em; font-size: .85rem; }
+
+    .an_bar {
+      display: flex; align-items: center; gap: .6rem; flex-wrap: wrap;
+      margin-bottom: .8rem; padding: .6rem .8rem;
+      background: rgba(17, 26, 45, .85); border: 1px solid var(--an_border);
+      border-radius: .85rem; font-size: .82rem; color: var(--an_muted);
+    }
+    .an_btn {
+      padding: .42rem .95rem; border: 0; border-radius: .5rem; cursor: pointer;
+      font-size: .84rem; font-weight: 800; font-family: inherit;
+      color: #120a24; background: linear-gradient(180deg, #d8ccff, #a78bfa);
+      transition: filter .15s ease, transform .15s ease;
+    }
+    .an_btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .an_btn.an_ghost {
+      color: var(--an_accent); background: transparent;
+      border: 1px solid rgba(167, 139, 250, .55);
+    }
+    .an_bar .an_spacer { flex: 1 1 auto; }
+
+    /* ---------- SVG 图 ---------- */
+    .an_svgbox {
+      padding: 10px;
+      background: linear-gradient(180deg, rgba(12, 18, 32, .96), rgba(9, 13, 24, .96));
+      border: 1px solid var(--an_border);
+      border-radius: 16px;
+      box-shadow: 0 26px 60px rgba(0, 0, 0, .5);
+    }
+    #an_svg { display: block; width: 100%; height: auto; }
+
+    #an_svg text { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .an_bandtitle { font-size: 13.5px; font-weight: 700; }
+    .an_ntext { font-size: 13.5px; fill: #e9f2ff; text-anchor: middle; }
+    .an_caption { font-size: 13px; fill: #8b9cb8; text-anchor: middle; letter-spacing: .05em; }
+    .an_legend { font-size: 12px; fill: #8b9cb8; }
+    .an_arrowlabel { font-size: 11.5px; fill: #b7a4f5; text-anchor: middle; }
+
+    .an_svgnode { cursor: pointer; outline: none; }
+    .an_svgnode .an_shine { transition: opacity .15s ease; }
+    .an_svgnode:hover .an_shine,
+    .an_svgnode:focus-visible .an_shine { opacity: .12; }
+    .an_svgnode:hover .an_node,
+    .an_svgnode:focus-visible .an_node { stroke-width: 2; stroke-opacity: .95; }
+    .an_svgnode.an_selected .an_node { stroke-width: 2.4; stroke-opacity: 1; }
+    .an_svgnode.an_selected .an_shine { opacity: .16; }
+    .an_svgnode.an_selected .an_ntext { font-weight: 700; }
+
+    /* ---------- 详情面板 ---------- */
+    .an_detail {
+      display: grid; grid-template-columns: 168px 1fr; gap: .8rem;
+      margin-top: .8rem; padding: .8rem 1rem;
+      background: rgba(17, 26, 45, .8); border: 1px solid var(--an_border);
+      border-left: 3px solid var(--an_accent); border-radius: .7rem;
+      font-size: .86rem; min-height: 62px; align-items: center;
+    }
+    .an_detail dt { color: var(--an_accent); font-weight: 800; }
+    .an_detail dd { color: var(--an_muted); }
+
+    /* ---------- 科研方向 ---------- */
+    .an_section { margin-top: 1.6rem; }
+    .an_section > h2 {
+      font-size: 1.05rem; color: var(--an_text); margin-bottom: .7rem;
+      padding-left: .6rem; border-left: 3px solid var(--an_accent);
+    }
+    .an_cards {
+      display: grid; gap: .9rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .an_card {
+      padding: .9rem 1rem;
+      background: rgba(17, 26, 45, .74); border: 1px solid var(--an_border);
+      border-radius: .85rem;
+    }
+    .an_card h3 { font-size: .9rem; color: #c4b5fd; margin-bottom: .35rem; }
+    .an_card p { font-size: .82rem; color: var(--an_muted); }
+    .an_card b { color: var(--an_text); }
+
+    table.an_table {
+      width: 100%; border-collapse: collapse; font-size: .84rem;
+      background: rgba(17, 26, 45, .6); border: 1px solid var(--an_border);
+      border-radius: .7rem; overflow: hidden;
+    }
+    table.an_table caption {
+      caption-side: top; text-align: left; padding: 0 0 .5rem;
+      color: var(--an_muted); font-size: .8rem;
+    }
+    table.an_table th, table.an_table td {
+      padding: .55rem .8rem; text-align: left; border-bottom: 1px solid rgba(38, 51, 74, .7);
+    }
+    table.an_table th { color: #c4b5fd; background: rgba(167, 139, 250, .09); font-weight: 700; }
+    table.an_table td { color: var(--an_muted); }
+    table.an_table tr:last-child td { border-bottom: 0; }
+    table.an_table b { color: var(--an_text); }
+
+    .an_footer { margin: 2rem auto 0; text-align: center; color: #5f7089; font-size: .82rem; }
+    .an_footer a { color: #8aa0bd; text-decoration: none; margin: 0 .5rem; }
+    .an_footer a:hover { color: var(--an_accent); }
+
+    @media (max-width: 900px) {
+      .an_cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .an_detail { grid-template-columns: 1fr; gap: .25rem; }
+    }
+    @media (max-width: 560px) {
+      .an_cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a class="an_back" href="index.html">&larr; 返回首页</a>
+
+  <div class="an_wrap">
+    <header class="an_header">
+      <h1>基于知识库的智能客服系统 · 系统架构图</h1>
+      <p class="an_sub">整张架构图是纯 SVG 矢量图（可无限放大、可下载），第六层「评测与科研」是面向科研方向的关注点</p>
+      <p class="an_author">秦梓焱</p>
+    </header>
+
+    <div class="an_bar">
+      <button class="an_btn" id="an_download" type="button">下载 SVG</button>
+      <button class="an_btn an_ghost" id="an_clear" type="button">清除选中</button>
+      <span class="an_spacer"></span>
+      <span>点击任意模块，下方显示该模块的职责说明</span>
+    </div>
+
+    <div class="an_svgbox">
+      <svg id="an_svg" viewBox="0 0 1240 1040" xmlns="http://www.w3.org/2000/svg"
+           role="img" aria-labelledby="an_svgtitle an_svgdesc">
+        <title id="an_svgtitle">基于知识库的智能客服系统架构图（科研方向）</title>
+        <desc id="an_svgdesc">自顶向下七层：用户与渠道、接入与会话、理解与决策、知识底座、生成与输出、评测与科研、支撑与治理。</desc>
+
+        <defs>
+          <linearGradient id="an_g1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#38bdf8" stop-opacity=".24"/>
+            <stop offset="1" stop-color="#38bdf8" stop-opacity=".06"/>
+          </linearGradient>
+          <linearGradient id="an_g2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#22d3ee" stop-opacity=".24"/>
+            <stop offset="1" stop-color="#22d3ee" stop-opacity=".06"/>
+          </linearGradient>
+          <linearGradient id="an_g3" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#34d399" stop-opacity=".24"/>
+            <stop offset="1" stop-color="#34d399" stop-opacity=".06"/>
+          </linearGradient>
+          <linearGradient id="an_g4" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#facc15" stop-opacity=".24"/>
+            <stop offset="1" stop-color="#facc15" stop-opacity=".06"/>
+          </linearGradient>
+          <linearGradient id="an_g5" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fb923c" stop-opacity=".24"/>
+            <stop offset="1" stop-color="#fb923c" stop-opacity=".06"/>
+          </linearGradient>
+          <linearGradient id="an_g6" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#a78bfa" stop-opacity=".30"/>
+            <stop offset="1" stop-color="#a78bfa" stop-opacity=".08"/>
+          </linearGradient>
+          <linearGradient id="an_g7" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#94a3b8" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#94a3b8" stop-opacity=".05"/>
+          </linearGradient>
+
+          <marker id="an_arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7"
+                  markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#5b7290"/>
+          </marker>
+          <marker id="an_arrow_start" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="7" markerHeight="7"
+                  markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M8,0 L0,4 L8,8 Z" fill="#5b7290"/>
+          </marker>
+          <marker id="an_arrow_violet" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7"
+                  markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#a78bfa"/>
+          </marker>
+        </defs>
+
+        <!-- 图内标题（导出成 SVG 后依然自带标题） -->
+        <text x="62" y="50" fill="#e9f2ff" font-size="21" font-weight="700" letter-spacing=".02em">知识库智能客服系统 · 分层架构图</text>
+        <text x="62" y="76" fill="#7d90ad" font-size="12.5">渠道接入 → 接入与会话 → 理解与决策 → 知识底座 → 生成与输出；「评测与科研」层为科研方向，中部的紫色虚线为迭代回灌</text>
+        <text x="1176" y="50" fill="#8b9cb8" font-size="11" text-anchor="end">SVG · 1240 × 1040</text>
+
+        <!-- ================= 第 1 层：用户与渠道 ================= -->
+        <g class="an_svgband">
+          <rect x="40" y="96" width="1160" height="104" rx="16" fill="rgba(255,255,255,.025)" stroke="#38bdf8" stroke-opacity=".28"/>
+          <text class="an_bandtitle" x="64" y="123" fill="#38bdf8">① 用户与渠道</text>
+
+          <g class="an_svgnode" tabindex="0" data-an-title="网页客服" data-an-desc="官网与商城的在线客服浮窗，WebSocket 长连接推送，支持图文、表情与订单卡片。">
+            <rect class="an_node" x="64" y="136" width="212.8" height="52" rx="10" fill="url(#an_g1)" stroke="#38bdf8" stroke-opacity=".55"/>
+            <rect class="an_shine" x="64" y="136" width="212.8" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="170.4" y="168">网页客服</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="移动 App" data-an-desc="App 内置客服页，支持语音输入、拍照上传与物流进度卡片，弱网下消息补偿。">
+            <rect class="an_node" x="288.8" y="136" width="212.8" height="52" rx="10" fill="url(#an_g1)" stroke="#38bdf8" stroke-opacity=".55"/>
+            <rect class="an_shine" x="288.8" y="136" width="212.8" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="395.2" y="168">移动 App</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="微信 · 企微" data-an-desc="公众号、小程序客服消息与企业微信客户群，覆盖社交渠道的售前咨询。">
+            <rect class="an_node" x="513.6" y="136" width="212.8" height="52" rx="10" fill="url(#an_g1)" stroke="#38bdf8" stroke-opacity=".55"/>
+            <rect class="an_shine" x="513.6" y="136" width="212.8" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="620" y="168">微信 · 企微</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="电话与工单" data-an-desc="IVR 语音转文字后进入同一套对话引擎；无法在线解决的会话自动生成工单流转。">
+            <rect class="an_node" x="738.4" y="136" width="212.8" height="52" rx="10" fill="url(#an_g1)" stroke="#38bdf8" stroke-opacity=".55"/>
+            <rect class="an_shine" x="738.4" y="136" width="212.8" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="844.8" y="168">电话与工单</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="开放 API" data-an-desc="面向第三方系统（ERP、客服外包、智能硬件）的接入接口，按租户鉴权并限制调用配额。">
+            <rect class="an_node" x="963.2" y="136" width="212.8" height="52" rx="10" fill="url(#an_g1)" stroke="#38bdf8" stroke-opacity=".55"/>
+            <rect class="an_shine" x="963.2" y="136" width="212.8" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="1069.6" y="168">开放 API</text>
+          </g>
+        </g>
+
+        <!-- 层间箭头 1 → 2 -->
+        <g>
+          <line x1="300" y1="204" x2="300" y2="218" stroke="#5b7290" stroke-width="1.6" marker-end="url(#an_arrow)"/>
+          <line x1="620" y1="204" x2="620" y2="218" stroke="#5b7290" stroke-width="1.6" marker-end="url(#an_arrow)"/>
+          <line x1="940" y1="204" x2="940" y2="218" stroke="#5b7290" stroke-width="1.6" marker-end="url(#an_arrow)"/>
+        </g>
+
+        <!-- ================= 第 2 层：接入与会话 ================= -->
+        <g class="an_svgband">
+          <rect x="40" y="224" width="1160" height="104" rx="16" fill="rgba(255,255,255,.025)" stroke="#22d3ee" stroke-opacity=".28"/>
+          <text class="an_bandtitle" x="64" y="251" fill="#22d3ee">② 接入与会话</text>
+
+          <g class="an_svgnode" tabindex="0" data-an-title="多渠道接入网关" data-an-desc="把网页、App、微信、电话的协议统一成一种消息格式，做去重、限流与鉴权。">
+            <rect class="an_node" x="64" y="264" width="269" height="52" rx="10" fill="url(#an_g2)" stroke="#22d3ee" stroke-opacity=".55"/>
+            <rect class="an_shine" x="64" y="264" width="269" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="198.5" y="296">多渠道接入网关</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="会话管理" data-an-desc="维护多轮上下文、超时与会话恢复，把同一用户跨渠道的消息合并成一条会话。">
+            <rect class="an_node" x="345" y="264" width="269" height="52" rx="10" fill="url(#an_g2)" stroke="#22d3ee" stroke-opacity=".55"/>
+            <rect class="an_shine" x="345" y="264" width="269" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="479.5" y="296">会话管理</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="消息路由" data-an-desc="按技能组、坐席负载与用户等级分配会话，机器人优先、人工兜底。">
+            <rect class="an_node" x="626" y="264" width="269" height="52" rx="10" fill="url(#an_g2)" stroke="#22d3ee" stroke-opacity=".55"/>
+            <rect class="an_shine" x="626" y="264" width="269" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="760.5" y="296">消息路由</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="人机协同转人工" data-an-desc="置信度低于阈值、连续两轮未解决或用户主动要求时，带着上下文无缝转人工坐席。">
+            <rect class="an_node" x="907" y="264" width="269" height="52" rx="10" fill="url(#an_g2)" stroke="#22d3ee" stroke-opacity=".55"/>
+            <rect class="an_shine" x="907" y="264" width="269" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="1041.5" y="296">人机协同转人工</text>
+          </g>
+        </g>
+
+        <!-- 层间箭头 2 → 3 -->
+        <g>
+          <line x1="300" y1="332" x2="300" y2="346" stroke="#5b7290" stroke-width="1.6" marker-end="url(#an_arrow)"/>
+          <line x1="620" y1="332" x2="620" y2="346" stroke="#5b7290" stroke-width="1.6" marker-end="url(#an_arrow)"/>
+          <line x1="940" y1="332" x2="940" y2="346" stroke="#5b7290" stroke-width="1.6" marker-end="url(#an_arrow)"/>
+        </g>
+
+        <!-- ================= 第 3 层：理解与决策 ================= -->
+        <g class="an_svgband">
+          <rect x="40" y="352" width="1160" height="104" rx="16" fill="rgba(255,255,255,.025)" stroke="#34d399" stroke-opacity=".28"/>
+          <text class="an_bandtitle" x="64" y="379" fill="#34d399">③ 理解与决策</text>
+
+          <g class="an_svgnode" tabindex="0" data-an-title="意图识别 NLU" data-an-desc="文本分类判定用户要做什么（查订单、退换货、催发货……），支持多标签意图与置信度输出。">
+            <rect class="an_node" x="64" y="392" width="212.8" height="52" rx="10" fill="url(#an_g3)" stroke="#34d399" stroke-opacity=".55"/>
+            <rect class="an_shine" x="64" y="392" width="212.8" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="170.4" y="424">意图识别 NLU</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="实体抽取" data-an-desc="从语句中抽取订单号、商品名、时间、金额等槽位，缺槽时触发追问。">
+            <rect class="an_node" x="288.8" y="392" width="212.8" height="52" rx="10" fill="url(#an_g3)" stroke="#34d399" stroke-opacity=".55"/>
+            <rect class="an_shine" x="288.8" y="392" width="212.8" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="395.2" y="424">实体抽取</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="情感与满意度" data-an-desc="识别愤怒、焦虑等情绪，情绪值过高时切换安抚话术并优先转人工。">
+            <rect class="an_node" x="513.6" y="392" width="212.8" height="52" rx="10" fill="url(#an_g3)" stroke="#34d399" stroke-opacity=".55"/>
+            <rect class="an_shine" x="513.6" y="392" width="212.8" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="620" y="424">情感与满意度</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="多轮对话管理" data-an-desc="对话状态跟踪（DST）+ 策略决策，负责澄清、追问补槽与话题切换。">
+            <rect class="an_node" x="738.4" y="392" width="212.8" height="52" rx="10" fill="url(#an_g3)" stroke="#34d399" stroke-opacity=".55"/>
+            <rect class="an_shine" x="738.4" y="392" width="212.8" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="844.8" y="424">多轮对话管理</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="检索增强 RAG" data-an-desc="把问题向量化后召回知识片段，经重排取 Top-k 作为生成依据，显著降低幻觉。">
+            <rect class="an_node" x="963.2" y="392" width="212.8" height="52" rx="10" fill="url(#an_g3)" stroke="#34d399" stroke-opacity=".55"/>
+            <rect class="an_shine" x="963.2" y="392" width="212.8" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="1069.6" y="424">检索增强 RAG</text>
+          </g>
+        </g>
+
+        <!-- 层间箭头 3 ⇄ 4（查询向下、知识召回向上） -->
+        <g>
+          <line x1="300" y1="460" x2="300" y2="474" stroke="#facc15" stroke-opacity=".65" stroke-width="1.6"
+                marker-end="url(#an_arrow)" marker-start="url(#an_arrow_start)"/>
+          <line x1="620" y1="460" x2="620" y2="474" stroke="#facc15" stroke-opacity=".65" stroke-width="1.6"
+                marker-end="url(#an_arrow)" marker-start="url(#an_arrow_start)"/>
+          <line x1="940" y1="460" x2="940" y2="474" stroke="#facc15" stroke-opacity=".65" stroke-width="1.6"
+                marker-end="url(#an_arrow)" marker-start="url(#an_arrow_start)"/>
+        </g>
+
+        <!-- ================= 第 4 层：知识底座 ================= -->
+        <g class="an_svgband">
+          <rect x="40" y="480" width="1160" height="104" rx="16" fill="rgba(255,255,255,.025)" stroke="#facc15" stroke-opacity=".28"/>
+          <text class="an_bandtitle" x="64" y="507" fill="#facc15">④ 知识底座（这是「基于知识库」的核心）</text>
+
+          <g class="an_svgnode" tabindex="0" data-an-title="FAQ 知识库" data-an-desc="高频问答对，命中后直接返回标准答案，响应最快、可人工维护。">
+            <rect class="an_node" x="64" y="520" width="212.8" height="52" rx="10" fill="url(#an_g4)" stroke="#facc15" stroke-opacity=".55"/>
+            <rect class="an_shine" x="64" y="520" width="212.8" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="170.4" y="552">FAQ 知识库</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="文档知识库" data-an-desc="产品文档、售后政策、活动规则，按段落切片并附带来源链接，便于引用溯源。">
+            <rect class="an_node" x="288.8" y="520" width="212.8" height="52" rx="10" fill="url(#an_g4)" stroke="#facc15" stroke-opacity=".55"/>
+            <rect class="an_shine" x="288.8" y="520" width="212.8" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="395.2" y="552">文档知识库</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="知识图谱" data-an-desc="商品—订单—政策之间的实体关系网络，支撑多跳推理（如「这个型号能不能退」）。">
+            <rect class="an_node" x="513.6" y="520" width="212.8" height="52" rx="10" fill="url(#an_g4)" stroke="#facc15" stroke-opacity=".55"/>
+            <rect class="an_shine" x="513.6" y="520" width="212.8" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="620" y="552">知识图谱</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="向量索引" data-an-desc="语义向量 + BM25 关键词的混合检索，支持近似最近邻（HNSW / IVF）快速召回。">
+            <rect class="an_node" x="738.4" y="520" width="212.8" height="52" rx="10" fill="url(#an_g4)" stroke="#facc15" stroke-opacity=".55"/>
+            <rect class="an_shine" x="738.4" y="520" width="212.8" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="844.8" y="552">向量索引</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="知识审核与更新" data-an-desc="知识入库前的质检、版本管理、灰度发布，以及线上 badcase 反哺的更新闭环。">
+            <rect class="an_node" x="963.2" y="520" width="212.8" height="52" rx="10" fill="url(#an_g4)" stroke="#facc15" stroke-opacity=".55"/>
+            <rect class="an_shine" x="963.2" y="520" width="212.8" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="1069.6" y="552">知识审核与更新</text>
+          </g>
+        </g>
+
+        <!-- 层间箭头 4 → 5 -->
+        <g>
+          <line x1="300" y1="588" x2="300" y2="602" stroke="#5b7290" stroke-width="1.6" marker-end="url(#an_arrow)"/>
+          <line x1="620" y1="588" x2="620" y2="602" stroke="#5b7290" stroke-width="1.6" marker-end="url(#an_arrow)"/>
+          <line x1="940" y1="588" x2="940" y2="602" stroke="#5b7290" stroke-width="1.6" marker-end="url(#an_arrow)"/>
+        </g>
+
+        <!-- ================= 第 5 层：生成与输出 ================= -->
+        <g class="an_svgband">
+          <rect x="40" y="608" width="1160" height="104" rx="16" fill="rgba(255,255,255,.025)" stroke="#fb923c" stroke-opacity=".28"/>
+          <text class="an_bandtitle" x="64" y="635" fill="#fb923c">⑤ 生成与输出</text>
+
+          <g class="an_svgnode" tabindex="0" data-an-title="大模型生成" data-an-desc="以检索片段为上下文生成自然语言答复，控制温度与最大长度，避免答非所问。">
+            <rect class="an_node" x="64" y="648" width="269" height="52" rx="10" fill="url(#an_g5)" stroke="#fb923c" stroke-opacity=".55"/>
+            <rect class="an_shine" x="64" y="648" width="269" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="198.5" y="680">大模型生成</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="答案校验与引用" data-an-desc="对生成答案做事实一致性校验，并在末尾附知识出处，必要时降级为「转人工」。">
+            <rect class="an_node" x="345" y="648" width="269" height="52" rx="10" fill="url(#an_g5)" stroke="#fb923c" stroke-opacity=".55"/>
+            <rect class="an_shine" x="345" y="648" width="269" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="479.5" y="680">答案校验与引用</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="答案模板" data-an-desc="订单、物流、退换货等结构化场景使用固定模板填充，稳定且便于质检。">
+            <rect class="an_node" x="626" y="648" width="269" height="52" rx="10" fill="url(#an_g5)" stroke="#fb923c" stroke-opacity=".55"/>
+            <rect class="an_shine" x="626" y="648" width="269" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="760.5" y="680">答案模板</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="多语言输出" data-an-desc="中英日韩等多语种应答，用于跨境电商与海外客服团队。">
+            <rect class="an_node" x="907" y="648" width="269" height="52" rx="10" fill="url(#an_g5)" stroke="#fb923c" stroke-opacity=".55"/>
+            <rect class="an_shine" x="907" y="648" width="269" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="1041.5" y="680">多语言输出</text>
+          </g>
+        </g>
+
+        <!-- 层间：评测回灌（虚线双向） -->
+        <g>
+          <line x1="620" y1="716" x2="620" y2="730" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="5 4"
+                marker-end="url(#an_arrow_violet)"/>
+          <text class="an_arrowlabel" x="742" y="728">效果回灌 · badcase 反哺</text>
+        </g>
+
+        <!-- ================= 第 6 层：评测与科研 ================= -->
+        <g class="an_svgband">
+          <rect x="40" y="736" width="1160" height="104" rx="16" fill="rgba(167,139,250,.07)" stroke="#a78bfa" stroke-opacity=".75" stroke-dasharray="7 6"/>
+          <text class="an_bandtitle" x="64" y="763" fill="#a78bfa">⑥ 评测与科研 · 科研方向</text>
+          <text class="an_legend" x="1176" y="763" text-anchor="end" fill="#c4b5fd">★ 实验与论文产出层</text>
+
+          <g class="an_svgnode" tabindex="0" data-an-title="数据集构建" data-an-desc="人工标注意图与槽位，构造对抗样本与长尾场景；划分训练/验证/测试集，保证可比性。">
+            <rect class="an_node" x="64" y="776" width="269" height="52" rx="10" fill="url(#an_g6)" stroke="#a78bfa" stroke-opacity=".6"/>
+            <rect class="an_shine" x="64" y="776" width="269" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="198.5" y="808">数据集构建</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="指标评测" data-an-desc="意图准确率 / 宏平均 F1、检索 Recall@k、答案 BLEU-4 与 ROUGE-L、人工满意度，多指标交叉验证。">
+            <rect class="an_node" x="345" y="776" width="269" height="52" rx="10" fill="url(#an_g6)" stroke="#a78bfa" stroke-opacity=".6"/>
+            <rect class="an_shine" x="345" y="776" width="269" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="479.5" y="808">指标评测</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="消融实验" data-an-desc="分别去掉 RAG、去掉知识图谱、替换基座模型，定量对比每一项改动带来的增益，支撑论文结论。">
+            <rect class="an_node" x="626" y="776" width="269" height="52" rx="10" fill="url(#an_g6)" stroke="#a78bfa" stroke-opacity=".6"/>
+            <rect class="an_shine" x="626" y="776" width="269" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="760.5" y="808">消融实验</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="论文与复现" data-an-desc="基线模型复现、实验脚本与随机种子归档、结果表格自动生成，保证实验可复现。">
+            <rect class="an_node" x="907" y="776" width="269" height="52" rx="10" fill="url(#an_g6)" stroke="#a78bfa" stroke-opacity=".6"/>
+            <rect class="an_shine" x="907" y="776" width="269" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="1041.5" y="808">论文与复现</text>
+          </g>
+        </g>
+
+        <!-- ================= 第 7 层：支撑与治理 ================= -->
+        <g class="an_svgband">
+          <rect x="40" y="864" width="1160" height="104" rx="16" fill="rgba(255,255,255,.02)" stroke="#94a3b8" stroke-opacity=".22"/>
+          <text class="an_bandtitle" x="64" y="891" fill="#94a3b8">⑦ 支撑与治理（横穿所有层）</text>
+
+          <g class="an_svgnode" tabindex="0" data-an-title="日志与埋点" data-an-desc="全链路日志与埋点，会话可回放，是构造训练数据和定位问题的原料。">
+            <rect class="an_node" x="64" y="904" width="269" height="52" rx="10" fill="url(#an_g7)" stroke="#94a3b8" stroke-opacity=".45"/>
+            <rect class="an_shine" x="64" y="904" width="269" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="198.5" y="936">日志与埋点</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="监控告警" data-an-desc="首响时长、一次解决率、转人工率、满意度等运行指标实时监控。">
+            <rect class="an_node" x="345" y="904" width="269" height="52" rx="10" fill="url(#an_g7)" stroke="#94a3b8" stroke-opacity=".45"/>
+            <rect class="an_shine" x="345" y="904" width="269" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="479.5" y="936">监控告警</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="隐私与安全" data-an-desc="用户信息脱敏、内容安全审核、防提示注入，满足合规要求。">
+            <rect class="an_node" x="626" y="904" width="269" height="52" rx="10" fill="url(#an_g7)" stroke="#94a3b8" stroke-opacity=".45"/>
+            <rect class="an_shine" x="626" y="904" width="269" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="760.5" y="936">隐私与安全</text>
+          </g>
+          <g class="an_svgnode" tabindex="0" data-an-title="灰度 A/B" data-an-desc="新旧模型按流量比例分流，用同一批指标对比线上效果，决定扩量或回滚。">
+            <rect class="an_node" x="907" y="904" width="269" height="52" rx="10" fill="url(#an_g7)" stroke="#94a3b8" stroke-opacity=".45"/>
+            <rect class="an_shine" x="907" y="904" width="269" height="52" rx="10" fill="#ffffff" opacity="0"/>
+            <text class="an_ntext" x="1041.5" y="936">灰度 A/B</text>
+          </g>
+        </g>
+
+        <!-- 图注与图例 -->
+        <text class="an_caption" x="620" y="996">图 1　基于知识库的智能客服系统架构（纯 SVG 绘制 · 科研方向标注）</text>
+        <g>
+          <line x1="330" y1="1022" x2="368" y2="1022" stroke="#5b7290" stroke-width="1.6" marker-end="url(#an_arrow)"/>
+          <text class="an_legend" x="378" y="1026">在线请求链路</text>
+
+          <line x1="530" y1="1022" x2="568" y2="1022" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#an_arrow_violet)"/>
+          <text class="an_legend" x="578" y="1026">迭代回灌</text>
+
+          <line x1="700" y1="1022" x2="738" y2="1022" stroke="#facc15" stroke-width="1.6" stroke-opacity=".65"
+                marker-end="url(#an_arrow)" marker-start="url(#an_arrow_start)"/>
+          <text class="an_legend" x="748" y="1026">查询 / 知识召回</text>
+
+          <rect x="880" y="1014" width="16" height="16" rx="4" fill="rgba(167,139,250,.12)" stroke="#a78bfa" stroke-dasharray="4 3"/>
+          <text class="an_legend" x="904" y="1026">★ 科研关注层</text>
+        </g>
+      </svg>
+    </div>
+
+    <dl class="an_detail" id="an_detail">
+      <dt id="an_detail_title">模块说明</dt>
+      <dd id="an_detail_desc">点击上方架构图里的任意模块（或用 Tab 键聚焦后回车），这里会显示它的职责与实现要点。</dd>
+    </dl>
+
+    <section class="an_section">
+      <h2>科研方向：知识库智能客服里值得研究的问题</h2>
+      <div class="an_cards">
+        <div class="an_card">
+          <h3>① 检索增强生成（RAG）</h3>
+          <p>知识切片粒度、稠密 + 稀疏混合检索、Cross-Encoder 重排、上下文压缩与噪声鲁棒性，是当前落地效果提升最明显的一条线。</p>
+        </div>
+        <div class="an_card">
+          <h3>② 意图识别与少样本学习</h3>
+          <p>长尾意图标注成本高，可研究提示学习（Prompt-tuning）、小样本微调与数据增强，以及跨行业意图迁移。</p>
+        </div>
+        <div class="an_card">
+          <h3>③ 知识图谱补全与多跳推理</h3>
+          <p>实体对齐、关系抽取、子图检索与图谱—文本联合推理，用于回答需要跨多个事实才能回答的问题。</p>
+        </div>
+        <div class="an_card">
+          <h3>④ 对话评测与幻觉抑制</h3>
+          <p>自动指标（BLEU / ROUGE / BERTScore）与人工评分、大模型评判的一致性研究；答案引用与可解释性是抑制幻觉的关键手段。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="an_section">
+      <h2>评测指标（论文里常用的口径）</h2>
+      <table class="an_table">
+        <caption>同一测试集上横向对比：基线（纯 FAQ）→ 加入 RAG → 加入知识图谱，逐项看增益。</caption>
+        <thead>
+          <tr><th>层级</th><th>指标</th><th>含义</th><th>参考目标</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>意图理解</td><td><b>Accuracy / Macro-F1</b></td><td>意图分类的正确率与各类平均 F1</td><td>≥ 0.90</td></tr>
+          <tr><td>知识检索</td><td><b>Recall@5 / MRR</b></td><td>前 5 条里是否含正确知识片段、正确片段的排名</td><td>≥ 0.85</td></tr>
+          <tr><td>答案生成</td><td><b>BLEU-4 / ROUGE-L</b></td><td>与参考答复的字面重合度</td><td>≥ 0.45</td></tr>
+          <tr><td>事实性</td><td><b>Hallucination Rate</b></td><td>答复中出现知识库不支持内容的会话占比</td><td>≤ 5%</td></tr>
+          <tr><td>业务效果</td><td><b>一次解决率 / 满意度</b></td><td>未转人工即解决的比例、用户评分均值</td><td>≥ 70% / ≥ 4.2</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="an_footer">
+      18-3 &middot; SVG 系统架构图（知识库智能客服）&middot; 纯手写 SVG，无外部图片与第三方库
+      <div style="margin-top:.5rem">
+        <a href="18-1.html">18-1</a><a href="18-2.html">18-2</a><a href="18-3.html">18-3</a><a href="18-4.html">18-4</a><a href="index.html">首页</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var an_svg = document.getElementById("an_svg");
+    var an_detailTitle = document.getElementById("an_detail_title");
+    var an_detailDesc = document.getElementById("an_detail_desc");
+    var an_download = document.getElementById("an_download");
+    var an_clear = document.getElementById("an_clear");
+    var an_nodes = Array.prototype.slice.call(an_svg.querySelectorAll(".an_svgnode"));
+    var an_selected = null;
+
+    function an_select(an_node) {
+      if (an_selected) an_selected.classList.remove("an_selected");
+      an_selected = an_node;
+      an_node.classList.add("an_selected");
+      an_detailTitle.textContent = an_node.getAttribute("data-an-title");
+      an_detailDesc.textContent = an_node.getAttribute("data-an-desc");
+    }
+
+    an_nodes.forEach(function (an_node) {
+      an_node.addEventListener("click", function () { an_select(an_node); });
+      an_node.addEventListener("keydown", function (an_event) {
+        if (an_event.key === "Enter" || an_event.key === " ") {
+          an_event.preventDefault();
+          an_select(an_node);
+        }
+      });
+    });
+
+    an_clear.addEventListener("click", function () {
+      if (an_selected) an_selected.classList.remove("an_selected");
+      an_selected = null;
+      an_detailTitle.textContent = "模块说明";
+      an_detailDesc.textContent = "点击上方架构图里的任意模块（或用 Tab 键聚焦后回车），这里会显示它的职责与实现要点。";
+    });
+
+    /* 下载为独立的 .svg 文件：去掉交互用的 class 不影响，但补上 xmlns 和设置尺寸 */
+    an_download.addEventListener("click", function () {
+      var an_clone = an_svg.cloneNode(true);
+      an_clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      an_clone.setAttribute("width", "1240");
+      an_clone.setAttribute("height", "1040");
+      var an_style = document.createElementNS("http://www.w3.org/2000/svg", "style");
+      an_style.textContent = [
+        "text{font-family:'Microsoft YaHei',sans-serif}",
+        ".an_bandtitle{font-size:13.5px;font-weight:700}",
+        ".an_ntext{font-size:13.5px;fill:#e9f2ff;text-anchor:middle}",
+        ".an_caption{font-size:13px;fill:#8b9cb8;text-anchor:middle}",
+        ".an_legend{font-size:12px;fill:#8b9cb8}",
+        ".an_arrowlabel{font-size:11.5px;fill:#b7a4f5;text-anchor:middle}"
+      ].join("");
+      an_clone.insertBefore(an_style, an_clone.firstChild);
+
+      var an_source = new XMLSerializer().serializeToString(an_clone);
+      var an_blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + an_source], { type: "image/svg+xml;charset=utf-8" });
+      var an_url = URL.createObjectURL(an_blob);
+      var an_link = document.createElement("a");
+      an_link.href = an_url;
+      an_link.download = "18-3-知识库智能客服架构图.svg";
+      an_link.click();
+      setTimeout(function () { URL.revokeObjectURL(an_url); }, 3000);
+    });
+  })();
+  </script>
+</body>
+</html>

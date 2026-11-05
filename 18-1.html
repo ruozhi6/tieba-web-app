@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18-1 Canvas 粒子文字动画 · 高级网页设计</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #070c18;
+      --an_panel: #101a2e;
+      --an_border: #26344d;
+      --an_accent: #38bdf8;
+      --an_accent2: #a78bfa;
+      --an_text: #e6edf7;
+      --an_muted: #93a4bd;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      padding: 4.5rem 1.25rem 3rem;
+      color: var(--an_text);
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      background:
+        radial-gradient(1100px 520px at 50% -8%, rgba(56, 189, 248, .18), transparent 62%),
+        radial-gradient(900px 520px at 92% 12%, rgba(167, 139, 250, .14), transparent 60%),
+        var(--an_bg);
+    }
+    .an_back {
+      position: fixed; top: 1rem; left: 1rem; z-index: 5;
+      padding: .45rem 1rem; border-radius: 999px;
+      background: rgba(7, 12, 24, .86); border: 1px solid var(--an_border);
+      color: var(--an_accent); text-decoration: none; font-size: .88rem; font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+    .an_back:hover { background: #16223a; }
+
+    .an_wrap { width: min(1180px, 100%); margin: 0 auto; }
+    .an_header { text-align: center; margin-bottom: 1.5rem; }
+    .an_header h1 {
+      font-family: Georgia, "Times New Roman", "Microsoft YaHei", serif;
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      letter-spacing: .01em;
+      background: linear-gradient(92deg, #7dd3fc, #a78bfa 55%, #f0abfc);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .an_sub { color: var(--an_muted); margin-top: .5rem; font-size: .95rem; }
+    .an_author { margin-top: .55rem; color: #c4b5fd; font-weight: 700; letter-spacing: .28em; font-size: .85rem; }
+
+    /* ---------- 画布舞台 ---------- */
+    .an_stage {
+      position: relative;
+      height: clamp(400px, 62vh, 660px);
+      border: 1px solid var(--an_border);
+      border-radius: 18px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 46%, rgba(56, 189, 248, .10), rgba(5, 8, 15, 0) 58%),
+        linear-gradient(180deg, #05080f, #070d1a 70%, #05080f);
+      box-shadow: 0 26px 60px rgba(0, 0, 0, .55), inset 0 0 90px rgba(56, 189, 248, .05);
+    }
+    .an_stage.an_dragging { cursor: grabbing; }
+    #an_canvas { display: block; width: 100%; }
+
+    .an_hud {
+      position: absolute; left: 14px; top: 12px;
+      display: flex; gap: 14px; flex-wrap: wrap;
+      font-family: Consolas, "Courier New", monospace; font-size: .76rem;
+      color: #7d90ad; pointer-events: none; text-shadow: 0 1px 2px #000;
+    }
+    .an_hud b { color: var(--an_accent); font-weight: 700; }
+    .an_hud i { color: var(--an_accent2); font-style: normal; }
+    .an_hint {
+      position: absolute; right: 14px; bottom: 12px;
+      font-size: .72rem; color: #6b7d99; pointer-events: none; text-shadow: 0 1px 2px #000;
+    }
+
+    /* ---------- 控制条 ---------- */
+    .an_bar {
+      display: flex; align-items: center; gap: .7rem; flex-wrap: wrap;
+      margin-top: 1rem; padding: .85rem 1rem;
+      background: rgba(16, 26, 46, .82); border: 1px solid var(--an_border);
+      border-radius: .9rem;
+    }
+    .an_bar label { font-size: .82rem; color: var(--an_muted); }
+    .an_input {
+      width: 132px; padding: .42rem .7rem;
+      color: var(--an_text); font-size: .95rem; font-weight: 700; letter-spacing: .18em;
+      background: #070d1a; border: 1px solid var(--an_border); border-radius: .5rem;
+      outline: none;
+    }
+    .an_input:focus { border-color: var(--an_accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, .16); }
+    .an_btn {
+      padding: .45rem 1rem; border: 0; border-radius: .5rem; cursor: pointer;
+      font-size: .86rem; font-weight: 800; font-family: inherit;
+      color: #051019; background: linear-gradient(180deg, #7dd3fc, #38bdf8);
+      transition: filter .15s ease, transform .15s ease;
+    }
+    .an_btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .an_btn:active { transform: translateY(0); }
+    .an_btn.an_ghost {
+      color: var(--an_accent); background: transparent;
+      border: 1px solid rgba(56, 189, 248, .55);
+    }
+    .an_btn.an_violet {
+      color: #f5f3ff; background: linear-gradient(180deg, #c4b5fd, #8b5cf6);
+    }
+    .an_speed { flex: 1 1 150px; min-width: 120px; max-width: 220px; accent-color: var(--an_accent); }
+
+    /* ---------- 说明区 ---------- */
+    .an_notes {
+      display: grid; gap: 1rem; margin-top: 1.2rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .an_card {
+      padding: 1rem 1.1rem;
+      background: rgba(16, 26, 46, .72); border: 1px solid var(--an_border);
+      border-radius: .9rem;
+    }
+    .an_card h2 { font-size: .95rem; color: var(--an_accent); margin-bottom: .45rem; }
+    .an_card p, .an_card li { font-size: .84rem; color: var(--an_muted); }
+    .an_card ul { margin-left: 1.1rem; }
+    .an_card li { margin-bottom: .28rem; }
+    .an_card b { color: var(--an_text); }
+    code.an_inline { font-family: Consolas, monospace; color: #7dd3fc; font-size: .86em; }
+
+    .an_footer { margin: 2rem auto 0; text-align: center; color: #5f7089; font-size: .82rem; }
+    .an_footer a { color: #8aa0bd; text-decoration: none; margin: 0 .5rem; }
+    .an_footer a:hover { color: var(--an_accent); }
+
+    @media (max-width: 820px) {
+      .an_notes { grid-template-columns: 1fr; }
+      .an_hud { font-size: .7rem; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="an_back" href="index.html">&larr; 返回首页</a>
+
+  <div class="an_wrap">
+    <header class="an_header">
+      <h1>Canvas 粒子文字动画</h1>
+      <p class="an_sub">把「袁磊」采样成数千颗粒子，用弹簧模型重新聚拢成字；鼠标划过会把字吹散，松手又自动归位</p>
+      <p class="an_author">秦梓焱</p>
+    </header>
+
+    <div class="an_stage" id="an_stage">
+      <canvas id="an_canvas" aria-label="canvas 粒子文字动画"></canvas>
+      <div class="an_hud">
+        <span>粒子 <b id="an_count">0</b></span>
+        <span>帧率 <b id="an_fps">0</b> fps</span>
+        <span>文字 <i id="an_show">袁磊</i></span>
+      </div>
+      <div class="an_hint">鼠标 / 手指划过 = 吹散　·　点击画布 = 爆散</div>
+    </div>
+
+    <div class="an_bar">
+      <label for="an_word">动画文字</label>
+      <input class="an_input" id="an_word" type="text" maxlength="10" value="袁磊" autocomplete="off" spellcheck="false">
+      <button class="an_btn" id="an_rebuild" type="button">重塑粒子</button>
+      <button class="an_btn an_ghost" id="an_burst" type="button">爆散</button>
+      <button class="an_btn an_violet" id="an_pause" type="button">暂停</button>
+      <label for="an_speed">速度</label>
+      <input class="an_speed" id="an_speed" type="range" min="0.3" max="2.4" step="0.1" value="1">
+    </div>
+
+    <section class="an_notes">
+      <div class="an_card">
+        <h2>1. 采样出「字形」</h2>
+        <p>先把文字画到<b>离屏 canvas</b>上，再用 <code class="an_inline">getImageData</code> 逐像素读取透明度，凡是 alpha &gt; 140 的点就记为一个个粒子目标点，于是文字的轮廓就变成了一堆坐标。</p>
+      </div>
+      <div class="an_card">
+        <h2>2. 弹簧 + 阻尼</h2>
+        <p>每颗粒子都有速度和目标点，每一帧都朝目标点加速（<code class="an_inline">v += (target - pos) * k</code>），再乘上阻尼 <code class="an_inline">0.92</code>，于是它会「冲过头—回弹—稳住」，形成自然的聚拢手感。</p>
+      </div>
+      <div class="an_card">
+        <h2>3. 鼠标斥力</h2>
+        <p>当指针和粒子的距离小于 100px 时，给粒子一个远离指针的力，文字就被「吹」开一个洞；指针离开后弹簧力会把粒子拉回原位。左侧输入框可以换成任意文字（比如自己的名字）再点「重塑」。</p>
+      </div>
+    </section>
+
+    <footer class="an_footer">
+      18-1 &middot; Canvas 粒子文字动画 &middot; 原生 Canvas 2D，不使用任何第三方库
+      <div style="margin-top:.5rem">
+        <a href="18-1.html">18-1</a><a href="18-2.html">18-2</a><a href="18-3.html">18-3</a><a href="18-4.html">18-4</a><a href="index.html">首页</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var AN_DEFAULT_WORD = "袁磊";
+
+    var an_stage = document.getElementById("an_stage");
+    var an_canvas = document.getElementById("an_canvas");
+    var an_ctx = an_canvas.getContext("2d");
+
+    var an_off = document.createElement("canvas");        /* 离屏画布：只用来采样字形 */
+    var an_offCtx = an_off.getContext("2d");
+
+    var an_wordInput = document.getElementById("an_word");
+    var an_rebuildBtn = document.getElementById("an_rebuild");
+    var an_burstBtn = document.getElementById("an_burst");
+    var an_pauseBtn = document.getElementById("an_pause");
+    var an_speedInput = document.getElementById("an_speed");
+    var an_countLabel = document.getElementById("an_count");
+    var an_fpsLabel = document.getElementById("an_fps");
+    var an_showLabel = document.getElementById("an_show");
+
+    var an_w = 0, an_h = 0, an_dpr = 1;
+    var an_word = AN_DEFAULT_WORD;
+    var an_particles = [];
+    var an_speed = 1;
+    var an_paused = false;
+    var an_mouse = { x: -9999, y: -9999 };
+    var an_lastTime = 0;
+    var an_frames = 0;
+    var an_fpsTime = 0;
+    var an_fps = 0;
+    var an_maxParticles = 9000;
+    var an_hueBase = 190;
+
+    /* ---------------- 尺寸与画布初始化 ---------------- */
+    function an_resize() {
+      var an_rect = an_stage.getBoundingClientRect();
+      an_w = Math.max(280, Math.round(an_rect.width));
+      an_h = Math.max(280, Math.round(an_rect.height));
+      an_dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      an_canvas.width = Math.round(an_w * an_dpr);
+      an_canvas.height = Math.round(an_h * an_dpr);
+      an_canvas.style.height = an_h + "px";
+      an_ctx.setTransform(an_dpr, 0, 0, an_dpr, 0, 0);
+
+      an_build();
+    }
+
+    /* ---------------- 采样文字，生成目标点 ---------------- */
+    function an_sample(word) {
+      var an_fs = Math.min(an_h * 0.52, (an_w * 0.86) / Math.max(word.length, 1));
+      an_fs = Math.max(40, an_fs);
+
+      an_off.width = an_w;
+      an_off.height = an_h;
+      an_offCtx.setTransform(1, 0, 0, 1, 0, 0);
+      an_offCtx.clearRect(0, 0, an_w, an_h);
+      an_offCtx.fillStyle = "#ffffff";
+      an_offCtx.textAlign = "center";
+      an_offCtx.textBaseline = "middle";
+      an_offCtx.font = '900 ' + an_fs + 'px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
+      an_offCtx.fillText(word, an_w / 2, an_h / 2 + an_fs * 0.03);
+
+      var an_data = an_offCtx.getImageData(0, 0, an_w, an_h).data;
+      var an_gap = Math.max(3, Math.round(an_w / 400));
+      var an_points = [];
+      var an_x, an_y;
+
+      for (an_y = 0; an_y < an_h; an_y += an_gap) {
+        for (an_x = 0; an_x < an_w; an_x += an_gap) {
+          var an_alpha = an_data[(an_y * an_w + an_x) * 4 + 3];
+          if (an_alpha > 140) {
+            an_points.push({ x: an_x, y: an_y });
+          }
+        }
+      }
+      /* 粒子太多会掉帧：均匀抽稀到上限以内 */
+      if (an_points.length > an_maxParticles) {
+        var an_step = Math.ceil(an_points.length / an_maxParticles);
+        var an_kept = [];
+        for (var i = 0; i < an_points.length; i += an_step) an_kept.push(an_points[i]);
+        an_points = an_kept;
+      }
+      return an_points;
+    }
+
+    /* ---------------- 由目标点生成粒子（从四周飞入） ---------------- */
+    function an_build() {
+      var an_targets = an_sample(an_word);
+      an_particles = [];
+      an_showLabel.textContent = an_word;
+      an_countLabel.textContent = an_targets.length;
+
+      for (var i = 0; i < an_targets.length; i++) {
+        var an_t = an_targets[i];
+        var an_angle = Math.random() * Math.PI * 2;
+        var an_radius = Math.max(an_w, an_h) * (0.55 + Math.random() * 0.55);
+        an_particles.push({
+          x: an_w / 2 + Math.cos(an_angle) * an_radius,
+          y: an_h / 2 + Math.sin(an_angle) * an_radius,
+          vx: 0,
+          vy: 0,
+          tx: an_t.x,
+          ty: an_t.y,
+          size: 2 + Math.random() * 0.5,
+          hue: an_hueBase + (an_t.x / an_w) * 78,
+          light: 62 + (an_t.y / an_h) * 16,
+          alpha: 0.92,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    /* ---------------- 爆散：给随机初速度 ---------------- */
+    function an_burst() {
+      for (var i = 0; i < an_particles.length; i++) {
+        var an_p = an_particles[i];
+        var an_angle = Math.random() * Math.PI * 2;
+        var an_force = 14 + Math.random() * 16;
+        an_p.vx += Math.cos(an_angle) * an_force;
+        an_p.vy += Math.sin(an_angle) * an_force;
+      }
+    }
+
+    /* ---------------- 物理推进 ---------------- */
+    function an_step(an_dt, an_time) {
+      var an_stiff = 0.022 * an_speed;
+      var an_damp = Math.pow(0.915, an_dt);
+      var an_repelR = 92;
+      var an_repelR2 = an_repelR * an_repelR;
+
+      for (var i = 0; i < an_particles.length; i++) {
+        var an_p = an_particles[i];
+
+        /* 目标点加一点正弦抖动，让文字像在呼吸 */
+        var an_tx = an_p.tx;
+        var an_ty = an_p.ty + Math.sin(an_time * 0.0022 + an_p.phase) * 0.8;
+
+        /* 弹簧力：把粒子拉向目标点 */
+        an_p.vx += (an_tx - an_p.x) * an_stiff * an_dt;
+        an_p.vy += (an_ty - an_p.y) * an_stiff * an_dt;
+
+        /* 鼠标斥力 */
+        var an_dx = an_p.x - an_mouse.x;
+        var an_dy = an_p.y - an_mouse.y;
+        var an_d2 = an_dx * an_dx + an_dy * an_dy;
+        if (an_d2 < an_repelR2 && an_d2 > 0.01) {
+          var an_d = Math.sqrt(an_d2);
+          var an_push = (1 - an_d / an_repelR) * 3.2 * an_dt;
+          an_p.vx += (an_dx / an_d) * an_push;
+          an_p.vy += (an_dy / an_d) * an_push;
+        }
+
+        an_p.vx *= an_damp;
+        an_p.vy *= an_damp;
+        an_p.x += an_p.vx * an_dt;
+        an_p.y += an_p.vy * an_dt;
+      }
+    }
+
+    /* ---------------- 绘制 ---------------- */
+    function an_draw() {
+      an_ctx.clearRect(0, 0, an_w, an_h);
+
+      var an_glow = an_ctx.createRadialGradient(
+        an_w / 2, an_h / 2, 0,
+        an_w / 2, an_h / 2, Math.max(an_w, an_h) * 0.55
+      );
+      an_glow.addColorStop(0, "rgba(56,189,248,0.10)");
+      an_glow.addColorStop(0.6, "rgba(139,92,246,0.05)");
+      an_glow.addColorStop(1, "rgba(56,189,248,0)");
+      an_ctx.fillStyle = an_glow;
+      an_ctx.fillRect(0, 0, an_w, an_h);
+
+      for (var i = 0; i < an_particles.length; i++) {
+        var an_p = an_particles[i];
+        an_ctx.fillStyle = "hsla(" + an_p.hue.toFixed(1) + ",92%," + an_p.light.toFixed(1) + "%," + an_p.alpha.toFixed(2) + ")";
+        an_ctx.fillRect(an_p.x, an_p.y, an_p.size, an_p.size);
+      }
+    }
+
+    /* ---------------- 主循环 ---------------- */
+    function an_loop(an_now) {
+      if (!an_lastTime) an_lastTime = an_now;
+      var an_rawDt = an_now - an_lastTime;
+      an_lastTime = an_now;
+      var an_dt = Math.min(2.2, Math.max(0.4, an_rawDt / 16.667));
+
+      if (!an_paused) an_step(an_dt, an_now);
+      an_draw();
+
+      an_frames++;
+      if (an_now - an_fpsTime > 500) {
+        an_fps = Math.round((an_frames * 1000) / (an_now - an_fpsTime));
+        an_fpsLabel.textContent = an_fps;
+        an_frames = 0;
+        an_fpsTime = an_now;
+      }
+      window.requestAnimationFrame(an_loop);
+    }
+
+    /* ---------------- 交互 ---------------- */
+    function an_pointFromEvent(an_event) {
+      var an_rect = an_canvas.getBoundingClientRect();
+      return {
+        x: an_event.clientX - an_rect.left,
+        y: an_event.clientY - an_rect.top
+      };
+    }
+
+    an_canvas.addEventListener("pointermove", function (an_event) {
+      var an_p = an_pointFromEvent(an_event);
+      an_mouse.x = an_p.x;
+      an_mouse.y = an_p.y;
+    });
+
+    an_canvas.addEventListener("pointerleave", function () {
+      an_mouse.x = -9999;
+      an_mouse.y = -9999;
+    });
+
+    an_canvas.addEventListener("pointerdown", function (an_event) {
+      var an_p = an_pointFromEvent(an_event);
+      an_mouse.x = an_p.x;
+      an_mouse.y = an_p.y;
+      an_burst();
+    });
+
+    function an_applyWord() {
+      var an_value = (an_wordInput.value || "").trim();
+      an_word = an_value ? an_value : AN_DEFAULT_WORD;
+      an_wordInput.value = an_word;
+      an_build();
+    }
+
+    an_rebuildBtn.addEventListener("click", an_applyWord);
+
+    an_wordInput.addEventListener("keydown", function (an_event) {
+      if (an_event.key === "Enter") an_applyWord();
+      if (an_event.key === "Escape") {
+        an_wordInput.value = AN_DEFAULT_WORD;
+        an_applyWord();
+      }
+    });
+
+    an_burstBtn.addEventListener("click", an_burst);
+
+    an_pauseBtn.addEventListener("click", function () {
+      an_paused = !an_paused;
+      an_pauseBtn.textContent = an_paused ? "继续" : "暂停";
+      an_pauseBtn.classList.toggle("an_ghost", an_paused);
+      an_pauseBtn.classList.toggle("an_violet", !an_paused);
+    });
+
+    an_speedInput.addEventListener("input", function () {
+      an_speed = parseFloat(an_speedInput.value) || 1;
+    });
+
+    var an_resizeTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(an_resizeTimer);
+      an_resizeTimer = setTimeout(an_resize, 180);
+    });
+
+    /* ---------------- 启动 ---------------- */
+    an_resize();
+    an_fpsTime = performance.now();
+    window.requestAnimationFrame(an_loop);
+  })();
+  </script>
+</body>
+</html>

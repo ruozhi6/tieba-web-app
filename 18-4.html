@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18-4 ECharts 两个图表 · 高级网页设计</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #070c18;
+      --an_panel: #101a2e;
+      --an_border: #26344d;
+      --an_accent: #60a5fa;
+      --an_orange: #f59e0b;
+      --an_text: #e6edf7;
+      --an_muted: #93a4bd;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      padding: 4.5rem 1.25rem 3rem;
+      color: var(--an_text);
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      background:
+        radial-gradient(1000px 520px at 20% -8%, rgba(96, 165, 250, .16), transparent 62%),
+        radial-gradient(900px 480px at 92% 10%, rgba(245, 158, 11, .10), transparent 60%),
+        var(--an_bg);
+    }
+    .an_back {
+      position: fixed; top: 1rem; left: 1rem; z-index: 5;
+      padding: .45rem 1rem; border-radius: 999px;
+      background: rgba(7, 12, 24, .86); border: 1px solid var(--an_border);
+      color: var(--an_accent); text-decoration: none; font-size: .88rem; font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+    .an_back:hover { background: #16223a; }
+
+    .an_wrap { width: min(1180px, 100%); margin: 0 auto; }
+    .an_header { text-align: center; margin-bottom: 1.1rem; }
+    .an_header h1 {
+      font-family: Georgia, "Times New Roman", "Microsoft YaHei", serif;
+      font-size: clamp(1.6rem, 3.6vw, 2.3rem);
+      background: linear-gradient(92deg, #bfdbfe, #60a5fa 55%, #fbbf24);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .an_sub { color: var(--an_muted); margin-top: .45rem; font-size: .92rem; }
+    .an_author { margin-top: .5rem; color: #93c5fd; font-weight: 700; letter-spacing: .28em; font-size: .85rem; }
+
+    .an_bar {
+      display: flex; align-items: center; gap: .6rem; flex-wrap: wrap;
+      margin-bottom: .9rem; padding: .6rem .8rem;
+      background: rgba(16, 26, 46, .85); border: 1px solid var(--an_border);
+      border-radius: .85rem; font-size: .82rem; color: var(--an_muted);
+    }
+    .an_btn {
+      padding: .42rem .95rem; border: 0; border-radius: .5rem; cursor: pointer;
+      font-size: .84rem; font-weight: 800; font-family: inherit;
+      color: #04101f; background: linear-gradient(180deg, #93c5fd, #3b82f6);
+      transition: filter .15s ease, transform .15s ease;
+    }
+    .an_btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .an_btn.an_ghost {
+      color: var(--an_accent); background: transparent;
+      border: 1px solid rgba(96, 165, 250, .5);
+    }
+    .an_bar .an_spacer { flex: 1 1 auto; }
+    .an_badge {
+      padding: .18rem .6rem; border-radius: 999px;
+      background: rgba(96, 165, 250, .14); border: 1px solid rgba(96, 165, 250, .4);
+      color: #bfdbfe; font-size: .76rem; font-family: Consolas, monospace;
+    }
+    .an_badge.an_bad { background: rgba(248, 113, 113, .14); border-color: rgba(248, 113, 113, .5); color: #fca5a5; }
+
+    .an_grid { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }
+    .an_panel {
+      padding: .9rem 1rem 1rem;
+      background: linear-gradient(180deg, rgba(16, 26, 46, .92), rgba(12, 19, 34, .92));
+      border: 1px solid var(--an_border);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .45);
+      min-width: 0;
+    }
+    .an_panel h2 {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: .95rem; color: var(--an_accent); margin-bottom: .4rem;
+    }
+    .an_panel h2 small { color: var(--an_muted); font-weight: 400; font-size: .74rem; }
+    .an_chart { width: 100%; height: 360px; }
+
+    .an_code {
+      margin-top: 1rem; padding: 1rem 1.1rem;
+      background: #050a13; border: 1px solid var(--an_border); border-radius: 14px;
+      overflow: auto;
+    }
+    .an_code h2 { font-size: .95rem; color: var(--an_accent); margin-bottom: .5rem; }
+    .an_code pre {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: .78rem; line-height: 1.75; color: #a9bdd6;
+      white-space: pre;
+    }
+    .an_code .an_k { color: #7dd3fc; }
+    .an_code .an_s { color: #86efac; }
+    .an_code .an_c { color: #5f7089; }
+
+    .an_notes {
+      display: grid; gap: 1rem; margin-top: 1rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .an_card {
+      padding: .9rem 1rem;
+      background: rgba(16, 26, 46, .72); border: 1px solid var(--an_border);
+      border-radius: .85rem;
+    }
+    .an_card h3 { font-size: .9rem; color: #bfdbfe; margin-bottom: .3rem; }
+    .an_card p { font-size: .82rem; color: var(--an_muted); }
+    .an_card b { color: var(--an_text); }
+    code.an_inline { font-family: Consolas, monospace; color: #93c5fd; font-size: .86em; }
+
+    .an_footer { margin: 2rem auto 0; text-align: center; color: #5f7089; font-size: .82rem; }
+    .an_footer a { color: #8aa0bd; text-decoration: none; margin: 0 .5rem; }
+    .an_footer a:hover { color: var(--an_accent); }
+
+    @media (max-width: 900px) {
+      .an_grid { grid-template-columns: 1fr; }
+      .an_notes { grid-template-columns: 1fr; }
+      .an_chart { height: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="an_back" href="index.html">&larr; 返回首页</a>
+
+  <div class="an_wrap">
+    <header class="an_header">
+      <h1>ECharts 两个图表</h1>
+      <p class="an_sub">图一：渐变柱状图（各品类销售额）· 图二：双 Y 轴折线图（访问量与成交额）。脚本从本地 <b>cdn/echarts.min.js</b> 加载，不依赖外网</p>
+      <p class="an_author">秦梓焱</p>
+    </header>
+
+    <div class="an_bar">
+      <button class="an_btn" id="an_refresh" type="button">换一批数据</button>
+      <button class="an_btn an_ghost" id="an_save" type="button">保存为图片</button>
+      <span class="an_spacer"></span>
+      <span class="an_badge" id="an_version">检测 ECharts 版本…</span>
+    </div>
+
+    <div class="an_grid">
+      <section class="an_panel">
+        <h2>图一 · 柱状图<small>各品类月度销售额（万元）</small></h2>
+        <div class="an_chart" id="an_bar"></div>
+      </section>
+      <section class="an_panel">
+        <h2>图二 · 折线图<small>近 12 个月访问量与成交额（双 Y 轴）</small></h2>
+        <div class="an_chart" id="an_line"></div>
+      </section>
+    </div>
+
+    <div class="an_code">
+      <h2>示例代码（页面里实际用的就是这一段）</h2>
+      <pre id="an_code">// 1. 引入本地下载好的 cdn 文件
+&lt;script src="cdn/echarts.min.js"&gt;&lt;/script&gt;
+
+// 2. 初始化一个图表，绑定到有宽高的 div 上
+var an_chart = echarts.init(document.getElementById("an_bar"));
+
+// 3. 用 option 描述图表：坐标轴 + 系列
+an_chart.setOption({
+  tooltip: { trigger: "axis" },
+  xAxis: { type: "category", data: ["手机数码", "服饰鞋包", "食品生鲜", "家居家电", "美妆个护"] },
+  yAxis: { type: "value" },
+  series: [{
+    type: "bar",
+    data: [820, 640, 480, 520, 390],
+    itemStyle: { borderRadius: [8, 8, 0, 0] }
+  }]
+});
+
+// 4. 窗口大小变化时，图表跟着重算尺寸
+window.addEventListener("resize", function () { an_chart.resize(); });</pre>
+    </div>
+
+    <section class="an_notes">
+      <div class="an_card">
+        <h3>cdn 文件放哪里</h3>
+        <p>页面目录下新建 <code class="an_inline">cdn/</code> 文件夹，把 <code class="an_inline">echarts.min.js</code> 下载进去，用相对路径 <code class="an_inline">src="cdn/echarts.min.js"</code> 引入。这样断网也能打开，老师检查时不会因为 CDN 失效而白屏。</p>
+      </div>
+      <div class="an_card">
+        <h3>两个图分别练什么</h3>
+        <p>柱状图练 <b>类目轴 + 渐变 + 圆角 + 数值标签</b>；折线图练 <b>平滑曲线、面积填充、双 Y 轴（访问量 vs 成交额）</b>，两套 <code class="an_inline">yAxis</code> 用 <code class="an_inline">yAxisIndex</code> 绑定。</p>
+      </div>
+      <div class="an_card">
+        <h3>交互都保留了</h3>
+        <p>鼠标悬停有 tooltip，点击图例可以隐藏 / 显示系列；「换一批数据」用 <code class="an_inline">setOption</code> 只更新数据部分，图表会做平滑过渡动画。</p>
+      </div>
+    </section>
+
+    <footer class="an_footer">
+      18-4 &middot; ECharts 柱状图 + 折线图 &middot; echarts.min.js 已下载到本地 cdn 目录
+      <div style="margin-top:.5rem">
+        <a href="18-1.html">18-1</a><a href="18-2.html">18-2</a><a href="18-3.html">18-3</a><a href="18-4.html">18-4</a><a href="index.html">首页</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="cdn/echarts.min.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var an_version = document.getElementById("an_version");
+    var an_barDom = document.getElementById("an_bar");
+    var an_lineDom = document.getElementById("an_line");
+    var an_refresh = document.getElementById("an_refresh");
+    var an_save = document.getElementById("an_save");
+
+    if (typeof window.echarts === "undefined") {
+      an_version.textContent = "未加载到 cdn/echarts.min.js";
+      an_version.classList.add("an_bad");
+      an_barDom.innerHTML = '<p style="padding:2rem 1rem;color:#fca5a5;font-size:.86rem">没有找到 cdn/echarts.min.js，请把 echarts 的压缩包下载到本目录的 cdn 文件夹下再刷新。</p>';
+      return;
+    }
+
+    an_version.textContent = "echarts " + window.echarts.version + " · 本地 cdn 目录";
+
+    /* ================= 数据 ================= */
+    var AN_CATS = ["手机数码", "服饰鞋包", "食品生鲜", "家居家电", "美妆个护"];
+    var AN_MONTHS = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
+
+    var an_barData = [820, 640, 480, 520, 390];
+    var an_pvData = [320, 302, 341, 374, 390, 450, 420, 480, 510, 560, 720, 860];
+    var an_gmvData = [180, 175, 190, 210, 235, 280, 265, 300, 330, 360, 520, 680];
+
+    /* ================= 公共样式 ================= */
+    var AN_TEXT = "#93a4bd";
+    var AN_LINE_AXIS = "#3b4c68";
+    var AN_SPLIT = "rgba(59,76,104,.45)";
+    var AN_TOOLTIP = {
+      backgroundColor: "rgba(8,14,26,.96)",
+      borderColor: "#2b3b57",
+      borderWidth: 1,
+      textStyle: { color: "#e6edf7", fontSize: 12 },
+      extraCssText: "box-shadow:0 10px 26px rgba(0,0,0,.5);border-radius:8px;"
+    };
+
+    /* ================= 图一：柱状图 ================= */
+    var an_barChart = window.echarts.init(an_barDom);
+
+    function an_barOption() {
+      return {
+        backgroundColor: "transparent",
+        color: ["#60a5fa"],
+        tooltip: Object.assign({ trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: function (an_v) { return an_v + " 万元"; } }, AN_TOOLTIP),
+        grid: { left: 6, right: 18, top: 40, bottom: 4, containLabel: true },
+        xAxis: {
+          type: "category",
+          data: AN_CATS,
+          axisLine: { lineStyle: { color: AN_LINE_AXIS } },
+          axisTick: { show: false },
+          axisLabel: { color: AN_TEXT, fontSize: 12 }
+        },
+        yAxis: {
+          type: "value",
+          name: "万元",
+          nameTextStyle: { color: "#7d90ad", padding: [0, 0, 4, 0] },
+          splitLine: { lineStyle: { color: AN_SPLIT } },
+          axisLabel: { color: AN_TEXT, fontSize: 11 }
+        },
+        series: [{
+          name: "销售额",
+          type: "bar",
+          barWidth: 30,
+          data: an_barData,
+          itemStyle: {
+            borderRadius: [8, 8, 0, 0],
+            color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: "#bfdbfe" },
+              { offset: 1, color: "#2563eb" }
+            ])
+          },
+          label: { show: true, position: "top", color: "#c7d5e8", fontSize: 11, fontWeight: 700 },
+          emphasis: {
+            itemStyle: {
+              color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: "#dbeafe" },
+                { offset: 1, color: "#3b82f6" }
+              ])
+            }
+          },
+          animationDuration: 900,
+          animationEasing: "cubicOut"
+        }]
+      };
+    }
+
+    /* ================= 图二：折线图（双 Y 轴） ================= */
+    var an_lineChart = window.echarts.init(an_lineDom);
+
+    function an_lineOption() {
+      return {
+        backgroundColor: "transparent",
+        tooltip: Object.assign({ trigger: "axis", axisPointer: { type: "line", lineStyle: { color: "#4b5f80" } } }, AN_TOOLTIP),
+        legend: {
+          bottom: 0,
+          left: "center",
+          itemWidth: 14,
+          itemHeight: 8,
+          textStyle: { color: AN_TEXT, fontSize: 11 },
+          data: ["访问量 PV", "成交额 GMV"]
+        },
+        grid: { left: 6, right: 6, top: 46, bottom: 30, containLabel: true },
+        xAxis: {
+          type: "category",
+          boundaryGap: false,
+          data: AN_MONTHS,
+          axisLine: { lineStyle: { color: AN_LINE_AXIS } },
+          axisTick: { show: false },
+          axisLabel: { color: AN_TEXT, fontSize: 11 }
+        },
+        yAxis: [
+          {
+            type: "value",
+            name: "PV（万次）",
+            nameTextStyle: { color: "#7d90ad" },
+            splitLine: { lineStyle: { color: AN_SPLIT } },
+            axisLabel: { color: AN_TEXT, fontSize: 11 }
+          },
+          {
+            type: "value",
+            name: "GMV（万元）",
+            nameTextStyle: { color: "#7d90ad" },
+            splitLine: { show: false },
+            axisLabel: { color: "#d8b26a", fontSize: 11 }
+          }
+        ],
+        series: [
+          {
+            name: "访问量 PV",
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+            symbolSize: 7,
+            data: an_pvData,
+            lineStyle: { width: 3, color: "#38bdf8" },
+            itemStyle: { color: "#38bdf8" },
+            areaStyle: {
+              color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: "rgba(56,189,248,.42)" },
+                { offset: 1, color: "rgba(56,189,248,0)" }
+              ])
+            },
+            markLine: {
+              silent: true,
+              symbol: "none",
+              lineStyle: { type: "dashed", color: "rgba(148,163,184,.55)" },
+              label: { color: "#94a3b8", fontSize: 10, formatter: "年均 {c}" },
+              data: [{ type: "average" }]
+            }
+          },
+          {
+            name: "成交额 GMV",
+            type: "line",
+            yAxisIndex: 1,
+            smooth: true,
+            showSymbol: false,
+            symbolSize: 7,
+            data: an_gmvData,
+            lineStyle: { width: 3, color: "#f59e0b" },
+            itemStyle: { color: "#f59e0b" }
+          }
+        ],
+        animationDuration: 1100,
+        animationEasing: "cubicOut"
+      };
+    }
+
+    an_barChart.setOption(an_barOption());
+    an_lineChart.setOption(an_lineOption());
+
+    /* ================= 交互 ================= */
+    function an_randomize() {
+      an_barData = an_barData.map(function (an_v) {
+        return Math.round(an_v * (0.78 + Math.random() * 0.55));
+      });
+      an_pvData = an_pvData.map(function (an_v) {
+        return Math.round(an_v * (0.85 + Math.random() * 0.3));
+      });
+      an_gmvData = an_gmvData.map(function (an_v) {
+        return Math.round(an_v * (0.82 + Math.random() * 0.38));
+      });
+      an_barChart.setOption({ series: [{ data: an_barData }] });
+      an_lineChart.setOption({ series: [{ data: an_pvData }, { data: an_gmvData }] });
+    }
+
+    an_refresh.addEventListener("click", an_randomize);
+
+    an_save.addEventListener("click", function () {
+      var an_url = an_barChart.getDataURL({ type: "png", pixelRatio: 2, backgroundColor: "#0b1220" });
+      var an_link = document.createElement("a");
+      an_link.download = "18-4-echarts-柱状图.png";
+      an_link.href = an_url;
+      an_link.click();
+
+      setTimeout(function () {
+        var an_url2 = an_lineChart.getDataURL({ type: "png", pixelRatio: 2, backgroundColor: "#0b1220" });
+        var an_link2 = document.createElement("a");
+        an_link2.download = "18-4-echarts-折线图.png";
+        an_link2.href = an_url2;
+        an_link2.click();
+      }, 420);
+    });
+
+    var an_resizeTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(an_resizeTimer);
+      an_resizeTimer = setTimeout(function () {
+        an_barChart.resize();
+        an_lineChart.resize();
+      }, 120);
+    });
+  })();
+  </script>
+</body>
+</html>
