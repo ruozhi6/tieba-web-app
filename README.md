@@ -18,7 +18,7 @@
 | `17-1.html` | 展示 JSON（格式化高亮、键值表格、校验工具） |
 | `17-2.html` | fetch 获取跨域接口数据（dog.ceo） |
 | `17-3.html` / `17-3-detail.html` | dummyjson 商品列表与详情 |
-| `18-1.html` | canvas 粒子文字动画（文字「袁磊」，可改写） |
+| `18-1.html` | canvas 粒子文字动画（文字「秦梓焱」，可改写） |
 | `18-2.html` | canvas 绘制电商系统全站架构图（悬停说明 / 导出 PNG） |
 | `18-3.html` | SVG 绘制知识库智能客服系统架构图（科研方向，可下载 SVG） |
 | `18-4.html` | ECharts 两个图：渐变柱状图 + 双 Y 轴折线图（`cdn/echarts.min.js`） |
