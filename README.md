@@ -1,12 +1,12 @@
 # 高级网页设计 · 课堂实践
 
-秦梓焱的《高级网页设计》课程实践页面集合，纯原生 HTML + CSS + JavaScript；18-4 / 18-6 / 18-7 用到的第三方库（ECharts、mermaid、three.js）均已下载到本地 `cdn/` 目录，页面用相对路径引入。
+秦梓焱的《高级网页设计》课程实践页面集合，纯原生 HTML + CSS + JavaScript；18-4 / 18-6 / 18-7 / 19-1 用到的第三方库（ECharts、mermaid、three.js、SheetJS）均已下载到本地 `cdn/` 目录，页面用相对路径引入。
 
 ## 目录
 
 | 页面 | 内容 |
 | --- | --- |
-| `index.html` | 首页导航（27 个实践页面） |
+| `index.html` | 首页导航（28 个实践页面） |
 | `2-1.html` / `2-2.html` | HTML 元素、超链接与图片 |
 | `3-1.html` / `3-2.html` | 表单、CSS 选择器 |
 | `4-1 css2.html` | CSS 进阶选择器 |
@@ -24,7 +24,19 @@
 | `18-4.html` | ECharts 两个图：渐变柱状图 + 双 Y 轴折线图（`cdn/echarts.min.js`） |
 | `18-6.html` | mermaid 智能客服流程图 + ER 图（`cdn/mermaid.min.js`，可下载 SVG） |
 | `18-7.html` | three.js 两个 3D 图表：柱状图 + 散点图（`cdn/three.min.js`） |
+| `19-1.html` | 商业评论：上传 Excel → 大模型（或本地规则）逐条判好评/中评/差评 → 饼图 + 精选评论 + 固定格式 JSON |
+| `an_review_data_1.xlsx` ~ `_3` | 3 份模拟评论数据，各 20 条（智能手表 / 奶茶外卖 / 山居民宿） |
+| `an_review_template.xlsx` | 可下载的 Excel 模板（含填写说明与数据校验） |
 | `an_prompt.md` | 提示词执行日志 |
+
+## 19-1 的配套文件
+
+| 文件 | 作用 |
+| --- | --- |
+| `19-1.html` | 上传、预览、评价、饼图、精选评论、JSON 展示页 |
+| `an_review_core.js` | 前后端共用：Excel 行映射、规则引擎分类、精选价值分、JSON 汇总 |
+| `server.js` | 零依赖 Node 服务：静态托管 + `POST /api/evaluate` 调大模型；未配置密钥时返回 501，页面自动退回本地规则引擎 |
+| `cdn/xlsx.full.min.js` | 浏览器端解析 xlsx / xls / csv |
 
 ## 本地预览
 
@@ -34,6 +46,17 @@
 python -m http.server 8000
 # 然后访问 http://127.0.0.1:8000/
 ```
+
+19-1 要用真正的大模型评价，请在项目根目录配置密钥后启动自带服务（Node 18+，无需安装依赖）：
+
+```bash
+# Windows PowerShell
+$env:LLM_API_KEY = "sk-xxxxxx"
+node server.js
+# 打开 http://127.0.0.1:8123/19-1.html
+```
+
+`LLM_BASE_URL`（默认 `https://api.deepseek.com`）、`LLM_MODEL`（默认 `deepseek-chat`）可按需覆盖，只要是 OpenAI 兼容的 `/chat/completions` 接口都能接。没有密钥时页面使用 `an_review_core.js` 里的本地规则引擎演示，饼图、精选评论、JSON 结构完全一致。
 
 ## 约定
 

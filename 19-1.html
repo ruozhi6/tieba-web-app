@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>19-1 商业评论上传与 llm 评价｜秦梓焱</title>
+    <style>
+        :root {
+            --an_navy: #16283f;
+            --an_navy_soft: #22364f;
+            --an_blue: #2c6e9f;
+            --an_orange: #e47d4a;
+            --an_cream: #fffaf2;
+            --an_paper: #ffffff;
+            --an_mist: #eaf1f4;
+            --an_line: #d7e1e6;
+            --an_muted: #64768a;
+            --an_green: #2f8f6b;
+            --an_amber: #c69341;
+            --an_red: #c95a4c;
+            --an_radius: 10px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body { height: 100%; }
+
+        body {
+            margin: 0;
+            min-width: 320px;
+            color: var(--an_navy);
+            font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+            background:
+                radial-gradient(circle at 92% 4%, rgba(228, 125, 74, 0.16), transparent 26%),
+                radial-gradient(circle at 4% 22%, rgba(44, 110, 159, 0.12), transparent 30%),
+                linear-gradient(150deg, #f3f7f8, var(--an_cream) 62%);
+            background-attachment: fixed;
+        }
+
+        .an_page {
+            width: min(1180px, calc(100% - 44px));
+            margin: 0 auto;
+            padding: 34px 0 60px;
+        }
+
+        /* ---------- 页头 ---------- */
+        .an_head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 28px;
+            padding-bottom: 26px;
+            border-bottom: 1px solid var(--an_line);
+        }
+
+        .an_kicker {
+            margin: 0 0 12px;
+            color: var(--an_orange);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 3px;
+        }
+
+        .an_head h1 {
+            margin: 0 0 10px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(28px, 4.6vw, 46px);
+            line-height: 1.08;
+        }
+
+        .an_head h1 em {
+            color: var(--an_blue);
+            font-style: normal;
+        }
+
+        .an_lead {
+            max-width: 640px;
+            margin: 0;
+            color: var(--an_muted);
+            font-size: 14px;
+            line-height: 1.85;
+        }
+
+        .an_student {
+            flex: 0 0 auto;
+            padding: 12px 16px;
+            color: var(--an_cream);
+            background: var(--an_navy);
+            border-radius: 4px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .an_student strong {
+            display: block;
+            color: #f7bd8c;
+            font-size: 19px;
+            letter-spacing: 1px;
+        }
+
+        /* ---------- 步骤卡片 ---------- */
+        .an_step {
+            margin-top: 26px;
+            padding: 22px 24px 24px;
+            background: rgba(255, 255, 255, 0.86);
+            border: 1px solid var(--an_line);
+            border-radius: var(--an_radius);
+            box-shadow: 0 14px 34px rgba(22, 40, 63, 0.06);
+        }
+
+        .an_step_head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .an_step_no {
+            display: inline-grid;
+            width: 26px;
+            height: 26px;
+            place-items: center;
+            color: var(--an_cream);
+            background: var(--an_navy);
+            border-radius: 50%;
+            font-family: Georgia, serif;
+            font-size: 13px;
+        }
+
+        .an_step_head h2 {
+            margin: 0;
+            font-size: 17px;
+            letter-spacing: 0.5px;
+        }
+
+        .an_step_head p {
+            margin: 0 0 0 auto;
+            color: var(--an_muted);
+            font-size: 12px;
+        }
+
+        /* ---------- 上传区 ---------- */
+        .an_upload {
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+            gap: 18px;
+        }
+
+        .an_drop {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 168px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            background:
+                repeating-linear-gradient(45deg, #fdfefe, #fdfefe 12px, #f7fafb 12px, #f7fafb 24px);
+            border: 2px dashed #b9cdd5;
+            border-radius: 8px;
+            transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+        }
+
+        .an_drop:hover,
+        .an_drop:focus-visible {
+            border-color: var(--an_orange);
+            outline: none;
+        }
+
+        .an_drop.is_drag {
+            border-color: var(--an_orange);
+            background: #fff5ec;
+            transform: scale(1.01);
+        }
+
+        .an_drop_icon {
+            display: grid;
+            width: 46px;
+            height: 46px;
+            place-items: center;
+            color: var(--an_blue);
+            background: #e7f1f5;
+            border-radius: 50%;
+            font-size: 22px;
+        }
+
+        .an_drop b { font-size: 15px; }
+
+        .an_drop small { color: var(--an_muted); font-size: 12px; line-height: 1.7; }
+
+        .an_upload_side {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 16px;
+            background: #f7fbfc;
+            border: 1px solid var(--an_line);
+            border-radius: 8px;
+        }
+
+        .an_upload_side h3 {
+            margin: 0;
+            font-size: 12px;
+            color: var(--an_muted);
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .an_btn_row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        .an_btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 13px;
+            color: var(--an_navy);
+            background: var(--an_paper);
+            border: 1px solid #c6d6dc;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 12.5px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+        }
+
+        .an_btn:hover:not(:disabled) {
+            border-color: var(--an_orange);
+            background: #fff6ee;
+            transform: translateY(-1px);
+        }
+
+        .an_btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .an_btn--primary {
+            color: #fff;
+            background: linear-gradient(135deg, var(--an_orange), #d2693b);
+            border-color: transparent;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 12px 26px;
+            box-shadow: 0 10px 24px rgba(228, 125, 74, 0.28);
+        }
+
+        .an_btn--primary:hover:not(:disabled) { background: linear-gradient(135deg, #ec8a58, #c85f33); }
+
+        .an_btn--ghost { background: transparent; }
+
+        /* 引擎选择 */
+        .an_engine {
+            display: flex;
+            gap: 6px;
+            padding: 4px;
+            background: #eef4f6;
+            border-radius: 8px;
+        }
+
+        .an_engine label {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 7px 10px;
+            color: var(--an_muted);
+            font-size: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 150ms ease, color 150ms ease;
+        }
+
+        .an_engine label b { font-size: 12.5px; }
+        .an_engine label span { font-size: 11px; opacity: 0.85; }
+
+        .an_engine input { position: absolute; opacity: 0; pointer-events: none; }
+
+        .an_engine label:has(input:checked) {
+            color: var(--an_navy);
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(22, 40, 63, 0.12);
+        }
+
+        /* ---------- 文件信息与预览 ---------- */
+        .an_fileinfo {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 18px;
+            padding: 12px 14px;
+            background: #f4f9fa;
+            border: 1px solid var(--an_line);
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .an_fileinfo b { color: var(--an_blue); }
+
+        .an_warn {
+            margin: 12px 0 0;
+            padding: 9px 13px;
+            color: #8a5a12;
+            background: #fdf3e2;
+            border-left: 3px solid var(--an_amber);
+            border-radius: 4px;
+            font-size: 12.5px;
+            line-height: 1.7;
+        }
+
+        .an_tablewrap {
+            max-height: 320px;
+            margin-top: 12px;
+            overflow: auto;
+            border: 1px solid var(--an_line);
+            border-radius: 8px;
+        }
+
+        table.an_table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+
+        .an_table th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            padding: 9px 10px;
+            color: #fff;
+            background: var(--an_navy);
+            font-weight: 600;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .an_table td {
+            padding: 8px 10px;
+            border-top: 1px solid #e8eef1;
+            vertical-align: top;
+            line-height: 1.6;
+        }
+
+        .an_table tbody tr:nth-child(even) { background: #fafcfd; }
+        .an_table tbody tr:hover { background: #eef6f9; }
+        .an_table .an_col_id { white-space: nowrap; color: var(--an_muted); font-family: Consolas, monospace; }
+        .an_table .an_col_star { white-space: nowrap; color: var(--an_amber); letter-spacing: 1px; }
+        .an_table .an_col_num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+        /* ---------- 执行 ---------- */
+        .an_run {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .an_status {
+            flex: 1 1 320px;
+            min-width: 240px;
+            color: var(--an_muted);
+            font-size: 12.5px;
+            line-height: 1.7;
+        }
+
+        .an_status b { color: var(--an_navy); }
+
+        .an_progress {
+            width: 100%;
+            height: 8px;
+            margin-top: 12px;
+            overflow: hidden;
+            background: #e6eef1;
+            border-radius: 99px;
+        }
+
+        .an_progress i {
+            display: block;
+            width: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--an_blue), var(--an_orange));
+            transition: width 220ms ease;
+        }
+
+        /* ---------- 结果 ---------- */
+        .an_kpis {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .an_kpi {
+            padding: 14px 16px;
+            background: var(--an_paper);
+            border: 1px solid var(--an_line);
+            border-radius: 8px;
+        }
+
+        .an_kpi span {
+            display: block;
+            color: var(--an_muted);
+            font-size: 11.5px;
+            letter-spacing: 0.5px;
+        }
+
+        .an_kpi b {
+            display: block;
+            margin-top: 4px;
+            font-family: Georgia, serif;
+            font-size: 26px;
+            line-height: 1.2;
+        }
+
+        .an_kpi small { color: var(--an_muted); font-size: 11px; }
+
+        .an_charts {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+            gap: 16px;
+        }
+
+        .an_chartbox {
+            padding: 12px 14px 6px;
+            background: var(--an_paper);
+            border: 1px solid var(--an_line);
+            border-radius: 8px;
+        }
+
+        .an_chartbox h3 {
+            margin: 0 0 4px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .an_chartbox p {
+            margin: 0;
+            color: var(--an_muted);
+            font-size: 11.5px;
+        }
+
+        .an_chart { width: 100%; height: 300px; }
+
+        /* 精选评论 */
+        .an_hl_head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 24px 0 12px;
+        }
+
+        .an_hl_head h2 { margin: 0; font-size: 16px; }
+        .an_hl_head p { margin: 0; color: var(--an_muted); font-size: 12px; }
+
+        .an_hl_list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 14px;
+        }
+
+        .an_hl {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 16px 16px 14px;
+            background: var(--an_paper);
+            border: 1px solid var(--an_line);
+            border-top: 3px solid var(--an_line);
+            border-radius: 8px;
+            box-shadow: 0 8px 20px rgba(22, 40, 63, 0.05);
+        }
+
+        .an_hl--positive { border-top-color: var(--an_green); }
+        .an_hl--neutral { border-top-color: var(--an_amber); }
+        .an_hl--negative { border-top-color: var(--an_red); }
+
+        .an_hl_top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--an_muted);
+            font-size: 11.5px;
+        }
+
+        .an_hl_score {
+            margin-left: auto;
+            color: var(--an_navy);
+            font-family: Georgia, serif;
+            font-size: 13px;
+        }
+
+        .an_hl p {
+            margin: 0;
+            font-size: 13.5px;
+            line-height: 1.85;
+        }
+
+        .an_hl_reason {
+            color: var(--an_muted);
+            font-size: 11.5px;
+            line-height: 1.7;
+            padding-top: 8px;
+            border-top: 1px dashed #dde7ea;
+        }
+
+        .an_hl_reason span {
+            display: block;
+            margin-top: 3px;
+            color: #8d9aa8;
+        }
+
+        .an_tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+        .an_tag {
+            padding: 2px 8px;
+            color: #2d6383;
+            background: #e9f3f7;
+            border-radius: 99px;
+            font-size: 11px;
+        }
+
+        /* 判定徽标 */
+        .an_label {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 99px;
+            font-size: 11.5px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .an_label--positive { color: #1f6b4f; background: #e2f2ea; }
+        .an_label--neutral { color: #8a5a12; background: #fbefd8; }
+        .an_label--negative { color: #9c3b30; background: #fbe4e0; }
+
+        /* 明细筛选 */
+        .an_filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 10px; }
+
+        .an_filter {
+            padding: 5px 12px;
+            color: var(--an_muted);
+            background: var(--an_paper);
+            border: 1px solid var(--an_line);
+            border-radius: 99px;
+            font-family: inherit;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .an_filter.is_on {
+            color: #fff;
+            background: var(--an_navy);
+            border-color: var(--an_navy);
+        }
+
+        .an_scorebar {
+            display: block;
+            width: 74px;
+            height: 5px;
+            margin-top: 4px;
+            overflow: hidden;
+            background: #edf2f4;
+            border-radius: 99px;
+        }
+
+        .an_scorebar i { display: block; height: 100%; }
+
+        .an_empty {
+            padding: 26px;
+            color: var(--an_muted);
+            text-align: center;
+            font-size: 13px;
+            background: #f8fbfc;
+            border: 1px dashed var(--an_line);
+            border-radius: 8px;
+        }
+
+        /* ---------- JSON ---------- */
+        .an_json_head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .an_json_head h3 { margin: 0; font-size: 13px; }
+        .an_json_head .an_btn_row { margin-left: auto; }
+
+        pre.an_json {
+            max-height: 380px;
+            margin: 0;
+            padding: 14px 16px;
+            overflow: auto;
+            color: #d8e6ef;
+            background: #142234;
+            border-radius: 8px;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 12px;
+            line-height: 1.7;
+            white-space: pre;
+        }
+
+        .an_schema {
+            width: 100%;
+            margin-top: 12px;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+
+        .an_schema th,
+        .an_schema td {
+            padding: 8px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e6eef1;
+            vertical-align: top;
+            line-height: 1.65;
+        }
+
+        .an_schema th { background: #f2f7f9; font-weight: 700; white-space: nowrap; }
+        .an_schema code {
+            padding: 1px 5px;
+            color: #b0522a;
+            background: #fdf1e8;
+            border-radius: 3px;
+            font-family: Consolas, monospace;
+            font-size: 11.5px;
+        }
+
+        .an_note {
+            margin-top: 26px;
+            padding: 14px 18px;
+            color: var(--an_muted);
+            background: rgba(255, 255, 255, 0.7);
+            border-left: 3px solid var(--an_blue);
+            font-size: 12.5px;
+            line-height: 1.9;
+        }
+
+        .an_note code {
+            padding: 1px 5px;
+            color: #24556f;
+            background: #eaf2f6;
+            border-radius: 3px;
+            font-family: Consolas, monospace;
+        }
+
+        footer.an_foot {
+            margin-top: 22px;
+            color: var(--an_muted);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        @media (max-width: 900px) {
+            .an_upload,
+            .an_charts,
+            .an_kpis { grid-template-columns: 1fr 1fr; }
+
+            .an_kpis { grid-template-columns: repeat(2, 1fr); }
+            .an_head { flex-direction: column; align-items: flex-start; }
+            .an_student { align-self: flex-start; }
+        }
+
+        @media (max-width: 620px) {
+            .an_upload,
+            .an_charts,
+            .an_kpis { grid-template-columns: 1fr; }
+            .an_page { width: calc(100% - 26px); padding-top: 20px; }
+            .an_step { padding: 18px 14px; }
+            .an_chart { height: 260px; }
+            .an_step_head { flex-wrap: wrap; row-gap: 2px; }
+            .an_step_head p { flex-basis: 100%; margin-left: 38px; }
+            .an_hl_head { flex-direction: column; align-items: flex-start; gap: 3px; }
+            .an_hl_head h2 { white-space: nowrap; }
+            .an_hl_list { grid-template-columns: 1fr; }
+            .an_json_head { align-items: flex-start; }
+            .an_json_head .an_btn_row { margin-left: 0; }
+            .an_table { min-width: 620px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="an_page">
+        <header class="an_head">
+            <div>
+                <p class="an_kicker">ASSIGNMENT 19-1 / EXCEL UPLOAD + LLM REVIEW</p>
+                <h1>商业评论上传 · <em>大模型评价</em></h1>
+                <p class="an_lead">
+                    上传一份 Excel 评论表（格式自拟），逐条判定「好评 / 中评 / 差评」，结果以固定格式 JSON 返回，
+                    前端用饼图展示分布，并挑出信息具体、可运营的精选评论。没有大模型密钥时自动切到本地规则引擎演示。
+                </p>
+            </div>
+            <div class="an_student">
+                学生
+                <strong>秦梓焱</strong>
+                24001010401
+            </div>
+        </header>
+
+        <!-- 步骤 1：上传 -->
+        <section class="an_step">
+            <div class="an_step_head">
+                <span class="an_step_no">1</span>
+                <h2>上传商业评论 Excel</h2>
+                <p>支持 .xlsx / .xls / .csv，读取第一张工作表</p>
+            </div>
+
+            <div class="an_upload">
+                <div class="an_drop" id="an_drop" tabindex="0" role="button" aria-label="选择或拖入 Excel 评论文件">
+                    <span class="an_drop_icon" aria-hidden="true">⇪</span>
+                    <b>把 Excel 拖到这里，或点击选择文件</b>
+                    <small>表头：评论编号 / 商品·服务 / 星级评分 / 评论内容 / 用户昵称 / 评论时间<br>单次最多 500 条，20 条大约几秒钟</small>
+                    <input type="file" id="an_file" accept=".xlsx,.xls,.csv" hidden>
+                </div>
+
+                <div class="an_upload_side">
+                    <h3>准备数据</h3>
+                    <div class="an_btn_row">
+                        <a class="an_btn" href="./an_review_template.xlsx" download>⬇ 下载 Excel 模板</a>
+                    </div>
+                    <h3>载入示例数据（每个 20 条）</h3>
+                    <div class="an_btn_row" id="an_samples">
+                        <button class="an_btn an_btn--ghost" type="button" data-file="an_review_data_1.xlsx">示例 1 · 智能手表</button>
+                        <button class="an_btn an_btn--ghost" type="button" data-file="an_review_data_2.xlsx">示例 2 · 奶茶外卖</button>
+                        <button class="an_btn an_btn--ghost" type="button" data-file="an_review_data_3.xlsx">示例 3 · 山居民宿</button>
+                    </div>
+                    <h3>评价引擎</h3>
+                    <div class="an_engine" role="radiogroup" aria-label="评价引擎">
+                        <label>
+                            <input type="radio" name="an_engine" value="auto" checked>
+                            <b>自动</b>
+                            <span>优先大模型，失败退回本地</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="an_engine" value="local">
+                            <b>本地规则</b>
+                            <span>不联网，词表打分</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="an_status" id="an_parse_status" style="margin-top:12px;">
+                还没有选择文件。可先点「下载 Excel 模板」看看格式，再传自己的表。
+            </div>
+        </section>
+
+        <!-- 步骤 2：预览 -->
+        <section class="an_step" id="an_preview_step" hidden>
+            <div class="an_step_head">
+                <span class="an_step_no">2</span>
+                <h2>确认解析结果</h2>
+                <p id="an_sheet_name"></p>
+            </div>
+            <div class="an_fileinfo" id="an_fileinfo"></div>
+            <div id="an_warn_box"></div>
+            <div class="an_tablewrap">
+                <table class="an_table">
+                    <thead>
+                        <tr>
+                            <th>编号</th>
+                            <th>星级</th>
+                            <th>评论内容</th>
+                            <th>用户</th>
+                            <th>时间</th>
+                        </tr>
+                    </thead>
+                    <tbody id="an_preview_body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 步骤 3：评价 -->
+        <section class="an_step" id="an_run_step" hidden>
+            <div class="an_step_head">
+                <span class="an_step_no">3</span>
+                <h2>逐条评价</h2>
+                <p id="an_engine_hint"></p>
+            </div>
+            <div class="an_run">
+                <button class="an_btn an_btn--primary" id="an_run_btn" type="button">开始评价</button>
+                <p class="an_status" id="an_run_status">大模型会返回 JSON：label（好评/中评/差评）、score、confidence、aspects、keywords、reason。</p>
+            </div>
+            <div class="an_progress" aria-hidden="true"><i id="an_progress_bar"></i></div>
+        </section>
+
+        <!-- 结果 -->
+        <section class="an_step" id="an_result_step" hidden>
+            <div class="an_step_head">
+                <span class="an_step_no">✓</span>
+                <h2>评价结果</h2>
+                <p id="an_result_meta"></p>
+            </div>
+
+            <div class="an_kpis" id="an_kpis"></div>
+
+            <div class="an_charts">
+                <div class="an_chartbox">
+                    <h3>好评 / 中评 / 差评 占比</h3>
+                    <p>饼图数据来自 llm 返回的 summary，可悬停查看条数</p>
+                    <div class="an_chart" id="an_pie"></div>
+                </div>
+                <div class="an_chartbox">
+                    <h3>评论关注的维度</h3>
+                    <p>按 aspects 聚合，堆叠显示该维度下三种情感的条数</p>
+                    <div class="an_chart" id="an_bars"></div>
+                </div>
+            </div>
+
+            <div class="an_hl_head">
+                <h2>有价值的精选评论</h2>
+                <p id="an_hl_hint">按信息量、维度数量、改进建议、情绪强度打分（valueScore ≥ 68 入选）</p>
+            </div>
+            <div class="an_hl_list" id="an_hl_list"></div>
+
+            <div class="an_filters" id="an_filters">
+                <button class="an_filter is_on" type="button" data-label="all">全部 0</button>
+                <button class="an_filter" type="button" data-label="positive">好评 0</button>
+                <button class="an_filter" type="button" data-label="neutral">中评 0</button>
+                <button class="an_filter" type="button" data-label="negative">差评 0</button>
+            </div>
+            <div class="an_tablewrap">
+                <table class="an_table">
+                    <thead>
+                        <tr>
+                            <th>编号</th>
+                            <th>星级</th>
+                            <th>评论内容</th>
+                            <th>判定</th>
+                            <th>情感分</th>
+                            <th>价值分</th>
+                            <th>依据</th>
+                        </tr>
+                    </thead>
+                    <tbody id="an_result_body"></tbody>
+                </table>
+            </div>
+
+            <div class="an_json_head" style="margin-top:22px;">
+                <h3>llm 返回的 JSON（固定格式）</h3>
+                <div class="an_btn_row">
+                    <button class="an_btn" type="button" id="an_copy_json">复制</button>
+                    <button class="an_btn" type="button" id="an_save_json">下载 .json</button>
+                </div>
+            </div>
+            <pre class="an_json" id="an_json"></pre>
+        </section>
+
+        <!-- 格式说明 -->
+        <section class="an_step" id="an_schema_step">
+            <div class="an_step_head">
+                <span class="an_step_no">i</span>
+                <h2>JSON 格式约定</h2>
+                <p>大模型只负责逐条判定，汇总与精选由页面统一计算，保证字段稳定</p>
+            </div>
+            <table class="an_schema">
+                <thead>
+                    <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>schemaVersion</code></td><td>string</td><td>格式版本，当前 <code>1.0</code></td></tr>
+                    <tr><td><code>source.fileName / total</code></td><td>object</td><td>来源文件名、工作表名与评论总条数</td></tr>
+                    <tr><td><code>engine.mode</code></td><td>string</td><td><code>llm</code> 表示大模型判定，<code>local</code> 表示本地规则引擎</td></tr>
+                    <tr><td><code>summary</code></td><td>object</td><td>三类条数、占比、平均情感分、平均星级、口碑指数（0~100）</td></tr>
+                    <tr><td><code>keywords[].name / count</code></td><td>array</td><td>评价维度聚合，按提及次数排序，饼图与柱状图都用它</td></tr>
+                    <tr><td><code>items[]</code></td><td>array</td><td>每条评论：<code>label</code>（positive / neutral / negative）、<code>labelText</code>、<code>score</code>（-1~1）、<code>confidence</code>、<code>aspects</code>、<code>keywords</code>、<code>reason</code>、<code>valueScore</code>、<code>valuable</code></td></tr>
+                    <tr><td><code>highlights[]</code></td><td>array</td><td>精选评论的 <code>reviewId</code> 列表，对应 items 里的完整对象</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <p class="an_note">
+            运行方式：直接双击本页可用<strong>本地规则引擎</strong>；要用真正的大模型，请在项目根目录执行
+            <code>set LLM_API_KEY=sk-xxx</code>（macOS / Linux 用 <code>export</code>）后运行 <code>node server.js</code>，
+            再打开 <code>http://127.0.0.1:8123/19-1.html</code>。根目录下的
+            <code>an_review_data_1.xlsx</code> / <code>_2</code> / <code>_3</code> 是三份 20 条的模拟数据，
+            <code>an_review_template.xlsx</code> 是可下载模板（第二张表写了填写说明）。
+        </p>
+
+        <footer class="an_foot">秦梓焱 · 《高级网页设计》课堂实践 · 19-1 商业评论上传与 llm 评价</footer>
+    </div>
+
+    <script src="./cdn/xlsx.full.min.js"></script>
+    <script src="./cdn/echarts.min.js"></script>
+    <script src="./an_review_core.js"></script>
+    <script>
+        (function () {
+            "use strict";
+
+            var anCore = window.anReviewCore;
+            var anXLSX = window.XLSX;
+            var anState = {
+                fileName: "",
+                sheetName: "",
+                source: [],
+                warnings: [],
+                result: null,
+                busy: false,
+                filter: "all",
+                charts: {},
+                engineMode: "auto"
+            };
+            var anEl = {
+                drop: document.getElementById("an_drop"),
+                file: document.getElementById("an_file"),
+                parseStatus: document.getElementById("an_parse_status"),
+                previewStep: document.getElementById("an_preview_step"),
+                previewBody: document.getElementById("an_preview_body"),
+                fileinfo: document.getElementById("an_fileinfo"),
+                warnBox: document.getElementById("an_warn_box"),
+                sheetName: document.getElementById("an_sheet_name"),
+                runStep: document.getElementById("an_run_step"),
+                runBtn: document.getElementById("an_run_btn"),
+                runStatus: document.getElementById("an_run_status"),
+                engineHint: document.getElementById("an_engine_hint"),
+                progressBar: document.getElementById("an_progress_bar"),
+                resultStep: document.getElementById("an_result_step"),
+                resultMeta: document.getElementById("an_result_meta"),
+                kpis: document.getElementById("an_kpis"),
+                pie: document.getElementById("an_pie"),
+                bars: document.getElementById("an_bars"),
+                hlList: document.getElementById("an_hl_list"),
+                hlHint: document.getElementById("an_hl_hint"),
+                filters: document.getElementById("an_filters"),
+                resultBody: document.getElementById("an_result_body"),
+                json: document.getElementById("an_json"),
+                copyJson: document.getElementById("an_copy_json"),
+                saveJson: document.getElementById("an_save_json"),
+                samples: document.getElementById("an_samples")
+            };
+
+            function an_escape(anStr) {
+                return String(anStr == null ? "" : anStr)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;");
+            }
+
+            function an_stars(anRating) {
+                if (anRating === null || anRating === undefined) return "—";
+                var anFull = Math.floor(anRating);
+                var anOut = "";
+                for (var anI = 0; anI < 5; anI++) anOut += anI < anFull ? "★" : "☆";
+                return anOut;
+            }
+
+            function an_setBusy(anIsBusy) {
+                anState.busy = anIsBusy;
+                anEl.runBtn.disabled = anIsBusy;
+                anEl.runBtn.textContent = anIsBusy ? "评价中…" : "开始评价";
+            }
+
+            function an_progress(anPercent, anText) {
+                anEl.progressBar.style.width = Math.max(0, Math.min(100, anPercent)) + "%";
+                if (anText) anEl.runStatus.innerHTML = anText;
+            }
+
+            /* ---------- 1. 读取 Excel ---------- */
+
+            function an_readWorkbook(anBuffer) {
+                var anWb = anXLSX.read(new Uint8Array(anBuffer), { type: "array", cellDates: true });
+                var anSheetName = anWb.SheetNames[0];
+                if (!anSheetName) throw new Error("这个文件里没有工作表。");
+                var anSheet = anWb.Sheets[anSheetName];
+                var anAoa = anXLSX.utils.sheet_to_json(anSheet, { header: 1, defval: "", raw: false });
+                return { sheetName: anSheetName, aoa: anAoa, sheetCount: anWb.SheetNames.length };
+            }
+
+            function an_loadBuffer(anBuffer, anName) {
+                var anParsed;
+                try {
+                    anParsed = an_readWorkbook(anBuffer);
+                } catch (anErr) {
+                    anEl.parseStatus.innerHTML = "<b>读取失败：</b>" + an_escape(anErr.message) + "（请确认是 Excel 文件，且没有加密）";
+                    return;
+                }
+                var anMapped = anCore.mapRows(anParsed.aoa);
+                if (!anMapped.items.length) {
+                    anEl.parseStatus.innerHTML = "<b>没有读到评论。</b>请检查表头是否为「评论编号 / 商品·服务 / 星级评分 / 评论内容」。";
+                    return;
+                }
+                anState.fileName = anName;
+                anState.sheetName = anParsed.sheetName;
+                anState.source = anMapped.items;
+                anState.warnings = anMapped.warnings.slice(0);
+                anState.result = null;
+                an_renderPreview();
+                anEl.parseStatus.innerHTML = "已解析 <b>" + anMapped.items.length + "</b> 条评论，确认无误后点第 3 步的「开始评价」。";
+            }
+
+            function an_handleFile(anFile) {
+                if (!anFile) return;
+                if (!/\.(xlsx|xls|csv)$/i.test(anFile.name)) {
+                    anEl.parseStatus.innerHTML = "<b>格式不支持：</b>请上传 .xlsx / .xls / .csv。";
+                    return;
+                }
+                if (anFile.size > 8 * 1024 * 1024) {
+                    anEl.parseStatus.innerHTML = "<b>文件太大：</b>请控制在 8MB 以内。";
+                    return;
+                }
+                anEl.parseStatus.textContent = "正在读取 " + anFile.name + " …";
+                var anReader = new FileReader();
+                anReader.onload = function () {
+                    an_loadBuffer(anReader.result, anFile.name);
+                };
+                anReader.onerror = function () {
+                    anEl.parseStatus.textContent = "读取文件失败，请重试。";
+                };
+                anReader.readAsArrayBuffer(anFile);
+            }
+
+            function an_loadSample(anName) {
+                anEl.parseStatus.textContent = "正在载入示例 " + anName + " …";
+                fetch("./" + anName, { cache: "no-cache" })
+                    .then(function (anResp) {
+                        if (!anResp.ok) throw new Error("HTTP " + anResp.status);
+                        return anResp.arrayBuffer();
+                    })
+                    .then(function (anBuffer) {
+                        an_loadBuffer(anBuffer, anName);
+                    })
+                    .catch(function () {
+                        anEl.parseStatus.innerHTML = "<b>示例数据没能载入。</b>直接双击打开时浏览器不允许读取本地文件，请在项目目录运行 <b>node server.js</b> 后访问 http://127.0.0.1:8123/19-1.html，或手动选择根目录下的示例 xlsx。";
+                    });
+            }
+
+            /* ---------- 2. 预览 ---------- */
+
+            function an_renderPreview() {
+                anEl.previewStep.hidden = false;
+                anEl.runStep.hidden = false;
+                anEl.sheetName.textContent = "工作表：" + anState.sheetName;
+                anEl.fileinfo.innerHTML =
+                    "<span>文件：<b>" + an_escape(anState.fileName) + "</b></span>" +
+                    "<span>评论：<b>" + anState.source.length + "</b> 条</span>" +
+                    "<span>工作表：<b>" + an_escape(anState.sheetName) + "</b></span>" +
+                    "<span>引擎：<b>" + (anState.engineMode === "local" ? "本地规则" : "自动") + "</b></span>";
+
+                var anRows = anState.source.map(function (anItem) {
+                    return "<tr>" +
+                        "<td class=\"an_col_id\">" + an_escape(anItem.reviewId) + "</td>" +
+                        "<td class=\"an_col_star\" title=\"" + (anItem.rating == null ? "未填" : anItem.rating + " 星") + "\">" + an_stars(anItem.rating) + "</td>" +
+                        "<td>" + an_escape(anItem.content) + "</td>" +
+                        "<td>" + an_escape(anItem.user || "—") + "</td>" +
+                        "<td class=\"an_col_num\">" + an_escape(anItem.time || "—") + "</td>" +
+                        "</tr>";
+                });
+                anEl.previewBody.innerHTML = anRows.join("");
+
+                anEl.warnBox.innerHTML = anState.warnings.length
+                    ? "<p class=\"an_warn\">" + anState.warnings.map(an_escape).join("<br>") + "</p>"
+                    : "";
+
+                anEl.engineHint.textContent = anState.engineMode === "local"
+                    ? "当前使用本地规则引擎：词表 + 打分阈值 + 星级修正"
+                    : "自动模式：先请求 server.js 的大模型接口，未配置密钥或请求失败时退回本地规则引擎";
+                an_progress(0, "准备就绪：共 " + anState.source.length + " 条评论。");
+                anEl.previewStep.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+
+            /* ---------- 3. 评价 ---------- */
+
+            function an_wait(anMs) {
+                return new Promise(function (anResolve) { setTimeout(anResolve, anMs); });
+            }
+
+            function an_localEvaluate() {
+                var anTotal = anState.source.length;
+                var anStart = Date.now();
+                return new Promise(function (anResolve) {
+                    var anIndex = 0;
+                    var anItems = [];
+                    function an_stepNext() {
+                        if (anIndex >= anTotal) {
+                            var anResult = anCore.buildResult({
+                                fileName: anState.fileName,
+                                sheetName: anState.sheetName,
+                                items: anItems,
+                                engine: { mode: "local", model: "本地规则引擎", elapsedMs: Date.now() - anStart, promptVersion: "local-rules/v1" }
+                            });
+                            anResult.warnings = anState.warnings.slice(0);
+                            anResolve(anResult);
+                            return;
+                        }
+                        var anSource = anState.source[anIndex];
+                        var anJudge = anCore.classify(anSource.content, anSource.rating);
+                        var anEnriched = Object.assign({}, anSource, anJudge);
+                        var anValue = anCore.scoreValue(anEnriched);
+                        anItems.push(Object.assign(anEnriched, anValue));
+                        anIndex++;
+                        an_progress(Math.round(anIndex / anTotal * 100),
+                            "正在判断第 <b>" + anIndex + " / " + anTotal + "</b> 条：" + an_escape(anSource.reviewId));
+                        setTimeout(an_stepNext, 22);
+                    }
+                    an_stepNext();
+                });
+            }
+
+            function an_llmEvaluate() {
+                var anPayload = {
+                    fileName: anState.fileName,
+                    sheetName: anState.sheetName,
+                    items: anState.source.map(function (anItem) {
+                        return {
+                            seq: anItem.seq,
+                            reviewId: anItem.reviewId,
+                            biz: anItem.biz,
+                            rating: anItem.rating,
+                            content: anItem.content,
+                            user: anItem.user,
+                            time: anItem.time
+                        };
+                    })
+                };
+                var anTimer = setInterval(function () {
+                    var anWidth = parseFloat(anEl.progressBar.style.width) || 0;
+                    if (anWidth < 88) an_progress(anWidth + 3, "大模型逐条判定中，请稍候（已等 " + Math.round((Date.now() - anStartTime) / 1000) + " 秒）…");
+                }, 600);
+                var anStartTime = Date.now();
+                return fetch("./api/evaluate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(anPayload)
+                }).then(function (anResp) {
+                    return anResp.json().catch(function () { return {}; }).then(function (anBody) {
+                        if (!anResp.ok) {
+                            var anErr = new Error(anBody.message || anBody.error || ("HTTP " + anResp.status));
+                            anErr.code = anBody.error || ("HTTP_" + anResp.status);
+                            throw anErr;
+                        }
+                        return anBody;
+                    });
+                }).finally(function () {
+                    clearInterval(anTimer);
+                });
+            }
+
+            function an_runEvaluate() {
+                if (anState.busy || !anState.source.length) return;
+                an_setBusy(true);
+                an_progress(4, "开始评价…");
+                if (anState.engineMode === "local") {
+                    an_localEvaluate().then(an_showResult);
+                    return;
+                }
+                an_llmEvaluate().then(function (anResult) {
+                    an_progress(100, "大模型返回完成。");
+                    an_showResult(anResult);
+                }).catch(function (anErr) {
+                    var anReason = anErr.code === "LLM_NOT_CONFIGURED"
+                        ? "服务端没有配置 LLM_API_KEY"
+                        : (anErr.message || "网络不可用");
+                    an_progress(2, "大模型不可用（" + an_escape(anReason) + "），已自动切换本地规则引擎。");
+                    return an_localEvaluate();
+                }).then(function (anResult) {
+                    if (anResult) an_showResult(anResult);
+                }).catch(function (anErr) {
+                    an_progress(0, "评价失败：" + an_escape(anErr.message));
+                    an_setBusy(false);
+                });
+            }
+
+            /* ---------- 4. 渲染结果 ---------- */
+
+            function an_showResult(anResult) {
+                anState.result = anResult;
+                anState.filter = "all";
+                anEl.resultStep.hidden = false;
+                anEl.resultMeta.textContent =
+                    "文件：" + (anResult.source.fileName || "—") +
+                    " · 引擎：" + anResult.engine.model +
+                    " · 用时：" + (anResult.engine.elapsedMs || 0) + " ms";
+                an_renderKpis(anResult);
+                an_renderPie(anResult);
+                an_renderBars(anResult);
+                an_renderHighlights(anResult);
+                an_renderFilters(anResult);
+                an_renderTable(anResult);
+                an_renderJson(anResult);
+                an_setBusy(false);
+                var anWarn = anResult.warnings && anResult.warnings.length
+                    ? "（" + anResult.warnings.join("；") + "）"
+                    : "";
+                an_progress(100, "完成：好评 " + anResult.summary.positive + " 条，中评 " + anResult.summary.neutral +
+                    " 条，差评 " + anResult.summary.negative + " 条。" + an_escape(anWarn));
+                anEl.resultStep.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+
+            function an_renderKpis(anResult) {
+                var anS = anResult.summary;
+                var anItems = [
+                    { label: "评论总数", value: anS.total, unit: "条", note: "来自 " + (anResult.source.sheetName || "Sheet1") },
+                    { label: "好评率", value: Math.round(anS.positiveRate * 1000) / 10, unit: "%", note: anS.positive + " 条好评" },
+                    { label: "口碑指数", value: anS.sentimentIndex, unit: "/100", note: "好评 100 分、中评 55 分加权" },
+                    { label: "平均星级", value: anS.avgRating == null ? "—" : anS.avgRating, unit: "星", note: "评论表里填写的星级" },
+                    { label: "精选评论", value: anResult.highlights.length, unit: "条", note: "价值分 ≥ 68 且信息具体" }
+                ];
+                anEl.kpis.innerHTML = anItems.map(function (anKpi) {
+                    return "<div class=\"an_kpi\"><span>" + anKpi.label + "</span><b>" + anKpi.value +
+                        "<small> " + anKpi.unit + "</small></b><small>" + anKpi.note + "</small></div>";
+                }).join("");
+            }
+
+            function an_chart(anKey, anDom) {
+                if (!anState.charts[anKey]) {
+                    anState.charts[anKey] = echarts.init(anDom, null, { renderer: "canvas" });
+                }
+                return anState.charts[anKey];
+            }
+
+            function an_renderPie(anResult) {
+                var anS = anResult.summary;
+                var anNarrow = anEl.pie.clientWidth > 0 && anEl.pie.clientWidth < 380;
+                anState.narrow = anNarrow;
+                var anChart = an_chart("pie", anEl.pie);
+                anChart.setOption({
+                    color: [anCore.LABEL_COLOR.positive, anCore.LABEL_COLOR.neutral, anCore.LABEL_COLOR.negative],
+                    tooltip: {
+                        trigger: "item",
+                        formatter: function (anP) {
+                            return anP.name + "：<b>" + anP.value + " 条</b>（" + anP.percent + "%）";
+                        }
+                    },
+                    legend: { bottom: 0, icon: "circle", itemWidth: 9, itemHeight: 9, textStyle: { fontSize: 12 } },
+                    series: [{
+                        type: "pie",
+                        radius: anNarrow ? ["38%", "62%"] : ["46%", "70%"],
+                        center: anNarrow ? ["50%", "43%"] : ["50%", "45%"],
+                        avoidLabelOverlap: true,
+                        itemStyle: { borderColor: "#fff", borderWidth: 2 },
+                        label: anNarrow
+                            ? { position: "inside", formatter: "{d}%", color: "#fff", fontSize: 11, fontWeight: 700 }
+                            : { formatter: "{b}\n{c} 条 · {d}%", fontSize: 12, lineHeight: 18 },
+                        labelLine: { show: !anNarrow, length: 12, length2: 12 },
+                        data: [
+                            { name: "好评", value: anS.positive },
+                            { name: "中评", value: anS.neutral },
+                            { name: "差评", value: anS.negative }
+                        ]
+                    }],
+                    graphic: [{
+                        type: "text",
+                        left: "center",
+                        top: anNarrow ? "38%" : "40%",
+                        style: {
+                            text: anS.total + "\n条评论",
+                            textAlign: "center",
+                            fill: "#16283f",
+                            fontSize: 16,
+                            lineHeight: 22,
+                            fontWeight: 700
+                        }
+                    }]
+                }, true);
+            }
+
+            function an_renderBars(anResult) {
+                var anKeywords = anResult.keywords.slice(0, 8).reverse();
+                if (!anKeywords.length) {
+                    anState.charts.bars = anState.charts.bars || echarts.init(anEl.bars);
+                    anState.charts.bars.clear();
+                    return;
+                }
+                var anChart = an_chart("bars", anEl.bars);
+                anChart.setOption({
+                    grid: { left: 8, right: 22, top: 28, bottom: 8, containLabel: true },
+                    tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+                    legend: { top: 0, right: 0, icon: "circle", itemWidth: 9, itemHeight: 9, textStyle: { fontSize: 11 } },
+                    xAxis: { type: "value", splitLine: { lineStyle: { color: "#edf2f4" } }, axisLabel: { fontSize: 11 } },
+                    yAxis: {
+                        type: "category",
+                        data: anKeywords.map(function (anK) { return anK.name; }),
+                        axisTick: { show: false },
+                        axisLine: { show: false },
+                        axisLabel: { fontSize: 12, color: "#4b5f74" }
+                    },
+                    series: [
+                        { name: "好评", type: "bar", stack: "an_total", barWidth: 13, itemStyle: { color: anCore.LABEL_COLOR.positive }, data: anKeywords.map(function (anK) { return anK.positive; }) },
+                        { name: "中评", type: "bar", stack: "an_total", barWidth: 13, itemStyle: { color: anCore.LABEL_COLOR.neutral }, data: anKeywords.map(function (anK) { return anK.neutral; }) },
+                        { name: "差评", type: "bar", stack: "an_total", barWidth: 13, itemStyle: { color: anCore.LABEL_COLOR.negative, borderRadius: [0, 4, 4, 0] }, data: anKeywords.map(function (anK) { return anK.negative; }) }
+                    ]
+                }, true);
+            }
+
+            function an_findItem(anId, anItems) {
+                for (var anI = 0; anI < anItems.length; anI++) {
+                    if (anItems[anI].reviewId === anId) return anItems[anI];
+                }
+                return null;
+            }
+
+            function an_renderHighlights(anResult) {
+                var anItems = anResult.highlights.map(function (anId) {
+                    return an_findItem(anId, anResult.items);
+                }).filter(Boolean);
+
+                if (!anItems.length) {
+                    anEl.hlList.innerHTML = "<div class=\"an_empty\">这份数据里没有评论达到精选门槛（价值分 ≥ 68 且含具体维度），可以先补几条带细节的评论。</div>";
+                    return;
+                }
+                anEl.hlList.innerHTML = anItems.map(function (anItem) {
+                    var anTags = (anItem.aspects || []).map(function (anTag) {
+                        return "<span class=\"an_tag\">" + an_escape(anTag) + "</span>";
+                    }).join("");
+                    return "<article class=\"an_hl an_hl--" + anItem.label + "\">" +
+                        "<div class=\"an_hl_top\">" +
+                        "<span class=\"an_label an_label--" + anItem.label + "\">" + an_escape(anItem.labelText) + "</span>" +
+                        "<span>" + an_escape(anItem.reviewId) + " · " + an_escape(anItem.user || "匿名") + "</span>" +
+                        "<span class=\"an_hl_score\" title=\"精选价值分\">" + anItem.valueScore + " 分</span>" +
+                        "</div>" +
+                        "<p>" + an_escape(anItem.content) + "</p>" +
+                        (anTags ? "<div class=\"an_tags\">" + anTags + "</div>" : "") +
+                        "<div class=\"an_hl_reason\">" + an_escape(anItem.reason) +
+                        "<span>精选依据：" + an_escape(anItem.valueReason || "") + "</span></div>" +
+                        "</article>";
+                }).join("");
+            }
+
+            function an_renderFilters(anResult) {
+                var anS = anResult.summary;
+                var anTexts = { all: "全部", positive: "好评", neutral: "中评", negative: "差评" };
+                var anCounts = { all: anS.total, positive: anS.positive, neutral: anS.neutral, negative: anS.negative };
+                Array.prototype.forEach.call(anEl.filters.querySelectorAll("button"), function (anBtn) {
+                    var anKey = anBtn.dataset.label;
+                    anBtn.textContent = anTexts[anKey] + " " + anCounts[anKey];
+                    anBtn.classList.toggle("is_on", anKey === anState.filter);
+                });
+            }
+
+            function an_renderTable(anResult) {
+                var anRows = anResult.items.filter(function (anItem) {
+                    return anState.filter === "all" || anItem.label === anState.filter;
+                });
+                if (!anRows.length) {
+                    anEl.resultBody.innerHTML = "<tr><td colspan=\"7\"><div class=\"an_empty\">这个分类下没有评论。</div></td></tr>";
+                    return;
+                }
+                anEl.resultBody.innerHTML = anRows.map(function (anItem) {
+                    var anWidth = Math.round(Math.abs(anItem.score) * 100);
+                    var anColor = anItem.score >= 0 ? anCore.LABEL_COLOR.positive : anCore.LABEL_COLOR.negative;
+                    return "<tr>" +
+                        "<td class=\"an_col_id\">" + an_escape(anItem.reviewId) + "</td>" +
+                        "<td class=\"an_col_star\">" + an_stars(anItem.rating) + "</td>" +
+                        "<td>" + an_escape(anItem.content) + "</td>" +
+                        "<td><span class=\"an_label an_label--" + anItem.label + "\">" + an_escape(anItem.labelText) + "</span></td>" +
+                        "<td class=\"an_col_num\">" + anItem.score +
+                        "<span class=\"an_scorebar\"><i style=\"width:" + anWidth + "%;background:" + anColor + "\"></i></span></td>" +
+                        "<td class=\"an_col_num\">" + anItem.valueScore + (anItem.valuable ? " ★" : "") + "</td>" +
+                        "<td>" + an_escape(anItem.reason) + "</td>" +
+                        "</tr>";
+                }).join("");
+            }
+
+            function an_renderJson(anResult) {
+                anEl.json.textContent = JSON.stringify(anResult, null, 2);
+            }
+
+            /* ---------- 5. 事件 ---------- */
+
+            anEl.drop.addEventListener("click", function () { anEl.file.click(); });
+            anEl.drop.addEventListener("keydown", function (anEvent) {
+                if (anEvent.key === "Enter" || anEvent.key === " ") {
+                    anEvent.preventDefault();
+                    anEl.file.click();
+                }
+            });
+            ["dragenter", "dragover"].forEach(function (anName) {
+                anEl.drop.addEventListener(anName, function (anEvent) {
+                    anEvent.preventDefault();
+                    anEl.drop.classList.add("is_drag");
+                });
+            });
+            ["dragleave", "drop"].forEach(function (anName) {
+                anEl.drop.addEventListener(anName, function (anEvent) {
+                    anEvent.preventDefault();
+                    anEl.drop.classList.remove("is_drag");
+                });
+            });
+            anEl.drop.addEventListener("drop", function (anEvent) {
+                var anFile = anEvent.dataTransfer && anEvent.dataTransfer.files && anEvent.dataTransfer.files[0];
+                an_handleFile(anFile);
+            });
+            anEl.file.addEventListener("change", function () {
+                an_handleFile(anEl.file.files && anEl.file.files[0]);
+                anEl.file.value = "";
+            });
+
+            anEl.samples.addEventListener("click", function (anEvent) {
+                var anBtn = anEvent.target.closest("button[data-file]");
+                if (anBtn) an_loadSample(anBtn.dataset.file);
+            });
+
+            document.querySelectorAll("input[name='an_engine']").forEach(function (anInput) {
+                anInput.addEventListener("change", function () {
+                    anState.engineMode = anInput.value;
+                    if (anState.source.length) an_renderPreview();
+                });
+            });
+
+            anEl.runBtn.addEventListener("click", an_runEvaluate);
+
+            anEl.filters.addEventListener("click", function (anEvent) {
+                var anBtn = anEvent.target.closest("button[data-label]");
+                if (!anBtn || !anState.result) return;
+                anState.filter = anBtn.dataset.label;
+                an_renderFilters(anState.result);
+                an_renderTable(anState.result);
+            });
+
+            anEl.copyJson.addEventListener("click", function () {
+                if (!anState.result) return;
+                var anText = JSON.stringify(anState.result, null, 2);
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(anText).then(function () {
+                        anEl.copyJson.textContent = "已复制";
+                        setTimeout(function () { anEl.copyJson.textContent = "复制"; }, 1400);
+                    });
+                } else {
+                    anEl.copyJson.textContent = "浏览器不支持";
+                }
+            });
+
+            anEl.saveJson.addEventListener("click", function () {
+                if (!anState.result) return;
+                var anBlob = new Blob([JSON.stringify(anState.result, null, 2)], { type: "application/json;charset=utf-8" });
+                var anUrl = URL.createObjectURL(anBlob);
+                var anLink = document.createElement("a");
+                var anStamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+                anLink.href = anUrl;
+                anLink.download = "an_review_result_" + anStamp + ".json";
+                document.body.appendChild(anLink);
+                anLink.click();
+                document.body.removeChild(anLink);
+                setTimeout(function () { URL.revokeObjectURL(anUrl); }, 3000);
+            });
+
+            window.addEventListener("resize", function () {
+                Object.keys(anState.charts).forEach(function (anKey) {
+                    if (anState.charts[anKey]) anState.charts[anKey].resize();
+                });
+                /* 窄屏换一套饼图标签，跨过断点时重画一次 */
+                if (anState.result) {
+                    var anNarrow = anEl.pie.clientWidth > 0 && anEl.pie.clientWidth < 380;
+                    if (anNarrow !== anState.narrow) {
+                        an_renderPie(anState.result);
+                        an_renderBars(anState.result);
+                    }
+                }
+            });
+
+            /* 首次进入时探一下服务端有没有配置大模型，给个明确提示 */
+            if (location.protocol === "http:" || location.protocol === "https:") {
+                fetch("./api/health", { cache: "no-store" })
+                    .then(function (anResp) { return anResp.ok ? anResp.json() : null; })
+                    .then(function (anBody) {
+                        if (!anBody) return;
+                        anEl.parseStatus.innerHTML = anBody.llm && anBody.llm.configured
+                            ? "服务端已配置大模型 <b>" + an_escape(anBody.llm.model) + "</b>，上传后即可调用。"
+                            : "服务端未配置 LLM_API_KEY，评价会自动使用<b>本地规则引擎</b>演示。";
+                    })
+                    .catch(function () { /* 静态托管时没有接口，忽略 */ });
+            }
+        })();
+    </script>
+</body>
+</html>
