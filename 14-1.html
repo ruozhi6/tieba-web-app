@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>14-1 第一个 JavaScript 程序 · 高级网页设计 - 秦梓焱</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #0b1020;
+      --an_panel: #101830;
+      --an_border: #2b2545;
+      --an_text: #e5eaf2;
+      --an_muted: #8fa3bf;
+      --an_accent: #fbbf24;
+      --an_code: #7dd3fc;
+      --an_ok: #34d399;
+      --an_err: #f87171;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--an_bg);
+      color: var(--an_text);
+      line-height: 1.75;
+      padding: 2rem;
+    }
+    .an_wrap { max-width: 920px; margin: 0 auto; }
+    .an_h1 { font-size: 1.95rem; }
+    .an_sub { color: var(--an_muted); margin: .3rem 0 1.8rem; }
+    .an_section {
+      background: var(--an_panel);
+      border: 1px solid var(--an_border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.6rem;
+    }
+    .an_section h2 { color: var(--an_accent); font-size: 1.12rem; margin-bottom: .4rem; }
+    .an_note { color: var(--an_muted); font-size: .9rem; margin-bottom: 1rem; }
+    code, .an_code { font-family: Consolas, "Courier New", monospace; color: var(--an_code); }
+    .an_back {
+      display: inline-block;
+      color: var(--an_accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .an_back:hover { text-decoration: underline; }
+
+    /* 控制区 */
+    .an_row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .7rem;
+      margin-bottom: .9rem;
+    }
+    .an_input {
+      background: #060a14;
+      border: 1px solid var(--an_border);
+      border-radius: .5rem;
+      color: var(--an_text);
+      padding: .5rem .75rem;
+      font-size: .92rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .an_input:focus { border-color: var(--an_accent); }
+    .an_btn {
+      background: var(--an_accent);
+      color: #23180a;
+      border: none;
+      padding: .55rem 1.05rem;
+      border-radius: .5rem;
+      font-weight: 700;
+      font-size: .9rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .an_btn:hover { filter: brightness(1.12); }
+    .an_btn-ghost {
+      background: transparent;
+      color: var(--an_accent);
+      border: 1px solid var(--an_accent);
+    }
+
+    /* 控制台输出区 */
+    .an_console {
+      background: #05080f;
+      border: 1px solid var(--an_border);
+      border-radius: .6rem;
+      padding: .9rem 1rem;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: .82rem;
+      line-height: 1.85;
+      min-height: 120px;
+      max-height: 340px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: #9fb0c5;
+    }
+    .an_line-ok { color: var(--an_ok); }
+    .an_line-err { color: var(--an_err); }
+    .an_line-key { color: var(--an_accent); }
+
+    /* 变量演示卡片 */
+    .an_cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: .9rem;
+      margin-top: .3rem;
+    }
+    .an_card {
+      border: 1px solid var(--an_border);
+      border-radius: .7rem;
+      padding: .85rem 1rem;
+      background: #0c1526;
+    }
+    .an_card h3 { font-size: .92rem; color: var(--an_accent); margin-bottom: .25rem; }
+    .an_card p { font-size: .82rem; color: var(--an_muted); }
+    .an_card b { color: var(--an_text); font-family: Consolas, monospace; }
+
+    .an_table { width: 100%; border-collapse: collapse; font-size: .86rem; margin-top: .6rem; }
+    .an_table th, .an_table td {
+      text-align: left;
+      padding: .45rem .6rem;
+      border-bottom: 1px solid rgba(143, 163, 191, .2);
+    }
+    .an_table th { color: var(--an_accent); }
+    .an_table td:first-child { font-family: Consolas, monospace; color: var(--an_code); }
+  </style>
+</head>
+<body>
+  <div class="an_wrap">
+    <h1 class="an_h1">14-1 · 第一个 JavaScript 程序</h1>
+    <p class="an_sub">变量声明、输出、模板字符串、类型查看，以及一次「故意报错」的调试演示</p>
+
+    <section class="an_section">
+      <h2>一、变量：let / const / var 的区别</h2>
+      <p class="an_note">
+        点按钮把三种声明各跑一遍，结果输出到下面的控制台。所有 JS 变量都以 <code>an_</code> 开头。
+      </p>
+
+      <div class="an_cards">
+        <div class="an_card">
+          <h3>let</h3>
+          <p>可以重新赋值、不能重复声明，作用域是块级。</p>
+        </div>
+        <div class="an_card">
+          <h3>const</h3>
+          <p>声明时必须赋值，之后<b>不能</b>重新赋值，块级作用域。</p>
+        </div>
+        <div class="an_card">
+          <h3>var</h3>
+          <p>可以重复声明、会提升（hoisting），只有函数作用域。</p>
+        </div>
+      </div>
+
+      <div class="an_row" style="margin-top:1rem;">
+        <button class="an_btn" id="an_btn_vars">运行变量演示</button>
+        <button class="an_btn an_btn-ghost" id="an_btn_error">故意触发一次错误</button>
+      </div>
+
+      <div class="an_console" id="an_console">// 控制台输出（点上面的按钮）</div>
+    </section>
+
+    <section class="an_section">
+      <h2>二、输出与拼接：console.log 与模板字符串</h2>
+      <p class="an_note">
+        输入你的名字，页面会用 <code>console.log</code> 打印问候语，同时用 <code>${}</code> 模板字符串直接显示出来。
+      </p>
+      <div class="an_row">
+        <input class="an_input" id="an_input_name" type="text" value="秦梓焱" placeholder="输入名字">
+        <button class="an_btn" id="an_btn_greet">生成问候</button>
+        <span id="an_greet_out" style="color:var(--an_ok);font-weight:700;"></span>
+      </div>
+    </section>
+
+    <section class="an_section">
+      <h2>三、基础运算与类型</h2>
+      <p class="an_note">
+        同一个 <code>+</code> 号，遇到字符串就是拼接，遇到数字才是求和 —— 这是初学者最容易踩的坑。
+      </p>
+
+      <table class="an_table">
+        <thead><tr><th>表达式</th><th>结果</th><th>typeof</th><th>说明</th></tr></thead>
+        <tbody id="an_calc_body"></tbody>
+      </table>
+    </section>
+
+    <a class="an_back" href="index.html">← 返回首页</a>
+  </div>
+
+  <script>
+    // 所有 JS 变量以 an_ 开头
+    const an_console = document.getElementById('an_console');
+
+    // 往控制台追加一行
+    function an_print(an_msg, an_type) {
+      const an_line = document.createElement('div');
+      if (an_type === 'ok') an_line.className = 'an_line-ok';
+      if (an_type === 'err') an_line.className = 'an_line-err';
+      if (an_type === 'key') an_line.className = 'an_line-key';
+      an_line.textContent = an_msg;
+      an_console.appendChild(an_line);
+      an_console.scrollTop = an_console.scrollHeight;
+    }
+
+    function an_clear() {
+      an_console.innerHTML = '';
+    }
+
+    // ① 变量演示
+    function an_run_vars() {
+      an_clear();
+      an_print('=== 变量演示开始 ===', 'key');
+
+      let an_count = 10;
+      an_print('let an_count = 10 → ' + an_count, 'ok');
+
+      an_count = an_count + 5;
+      an_print('an_count = an_count + 5 → ' + an_count + '（let 可以重新赋值）', 'ok');
+
+      const an_name = '秦梓焱';
+      an_print('const an_name = "秦梓焱" → ' + an_name, 'ok');
+
+      try {
+        // 下面这行会抛 TypeError，用 try/catch 抓住，页面不会崩
+        an_name = '改不了';
+      } catch (an_err) {
+        an_print('给 const 重新赋值 → ' + an_err.name + ': ' + an_err.message, 'err');
+      }
+
+      var an_old = '用 var 声明的变量';
+      an_print('var an_old → ' + an_old, 'ok');
+
+      an_print('=== 演示结束，共 5 条输出 ===', 'key');
+      console.log('14-1 变量演示完成');
+    }
+
+    // ② 故意报错
+    function an_run_error() {
+      an_print('--- 即将访问一个没有定义的变量 ---', 'key');
+      try {
+        an_print(an_not_defined, 'ok');   // 这行必然抛 ReferenceError
+      } catch (an_err) {
+        an_print('捕获到错误：' + an_err.name + ' —— ' + an_err.message, 'err');
+        an_print('提示：这类错误一般看控制台第一行的文件名与行号即可定位。', 'ok');
+      }
+    }
+
+    // ③ 问候
+    function an_greet() {
+      const an_input = document.getElementById('an_input_name');
+      const an_val = an_input.value.trim() || '同学';
+      const an_msg = '你好，' + an_val + '！欢迎来到《高级网页设计》。';
+      document.getElementById('an_greet_out').textContent = an_msg;
+      an_print('console.log("' + an_msg + '")', 'ok');
+      console.log(an_msg);
+    }
+
+    // ④ 运算表达式表
+    function an_fill_calc() {
+      const an_rows = [
+        { an_e: '1 + 2', an_v: 1 + 2, an_note: '两个数字，求和' },
+        { an_e: '"1" + 2', an_v: '1' + 2, an_note: '有字符串，变成拼接' },
+        { an_e: '1 + "2"', an_v: 1 + '2', an_note: '同上，顺序不影响结果' },
+        { an_e: 'Number("3") + 4', an_v: Number('3') + 4, an_note: '先转数字再相加' },
+        { an_e: 'parseInt("3.9")', an_v: parseInt('3.9'), an_note: '取整数部分' },
+        { an_e: '10 % 3', an_v: 10 % 3, an_note: '取余数，判断倍数常用' },
+        { an_e: '2 ** 10', an_v: 2 ** 10, an_note: '幂运算' }
+      ];
+      const an_body = document.getElementById('an_calc_body');
+      an_rows.forEach(function (an_r) {
+        const an_tr = document.createElement('tr');
+        an_tr.innerHTML =
+          '<td>' + an_r.an_e.replace(/</g, '&lt;') + '</td>' +
+          '<td>' + String(an_r.an_v) + '</td>' +
+          '<td>' + typeof an_r.an_v + '</td>' +
+          '<td>' + an_r.an_note + '</td>';
+        an_body.appendChild(an_tr);
+      });
+    }
+
+    document.getElementById('an_btn_vars').addEventListener('click', an_run_vars);
+    document.getElementById('an_btn_error').addEventListener('click', an_run_error);
+    document.getElementById('an_btn_greet').addEventListener('click', an_greet);
+    document.getElementById('an_input_name').addEventListener('keydown', function (an_ev) {
+      if (an_ev.key === 'Enter') an_greet();
+    });
+
+    an_fill_calc();
+  </script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>14-2 六种数据类型 · 高级网页设计 - 秦梓焱</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #0b1020;
+      --an_panel: #101830;
+      --an_border: #2b2545;
+      --an_text: #e5eaf2;
+      --an_muted: #8fa3bf;
+      --an_accent: #38bdf8;
+      --an_code: #fbbf24;
+      --an_ok: #34d399;
+      --an_warn: #f472b6;
+      --an-str: #86efac;
+      --an-num: #7dd3fc;
+      --an-bool: #c084fc;
+      --an-null: #fca5a5;
+      --an-unde: #fdba74;
+      --an-obj: #fbbf24;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--an_bg);
+      color: var(--an_text);
+      line-height: 1.75;
+      padding: 2rem;
+    }
+    .an_wrap { max-width: 960px; margin: 0 auto; }
+    .an_h1 { font-size: 1.95rem; }
+    .an_sub { color: var(--an_muted); margin: .3rem 0 1.8rem; }
+    .an_section {
+      background: var(--an_panel);
+      border: 1px solid var(--an_border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.6rem;
+    }
+    .an_section h2 { color: var(--an_accent); font-size: 1.12rem; margin-bottom: .4rem; }
+    .an_note { color: var(--an_muted); font-size: .9rem; margin-bottom: 1rem; }
+    code { font-family: Consolas, monospace; color: var(--an_code); }
+    .an_back {
+      display: inline-block;
+      color: var(--an_accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .an_back:hover { text-decoration: underline; }
+
+    /* 六张类型卡 */
+    .an_types {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: .9rem;
+    }
+    .an_type {
+      border: 1px solid var(--an_border);
+      border-left: 4px solid var(--an_accent);
+      border-radius: .6rem;
+      padding: .85rem 1rem;
+      background: #0c1526;
+      transition: border-color .2s ease, transform .2s ease;
+    }
+    .an_type:hover { transform: translateY(-3px); }
+    .an_type h3 { font-size: 1rem; margin-bottom: .2rem; }
+    .an_type .an_val {
+      display: block;
+      margin: .35rem 0;
+      font-family: Consolas, monospace;
+      font-size: .84rem;
+      color: var(--an_text);
+      word-break: break-all;
+    }
+    .an_type p { font-size: .82rem; color: var(--an_muted); }
+    .an_type .an_typeof {
+      display: inline-block;
+      margin-top: .45rem;
+      padding: .1rem .5rem;
+      border-radius: 999px;
+      font-family: Consolas, monospace;
+      font-size: .74rem;
+      background: rgba(56, 189, 248, .14);
+      color: var(--an_accent);
+    }
+    .an_t-string { border-left-color: var(--an-str); }
+    .an_t-number { border-left-color: var(--an-num); }
+    .an_t-boolean { border-left-color: var(--an-bool); }
+    .an_t-null { border-left-color: var(--an-null); }
+    .an_t-undefined { border-left-color: var(--an-unde); }
+    .an_t-object { border-left-color: var(--an-obj); }
+
+    .an_table { width: 100%; border-collapse: collapse; font-size: .85rem; margin-top: .5rem; }
+    .an_table th, .an_table td {
+      text-align: left;
+      padding: .45rem .6rem;
+      border-bottom: 1px solid rgba(143, 163, 191, .2);
+      vertical-align: top;
+    }
+    .an_table th { color: var(--an_accent); }
+    .an_table td:first-child {
+      font-family: Consolas, monospace;
+      color: var(--an_code);
+      white-space: nowrap;
+    }
+    .an_ok { color: var(--an_ok); }
+    .an_bad { color: var(--an_warn); }
+
+    .an_btn {
+      background: var(--an_accent);
+      color: #06202e;
+      border: none;
+      padding: .5rem 1rem;
+      border-radius: .5rem;
+      font-weight: 700;
+      font-size: .88rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .an_btn:hover { filter: brightness(1.12); }
+    .an_out {
+      margin-top: .9rem;
+      padding: .9rem 1rem;
+      background: #05080f;
+      border: 1px solid var(--an_border);
+      border-radius: .6rem;
+      font-family: Consolas, monospace;
+      font-size: .82rem;
+      color: #a5b4c8;
+      white-space: pre-wrap;
+      line-height: 1.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="an_wrap">
+    <h1 class="an_h1">14-2 · 六种数据类型</h1>
+    <p class="an_sub">string / number / boolean / null / undefined / object —— 用 <code>typeof</code> 一个个验证</p>
+
+    <section class="an_section">
+      <h2>一、六种类型速览</h2>
+      <p class="an_note">每张卡片是一个真实的值，角标是 <code>typeof</code> 的返回结果。注意最后两张的特殊情况。</p>
+      <div class="an_types" id="an_types"></div>
+    </section>
+
+    <section class="an_section">
+      <h2>二、容易踩的三个坑</h2>
+      <p class="an_note">
+        <code>typeof null</code> 返回 <code>"object"</code> 是 JS 诞生时的历史 bug，一直没修；
+        <code>typeof 函数</code> 返回 <code>"function"</code>；数字里还有 <code>NaN</code> 和 <code>Infinity</code> 两个特殊值。
+      </p>
+
+      <table class="an_table">
+        <thead><tr><th>表达式</th><th>结果</th><th>说明</th></tr></thead>
+        <tbody id="an_pit_body"></tbody>
+      </table>
+    </section>
+
+    <section class="an_section">
+      <h2>三、判断类型：typeof vs 更可靠的办法</h2>
+      <p class="an_note">点按钮，页面会逐条打印每种判断方式的输出，可以看出 <code>typeof</code> 在 null 与数组上并不靠谱。</p>
+      <button class="an_btn" id="an_btn_check">逐条验证</button>
+      <div class="an_out" id="an_out">// 点上面的按钮</div>
+    </section>
+
+    <a class="an_back" href="index.html">← 返回首页</a>
+  </div>
+
+  <script>
+    // 所有 JS 变量以 an_ 开头
+    const an_six = [
+      { an_k: 'string', an_n: '字符串', an_v: '秦梓焱', an_cls: 'an_t-string', an_d: '用引号包起来的一串文字，单双引号、反引号都行。' },
+      { an_k: 'number', an_n: '数字', an_v: 24001010401, an_cls: 'an_t-number', an_d: '整数、小数、负数都是 number，没有 int/float 之分。' },
+      { an_k: 'boolean', an_n: '布尔', an_v: true, an_cls: 'an_t-boolean', an_d: '只有 true 和 false 两个值，常用于条件判断。' },
+      { an_k: 'null', an_n: '空值', an_v: null, an_cls: 'an_t-null', an_d: '「有意为之的空」，需要手动赋值，typeof 却返回 object。' },
+      { an_k: 'undefined', an_n: '未定义', an_v: undefined, an_cls: 'an_t-undefined', an_d: '声明了但没赋值时，变量的默认值就是 undefined。' },
+      { an_k: 'object', an_n: '对象', an_v: { an_name: '秦梓焱', an_no: 24001010401 }, an_cls: 'an_t-object', an_d: '键值对集合；数组、函数、Date 也属于广义对象。' }
+    ];
+
+    // 把值渲染成看得懂的字符串
+    function an_show(an_v) {
+      if (an_v === undefined) return 'undefined';
+      if (an_v === null) return 'null';
+      if (typeof an_v === 'object') return JSON.stringify(an_v);
+      return String(an_v);
+    }
+
+    // ① 生成六张卡
+    function an_render_types() {
+      const an_box = document.getElementById('an_types');
+      an_six.forEach(function (an_t) {
+        const an_div = document.createElement('div');
+        an_div.className = 'an_type ' + an_t.an_cls;
+        an_div.innerHTML =
+          '<h3>' + an_t.an_n + ' <code>' + an_t.an_k + '</code></h3>' +
+          '<span class="an_val">' + an_show(an_t.an_v).replace(/</g, '&lt;') + '</span>' +
+          '<p>' + an_t.an_d + '</p>' +
+          '<span class="an_typeof">typeof → ' + typeof an_t.an_v + '</span>';
+        an_box.appendChild(an_div);
+      });
+    }
+    // ② 三个坑
+    function an_render_pits() {
+      const an_rows = [
+        { an_e: 'typeof null', an_r: typeof null, an_d: '返回 "object"，历史遗留 bug' },
+        { an_e: 'typeof undefined', an_r: typeof undefined, an_d: '正常返回 "undefined"' },
+        { an_e: 'typeof function () {}', an_r: typeof function () {}, an_d: '函数有专属的 "function"' },
+        { an_e: 'typeof []', an_r: typeof [], an_d: '数组也是 "object"，要靠 Array.isArray 判断' },
+        { an_e: 'Number("abc")', an_r: Number('abc'), an_d: '转不成数字就是 NaN' },
+        { an_e: '1 / 0', an_r: 1 / 0, an_d: '除零不报错，得到 Infinity' },
+        { an_e: '0.1 + 0.2', an_r: 0.1 + 0.2, an_d: '浮点数精度问题，不等于 0.3' },
+        { an_e: 'NaN === NaN', an_r: NaN === NaN, an_d: 'NaN 连自己都不等于自己，要用 Number.isNaN' }
+      ];
+      const an_body = document.getElementById('an_pit_body');
+      an_rows.forEach(function (an_r) {
+        const an_tr = document.createElement('tr');
+        an_tr.innerHTML =
+          '<td>' + an_r.an_e + '</td>' +
+          '<td class="an_bad">' + String(an_r.an_r) + '</td>' +
+          '<td>' + an_r.an_d + '</td>';
+        an_body.appendChild(an_tr);
+      });
+    }
+
+    // ③ 逐条验证
+    function an_check() {
+      const an_out = document.getElementById('an_out');
+      const an_lines = [];
+      const an_targets = [
+        { an_label: '字符串 "秦梓焱"', an_v: '秦梓焱' },
+        { an_label: '数字 24001010401', an_v: 24001010401 },
+        { an_label: '布尔 true', an_v: true },
+        { an_label: 'null', an_v: null },
+        { an_label: 'undefined', an_v: undefined },
+        { an_label: '对象 {name:"秦梓焱"}', an_v: { an_name: '秦梓焱' } },
+        { an_label: '数组 [1,2,3]', an_v: [1, 2, 3] },
+        { an_label: '函数 function(){}', an_v: function () {} }
+      ];
+
+      an_lines.push('值'.padEnd(26) + 'typeof'.padEnd(12) + 'Array.isArray' + '　　转成字符串');
+      an_lines.push('─'.repeat(78));
+
+      an_targets.forEach(function (an_t) {
+        an_lines.push(
+          an_t.an_label.padEnd(22) +
+          (typeof an_t.an_v).padEnd(12) +
+          String(Array.isArray(an_t.an_v)).padEnd(14) +
+          an_show(an_t.an_v).slice(0, 22)
+        );
+      });
+
+      an_lines.push('');
+      an_lines.push('结论：typeof 只能粗略判断，null 与数组都会返回 "object"。');
+      an_lines.push('      判断 null 用 v === null；判断数组用 Array.isArray(v)。');
+
+      an_out.textContent = an_lines.join('\n');
+      console.log('[14-2] 已逐条验证 ' + an_targets.length + ' 个值');
+    }
+
+    an_render_types();
+    an_render_pits();
+    document.getElementById('an_btn_check').addEventListener('click', an_check);
+  </script>
+</body>
+</html>

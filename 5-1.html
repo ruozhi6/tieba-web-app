@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5-1 层叠与继承（优先级 / inherit）· 高级网页设计 - 秦梓焱</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #0b1020;
+      --an_panel: #101830;
+      --an_border: #2b2545;
+      --an_text: #e5eaf2;
+      --an_muted: #8fa3bf;
+      --an_accent: #38bdf8;
+      --an_code: #fbbf24;
+      --an_ok: #34d399;
+      --an_warn: #f472b6;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--an_bg);
+      color: var(--an_text);
+      line-height: 1.75;
+      padding: 2rem;
+    }
+    .an_wrap { max-width: 920px; margin: 0 auto; }
+    .an_h1 { font-size: 1.95rem; }
+    .an_sub { color: var(--an_muted); margin: .3rem 0 1.8rem; }
+    .an_section {
+      background: var(--an_panel);
+      border: 1px solid var(--an_border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.6rem;
+    }
+    .an_section h2 { color: var(--an_accent); font-size: 1.12rem; margin-bottom: .4rem; }
+    .an_note { color: var(--an_muted); font-size: .9rem; margin-bottom: 1.1rem; }
+    code, .an_code { font-family: Consolas, "Courier New", monospace; color: var(--an_code); }
+    .an_back {
+      display: inline-block;
+      color: var(--an_accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .an_back:hover { text-decoration: underline; }
+
+    /* ========== 1. 优先级：同一条文字被不同选择器反复命中 ========== */
+    .an_demo-row {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: .5rem 1rem;
+      align-items: center;
+      padding: .55rem 0;
+      border-bottom: 1px dashed rgba(143, 163, 191, .22);
+      font-size: .93rem;
+    }
+    .an_demo-row:last-child { border-bottom: none; }
+    .an_tag { color: var(--an_muted); font-family: Consolas, monospace; font-size: .82rem; }
+    .an_prio-text { font-size: 1.02rem; }
+    .an_order-demo {
+      padding: .7rem .95rem;
+      border-left: 3px solid var(--an_ok);
+      background: #0c1526;
+      border-radius: .5rem;
+      font-size: 1rem;
+    }
+
+    /* 元素选择器：权重 0,0,1 */
+    p.an_prio-text { color: #94a3b8; }
+    /* 类选择器：权重 0,1,0 —— 覆盖元素选择器 */
+    .an_prio-class { color: #38bdf8; }
+    /* id 选择器：权重 1,0,0 —— 覆盖类选择器 */
+    #an_prio_id { color: #f472b6; }
+    /* !important —— 最高，覆盖行内样式以外的所有声明 */
+    .an_prio-important { color: #34d399 !important; }
+
+    /* ========== 2. 层叠：同权重后写的赢 ========== */
+    .an_order { color: #f472b6; }
+    .an_order { color: #34d399; }   /* 后写，最终生效 */
+
+    /* ========== 3. 继承 ========== */
+    .an_parent {
+      color: #fbbf24;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.05rem;
+      line-height: 2.1;
+      border: 2px solid var(--an_warn);
+      padding: .9rem 1rem;
+      border-radius: .6rem;
+    }
+    .an_child { border: 1px dashed rgba(251, 191, 36, .45); padding: .5rem .7rem; margin-top: .6rem; }
+    .an_child-inherit { color: inherit; border: inherit; }
+    .an_child-initial { color: initial; font-family: initial; }
+    .an_child-unset { color: unset; border: unset; }
+    .an_child-own { color: #38bdf8; border: 2px solid #38bdf8; }
+
+    /* ========== 表格 ========== */
+    .an_table { width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: .6rem; }
+    .an_table th, .an_table td {
+      text-align: left;
+      padding: .45rem .6rem;
+      border-bottom: 1px solid rgba(143, 163, 191, .2);
+    }
+    .an_table th { color: var(--an_accent); font-weight: 700; }
+    .an_table td:first-child { font-family: Consolas, monospace; color: var(--an_code); }
+
+    /* ========== 按钮与输出 ========== */
+    .an_btn {
+      background: var(--an_accent);
+      color: #08202e;
+      border: none;
+      padding: .55rem 1.1rem;
+      border-radius: .5rem;
+      font-weight: 700;
+      font-size: .9rem;
+      cursor: pointer;
+    }
+    .an_btn:hover { filter: brightness(1.12); }
+    .an_log {
+      margin-top: .9rem;
+      padding: .9rem 1rem;
+      background: #060a14;
+      border: 1px solid var(--an_border);
+      border-radius: .6rem;
+      font-family: Consolas, monospace;
+      font-size: .82rem;
+      color: #a5b4c8;
+      white-space: pre-wrap;
+      min-height: 3rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="an_wrap">
+    <h1 class="an_h1">5-1 · 层叠与继承</h1>
+    <p class="an_sub">CSS 的 Cascading（层叠）决定「谁赢」，Inheritance（继承）决定「没写的时候听谁的」</p>
+
+    <section class="an_section">
+      <h2>一、优先级：谁的权重高，谁生效</h2>
+      <p class="an_note">
+        下面五段文字写着同样的内容，但分别被 <code>*</code>、元素、类、id、<code>!important</code> 命中，
+        最终颜色由权重决定。行内 <code>style</code> 只在 <code>!important</code> 之下。
+      </p>
+
+      <div class="an_demo-row">
+        <span class="an_tag">只有 * 与元素选择器</span>
+        <span class="an_prio-text">通用选择器 / 元素选择器（0,0,1）</span>
+      </div>
+      <div class="an_demo-row">
+        <span class="an_tag">.an_prio-class</span>
+        <span class="an_prio-text an_prio-class">类选择器（0,1,0）覆盖元素选择器</span>
+      </div>
+      <div class="an_demo-row">
+        <span class="an_tag">#an_prio_id</span>
+        <span class="an_prio-text an_prio-class" id="an_prio_id">id 选择器（1,0,0）覆盖类选择器</span>
+      </div>
+      <div class="an_demo-row">
+        <span class="an_tag">行内 style</span>
+        <span class="an_prio-text" style="color:#c084fc">行内样式（1,0,0,0）覆盖 id</span>
+      </div>
+      <div class="an_demo-row">
+        <span class="an_tag">.an_prio-important</span>
+        <span class="an_prio-text an_prio-class an_prio-important" style="color:#c084fc">!important 连行内也能盖掉</span>
+      </div>
+
+      <table class="an_table">
+        <thead>
+          <tr><th>选择器 / 写法</th><th>权重</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>*</td><td>0,0,0,0</td><td>通配符，权重最低</td></tr>
+          <tr><td>p</td><td>0,0,0,1</td><td>元素（标签）选择器</td></tr>
+          <tr><td>.an_x</td><td>0,0,1,0</td><td>类、伪类、属性选择器</td></tr>
+          <tr><td>#an_x</td><td>0,1,0,0</td><td>id 选择器</td></tr>
+          <tr><td>style="..."</td><td>1,0,0,0</td><td>行内样式，权重最高（除 !important）</td></tr>
+          <tr><td>color: red !important</td><td>最高</td><td>不参与权重比较，直接压过一切</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="an_section">
+      <h2>二、层叠顺序：权重相同，后写的赢</h2>
+      <p class="an_note">
+        样式表里 <code>.an_order</code> 写了两遍：先粉后绿。两个选择器权重完全一样，
+        于是按书写顺序，后出现的绿色生效。这就是「层叠」最直观的表现。
+      </p>
+      <p class="an_order-demo an_order">我先被写成粉色，后来又被写成绿色 → 现在显示绿色</p>
+    </section>
+
+    <section class="an_section">
+      <h2>三、继承：哪些属性会自动传给子元素</h2>
+      <p class="an_note">
+        父盒子设置了颜色、字体、行高与边框。子元素<b>没有</b>自己的样式时会继承文字类属性（color / font / line-height），
+        但<b>不会</b>继承盒模型类属性（border / padding / margin）。
+      </p>
+
+      <div class="an_parent">
+        父元素：color 与 font-family 会被继承，border 不会被继承
+        <div class="an_child">子元素 1：什么都没写 → 文字颜色/字体跟着父元素，但<b>没有</b>父元素的边框</div>
+        <div class="an_child an_child-inherit">子元素 2：<code>color: inherit; border: inherit</code> → 主动继承文字与边框</div>
+        <div class="an_child an_child-initial">子元素 3：<code>color: initial; font-family: initial</code> → 回到浏览器默认（黑字、默认字体）</div>
+        <div class="an_child an_child-unset">子元素 4：<code>color: unset; border: unset</code> → 可继承属性照常继承，不可继承属性变成初始值</div>
+        <div class="an_child an_child-own">子元素 5：自己写死样式 → 优先级高于继承，覆盖父元素</div>
+      </div>
+
+      <table class="an_table">
+        <thead>
+          <tr><th>关键字</th><th>行为</th><th>本例表现</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>inherit</td><td>强制取父元素的计算值</td><td>文字与边框都跟着父元素</td></tr>
+          <tr><td>initial</td><td>回到 CSS 规范定义的初始值</td><td>黑字、默认衬线/无衬线字体</td></tr>
+          <tr><td>unset</td><td>可继承属性同 inherit，否则同 initial</td><td>文字继承、边框消失</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="an_section">
+      <h2>四、实测：用 getComputedStyle 看真正生效的值</h2>
+      <p class="an_note">
+        页面上「看起来」怎样不算数，浏览器算出来的 computed value 才是结果。
+        点下面的按钮，读出上面几个元素最终生效的 color / border / font-family。
+      </p>
+      <button class="an_btn" id="an_btn_probe">读取实际生效值</button>
+      <pre class="an_log" id="an_log">（还没读取）</pre>
+    </section>
+
+    <a class="an_back" href="index.html">← 返回首页</a>
+  </div>
+
+  <script>
+    // 所有 JS 变量以 an_ 开头
+    const an_btn_probe = document.getElementById('an_btn_probe');
+    const an_log = document.getElementById('an_log');
+
+    // 要探测的元素：选择器 → 友好名字
+    const an_targets = [
+      { an_sel: '.an_prio-class', an_name: '类选择器命中的文字' },
+      { an_sel: '#an_prio_id', an_name: 'id 选择器命中的文字' },
+      { an_sel: '.an_prio-important', an_name: '!important 命中的文字' },
+      { an_sel: '.an_order', an_name: '层叠后写的文字' },
+      { an_sel: '.an_child-initial', an_name: '子元素 3（initial）' },
+      { an_sel: '.an_child-unset', an_name: '子元素 4（unset）' }
+    ];
+
+    function an_probe() {
+      let an_out = '元素'.padEnd(26) + 'color'.padEnd(22) + 'border-style' + '\n';
+      an_out += '-'.repeat(66) + '\n';
+      an_targets.forEach(function (an_item) {
+        const an_el = document.querySelector(an_item.an_sel);
+        if (!an_el) return;
+        const an_cs = getComputedStyle(an_el);
+        an_out += an_item.an_name.padEnd(24)
+                + an_cs.color.padEnd(22)
+                + an_cs.borderTopStyle + '\n';
+      });
+      an_log.textContent = an_out;
+      console.log('[5-1] 已读取计算样式', an_targets.length + ' 个元素');
+    }
+
+    an_btn_probe.addEventListener('click', an_probe);
+  </script>
+</body>
+</html>

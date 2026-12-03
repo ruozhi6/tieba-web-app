@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5-2 盒模型（content / padding / border / margin）· 高级网页设计 - 秦梓焱</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #0b1020;
+      --an_panel: #101830;
+      --an_border: #2b2545;
+      --an_text: #e5eaf2;
+      --an_muted: #8fa3bf;
+      --an_accent: #fbbf24;
+      --an_code: #7dd3fc;
+      --an_margin: #f472b6;
+      --an_bd: #38bdf8;
+      --an_pad: #34d399;
+      --an_content: #fbbf24;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--an_bg);
+      color: var(--an_text);
+      line-height: 1.75;
+      padding: 2rem;
+    }
+    .an_wrap { max-width: 940px; margin: 0 auto; }
+    .an_h1 { font-size: 1.95rem; }
+    .an_sub { color: var(--an_muted); margin: .3rem 0 1.8rem; }
+    .an_section {
+      background: var(--an_panel);
+      border: 1px solid var(--an_border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.6rem;
+    }
+    .an_section h2 { color: var(--an_accent); font-size: 1.12rem; margin-bottom: .4rem; }
+    .an_note { color: var(--an_muted); font-size: .9rem; margin-bottom: 1.1rem; }
+    code, .an_code { font-family: Consolas, "Courier New", monospace; color: var(--an_code); }
+    .an_back {
+      display: inline-block;
+      color: var(--an_accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .an_back:hover { text-decoration: underline; }
+
+    /* ========== 1. 解剖一个盒子：从外到内四层 ========== */
+    .an_anatomy { width: 320px; margin: .9rem auto 1rem; }
+    .an_layer-margin {
+      background: rgba(244, 114, 182, .16);
+      border: 1px dashed var(--an_margin);
+      padding: 18px;
+      position: relative;
+    }
+    .an_layer-border {
+      background: rgba(56, 189, 248, .16);
+      border: 10px solid var(--an_bd);
+      padding: 18px;
+    }
+    .an_layer-padding {
+      background: rgba(52, 211, 153, .16);
+      padding: 18px;
+    }
+    .an_layer-content {
+      background: var(--an_content);
+      color: #23180a;
+      font-weight: 700;
+      text-align: center;
+      padding: .8rem .4rem;
+      font-size: .85rem;
+    }
+    .an_tag-label {
+      position: absolute;
+      top: -11px;
+      left: 8px;
+      background: var(--an_bg);
+      padding: 0 .4rem;
+      font-size: .74rem;
+      color: var(--an_margin);
+      font-family: Consolas, monospace;
+    }
+    .an_tag-label-inside {
+      position: absolute;
+      top: 2px;
+      right: 8px;
+      font-size: .72rem;
+      color: var(--an_bd);
+      font-family: Consolas, monospace;
+    }
+    .an_legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem 1.1rem;
+      justify-content: center;
+      font-size: .82rem;
+      color: var(--an_muted);
+    }
+    .an_legend i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: .35rem;
+    }
+
+    /* ========== 2. content-box 与 border-box 对比 ========== */
+    .an_compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.2rem;
+    }
+    .an_case {
+      border: 1px solid var(--an_border);
+      border-radius: .7rem;
+      padding: 1rem;
+    }
+    .an_case h3 { font-size: .95rem; color: var(--an_accent); margin-bottom: .2rem; }
+    .an_case > p { color: var(--an_muted); font-size: .82rem; margin-bottom: .9rem; }
+    /* 同一个 width: 200px，padding 20px，border 10px */
+    .an_sample {
+      width: 200px;
+      padding: 20px;
+      border: 10px solid var(--an_bd);
+      background: rgba(251, 191, 36, .18);
+      color: var(--an_text);
+      font-size: .8rem;
+      text-align: center;
+      margin: 0 auto;
+    }
+    .an_case-content .an_sample { box-sizing: content-box; }
+    .an_case-border .an_sample { box-sizing: border-box; }
+    .an_measure {
+      margin-top: .9rem;
+      font-family: Consolas, monospace;
+      font-size: .82rem;
+      color: var(--an_muted);
+      text-align: center;
+      line-height: 1.7;
+    }
+    .an_measure b { color: var(--an_accent); }
+
+    /* ========== 3. 交互区 ========== */
+    .an_controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .7rem 1.2rem;
+      margin-bottom: 1rem;
+      font-size: .86rem;
+      color: var(--an_muted);
+    }
+    .an_controls label { display: flex; align-items: center; gap: .45rem; }
+    .an_controls input[type="range"] { width: 120px; accent-color: var(--an_accent); }
+    .an_controls output { color: var(--an_accent); font-family: Consolas, monospace; }
+    .an_live {
+      width: 220px;
+      height: 120px;
+      margin: 0 auto;
+      padding: 12px;
+      border: 6px solid var(--an_bd);
+      background: rgba(52, 211, 153, .18);
+      box-sizing: content-box;
+      color: var(--an_text);
+      font-size: .8rem;
+      text-align: center;
+      transition: padding .18s ease, border-width .18s ease;
+    }
+    .an_metrics {
+      margin-top: 1rem;
+      padding: .9rem 1rem;
+      background: #060a14;
+      border: 1px solid var(--an_border);
+      border-radius: .6rem;
+      font-family: Consolas, monospace;
+      font-size: .82rem;
+      color: #a5b4c8;
+      white-space: pre-wrap;
+      line-height: 1.8;
+    }
+
+    .an_table { width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: .9rem; }
+    .an_table th, .an_table td {
+      text-align: left;
+      padding: .45rem .6rem;
+      border-bottom: 1px solid rgba(143, 163, 191, .2);
+    }
+    .an_table th { color: var(--an_accent); }
+    .an_table td:first-child { font-family: Consolas, monospace; color: var(--an_code); }
+  </style>
+</head>
+<body>
+  <div class="an_wrap">
+    <h1 class="an_h1">5-2 · 盒子模型</h1>
+    <p class="an_sub">content → padding → border → margin，由内到外四层，以及 <code>box-sizing</code> 的两种算法</p>
+
+    <section class="an_section">
+      <h2>一、解剖一个盒子</h2>
+      <p class="an_note">
+        从里到外：<b>内容区 content</b> 装文字和子元素；<b>内边距 padding</b> 是内容到边框的距离（背景色会延伸到这里）；
+        <b>边框 border</b> 是可见的线；<b>外边距 margin</b> 是盒子与其他盒子之间的空白（永远透明）。
+      </p>
+
+      <div class="an_anatomy">
+        <div class="an_layer-margin">
+          <span class="an_tag-label">margin 外边距</span>
+          <div class="an_layer-border">
+            <div class="an_layer-padding">
+              <div class="an_layer-content">content 内容区</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="an_legend">
+        <span><i style="background:#f472b6"></i>margin</span>
+        <span><i style="background:#38bdf8"></i>border</span>
+        <span><i style="background:#34d399"></i>padding</span>
+        <span><i style="background:#fbbf24"></i>content</span>
+      </div>
+
+      <table class="an_table">
+        <thead><tr><th>层</th><th>对应属性</th><th>是否画背景</th><th>是否撑大盒子</th></tr></thead>
+        <tbody>
+          <tr><td>content</td><td>width / height</td><td>是</td><td>是（内容本身）</td></tr>
+          <tr><td>padding</td><td>padding-*</td><td>是</td><td>是（content-box 下）</td></tr>
+          <tr><td>border</td><td>border-*</td><td>是</td><td>是（content-box 下）</td></tr>
+          <tr><td>margin</td><td>margin-*</td><td>否（透明）</td><td>不影响自身尺寸，只影响占位</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="an_section">
+      <h2>二、content-box 与 border-box：同一个 width 差多少</h2>
+      <p class="an_note">
+        两个盒子都写了 <code>width: 200px</code>、<code>padding: 20px</code>、<code>border: 10px</code>。
+        左边 <code>content-box</code>（默认值）：width 只算内容区，实际占位 = 200 + 20×2 + 10×2；
+        右边 <code>border-box</code>：width 里包含 padding 和 border，内容区被压缩。
+      </p>
+
+      <div class="an_compare">
+        <div class="an_case an_case-content">
+          <h3>box-sizing: content-box</h3>
+          <p>内容区宽 = 200px，再往外加 padding 与 border</p>
+          <div class="an_sample">内容区 200px</div>
+          <div class="an_measure" id="an_measure_content">计算中…</div>
+        </div>
+        <div class="an_case an_case-border">
+          <h3>box-sizing: border-box</h3>
+          <p>总宽固定 200px，padding 与 border 从里面扣</p>
+          <div class="an_sample">内容区 200px</div>
+          <div class="an_measure" id="an_measure_border">计算中…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="an_section">
+      <h2>三、改一改，看它怎么变</h2>
+      <p class="an_note">拖动滑块调整 padding 与 border，下面显示浏览器实时算出的真实尺寸。</p>
+
+      <div class="an_controls">
+        <label>padding
+          <input type="range" id="an_range_pad" min="0" max="40" value="12">
+          <output id="an_out_pad">12px</output>
+        </label>
+        <label>border
+          <input type="range" id="an_range_bd" min="0" max="30" value="6">
+          <output id="an_out_bd">6px</output>
+        </label>
+      </div>
+
+      <div class="an_live" id="an_live">width: 220px / height: 120px<br>content-box</div>
+      <div class="an_metrics" id="an_metrics"></div>
+    </section>
+
+    <a class="an_back" href="index.html">← 返回首页</a>
+  </div>
+
+  <script>
+    // 所有 JS 变量以 an_ 开头
+    const an_live = document.getElementById('an_live');
+    const an_metrics = document.getElementById('an_metrics');
+    const an_range_pad = document.getElementById('an_range_pad');
+    const an_range_bd = document.getElementById('an_range_bd');
+    const an_out_pad = document.getElementById('an_out_pad');
+    const an_out_bd = document.getElementById('an_out_bd');
+
+    // 静态对比区：读 offsetWidth（含 padding + border）与内容宽
+    function an_fill_static() {
+      const an_pairs = [
+        { an_sel: '.an_case-content .an_sample', an_id: 'an_measure_content' },
+        { an_sel: '.an_case-border .an_sample', an_id: 'an_measure_border' }
+      ];
+      an_pairs.forEach(function (an_p) {
+        const an_el = document.querySelector(an_p.an_sel);
+        const an_cs = getComputedStyle(an_el);
+        document.getElementById(an_p.an_id).innerHTML =
+          '内容宽 <b>' + parseFloat(an_cs.width) + 'px</b>　' +
+          '内容高 <b>' + parseFloat(an_cs.height) + 'px</b><br>' +
+          '实际占位 offsetWidth <b>' + an_el.offsetWidth + 'px</b>';
+      });
+    }
+
+    // 交互区：实时改写 padding / border
+    function an_update_live() {
+      const an_pad = an_range_pad.value;
+      const an_bd = an_range_bd.value;
+      an_out_pad.textContent = an_pad + 'px';
+      an_out_bd.textContent = an_bd + 'px';
+
+      an_live.style.padding = an_pad + 'px';
+      an_live.style.borderWidth = an_bd + 'px';
+
+      const an_cs = getComputedStyle(an_live);
+      const an_contentW = parseFloat(an_cs.width);
+      const an_contentH = parseFloat(an_cs.height);
+      an_metrics.textContent =
+        '声明：width 220px / height 120px，box-sizing: ' + an_cs.boxSizing + '\n' +
+        '内容区：' + an_contentW + ' × ' + an_contentH + ' px\n' +
+        '内容 + padding：' + (an_contentW + an_pad * 2) + ' × ' + (an_contentH + an_pad * 2) + ' px\n' +
+        '再算 border 的总占位：' + an_live.offsetWidth + ' × ' + an_live.offsetHeight + ' px\n' +
+        '若换成 border-box，同样的 220 × 120 就会把 padding 和 border 扣在里面。';
+    }
+
+    an_range_pad.addEventListener('input', an_update_live);
+    an_range_bd.addEventListener('input', an_update_live);
+    window.addEventListener('load', function () {
+      an_fill_static();
+      an_update_live();
+    });
+  </script>
+</body>
+</html>

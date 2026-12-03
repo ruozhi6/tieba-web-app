@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>15-1 拍七游戏（循环 + 条件判断）· 高级网页设计 - 秦梓焱</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #0b1020;
+      --an_panel: #101830;
+      --an_border: #2b2545;
+      --an_text: #e5eaf2;
+      --an_muted: #8fa3bf;
+      --an_accent: #f472b6;
+      --an_code: #fbbf24;
+      --an_ok: #34d399;
+      --an_pass: #f87171;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--an_bg);
+      color: var(--an_text);
+      line-height: 1.75;
+      padding: 2rem;
+    }
+    .an_wrap { max-width: 940px; margin: 0 auto; }
+    .an_h1 { font-size: 1.95rem; }
+    .an_sub { color: var(--an_muted); margin: .3rem 0 1.8rem; }
+    .an_section {
+      background: var(--an_panel);
+      border: 1px solid var(--an_border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.6rem;
+    }
+    .an_section h2 { color: var(--an_accent); font-size: 1.12rem; margin-bottom: .4rem; }
+    .an_note { color: var(--an_muted); font-size: .9rem; margin-bottom: 1rem; }
+    code { font-family: Consolas, monospace; color: var(--an_code); }
+    .an_back {
+      display: inline-block;
+      color: var(--an_accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .an_back:hover { text-decoration: underline; }
+
+    .an_row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .7rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .an_input {
+      width: 110px;
+      background: #060a14;
+      border: 1px solid var(--an_border);
+      border-radius: .5rem;
+      color: var(--an_text);
+      padding: .5rem .7rem;
+      font-size: .92rem;
+      font-family: Consolas, monospace;
+      outline: none;
+    }
+    .an_input:focus { border-color: var(--an_accent); }
+    .an_btn {
+      background: var(--an_accent);
+      color: #2a0d1c;
+      border: none;
+      padding: .55rem 1.05rem;
+      border-radius: .5rem;
+      font-weight: 700;
+      font-size: .9rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .an_btn:hover { filter: brightness(1.12); }
+    .an_btn:disabled { opacity: .45; cursor: not-allowed; }
+    .an_btn-ghost {
+      background: transparent;
+      color: var(--an_accent);
+      border: 1px solid var(--an_accent);
+    }
+
+    /* 报数格子 */
+    .an_board {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+      gap: .5rem;
+      min-height: 60px;
+    }
+    .an_cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 46px;
+      border-radius: .5rem;
+      border: 1px solid var(--an_border);
+      background: #0c1526;
+      font-family: Consolas, monospace;
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--an_text);
+      transition: transform .18s ease, border-color .18s ease;
+    }
+    .an_cell-pass {
+      background: rgba(248, 113, 113, .16);
+      border-color: var(--an_pass);
+      color: var(--an_pass);
+      font-size: .82rem;
+      letter-spacing: .04em;
+    }
+    .an_cell-fresh {
+      animation: an_pop .3s ease;
+      border-color: var(--an_accent);
+    }
+    @keyframes an_pop {
+      0%   { transform: scale(.6); opacity: .2; }
+      60%  { transform: scale(1.12); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* 统计 */
+    .an_stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: .8rem;
+      margin-top: 1.2rem;
+    }
+    .an_stat {
+      border: 1px solid var(--an_border);
+      border-radius: .7rem;
+      padding: .7rem .9rem;
+      background: #0c1526;
+    }
+    .an_stat span { display: block; color: var(--an_muted); font-size: .78rem; }
+    .an_stat b { font-family: Georgia, serif; font-size: 1.6rem; color: var(--an_accent); }
+    .an_stat.an_stat-pass b { color: var(--an_pass); }
+
+    .an_table { width: 100%; border-collapse: collapse; font-size: .86rem; margin-top: .6rem; }
+    .an_table th, .an_table td {
+      text-align: left;
+      padding: .45rem .6rem;
+      border-bottom: 1px solid rgba(143, 163, 191, .2);
+    }
+    .an_table th { color: var(--an_accent); }
+    .an_table td:first-child { font-family: Consolas, monospace; color: var(--an_code); white-space: nowrap; }
+    .an_yes { color: var(--an_pass); font-weight: 700; }
+    .an_no { color: var(--an_ok); }
+  </style>
+</head>
+<body>
+  <div class="an_wrap">
+    <h1 class="an_h1">15-1 · 拍七游戏</h1>
+    <p class="an_sub">从 1 报到 N：<b>7 的倍数</b>或<b>数字里含 7</b> 就要喊「过」，用 <code>for</code> 循环 + <code>if</code> 判断实现</p>
+
+    <section class="an_section">
+      <h2>规则</h2>
+      <p class="an_note">
+        轮流报数：1、2、3…… 遇到 <span class="an_yes">7 的倍数</span>（7、14、21…）或 <span class="an_yes">含有数字 7</span>（7、17、27、70…）时不能报数，要拍一下手喊「过」。
+        两种条件同时命中（如 70、77）也只算一次「过」。
+      </p>
+
+      <div class="an_row">
+        <label>报到
+          <input class="an_input" id="an_input_n" type="number" value="50" min="1" max="200">
+          为止
+        </label>
+        <button class="an_btn" id="an_btn_run">立即生成</button>
+        <button class="an_btn an_btn-ghost" id="an_btn_play">逐条播放</button>
+        <button class="an_btn an_btn-ghost" id="an_btn_reset">清空</button>
+      </div>
+
+      <div class="an_board" id="an_board"></div>
+
+      <div class="an_stats">
+        <div class="an_stat"><span>报了几个数</span><b id="an_st_total">0</b></div>
+        <div class="an_stat an_stat-pass"><span>「过」了几次</span><b id="an_st_pass">0</b></div>
+        <div class="an_stat"><span>7 的倍数</span><b id="an_st_mul">0</b></div>
+        <div class="an_stat"><span>含数字 7</span><b id="an_st_has">0</b></div>
+      </div>
+    </section>
+
+    <section class="an_section">
+      <h2>判断逻辑</h2>
+      <p class="an_note">下面这张表把 1–30 的判断过程摊开，方便对照代码。</p>
+      <table class="an_table">
+        <thead><tr><th>数字</th><th>i % 7 === 0</th><th>含 "7"</th><th>该喊</th></tr></thead>
+        <tbody id="an_logic_body"></tbody>
+      </table>
+    </section>
+
+    <a class="an_back" href="index.html">← 返回首页</a>
+  </div>
+
+  <script>
+    // 所有 JS 变量以 an_ 开头
+    const an_board = document.getElementById('an_board');
+    const an_input_n = document.getElementById('an_input_n');
+    const an_st_total = document.getElementById('an_st_total');
+    const an_st_pass = document.getElementById('an_st_pass');
+    const an_st_mul = document.getElementById('an_st_mul');
+    const an_st_has = document.getElementById('an_st_has');
+    const an_btn_play = document.getElementById('an_btn_play');
+
+    let an_timer = null;
+
+    // 判断某个数要不要喊「过」
+    function an_is_pass(an_n) {
+      const an_mul = an_n % 7 === 0;
+      const an_has = String(an_n).indexOf('7') !== -1;
+      return { an_pass: an_mul || an_has, an_mul: an_mul, an_has: an_has };
+    }
+
+    // 取当前用户输入的 N，并夹在 1–200
+    function an_get_n() {
+      let an_n = parseInt(an_input_n.value, 10);
+      if (isNaN(an_n) || an_n < 1) an_n = 1;
+      if (an_n > 200) an_n = 200;
+      an_input_n.value = an_n;
+      return an_n;
+    }
+
+    // 造一个格子
+    function an_make_cell(an_n, an_fresh) {
+      const an_r = an_is_pass(an_n);
+      const an_cell = document.createElement('div');
+      an_cell.className = 'an_cell' + (an_r.an_pass ? ' an_cell-pass' : '');
+      if (an_fresh) an_cell.className += ' an_cell-fresh';
+      an_cell.textContent = an_r.an_pass ? '过' : an_n;
+      an_cell.title = an_n + (an_r.an_pass ? '（' + (an_r.an_mul ? '7 的倍数 ' : '') + (an_r.an_has ? '含 7' : '') + '）' : '');
+      return an_cell;
+    }
+
+    // 一次性生成 + 统计
+    function an_run() {
+      an_stop();
+      an_board.innerHTML = '';
+      const an_n = an_get_n();
+      let an_pass = 0, an_mul = 0, an_has = 0;
+
+      for (let an_i = 1; an_i <= an_n; an_i++) {
+        const an_r = an_is_pass(an_i);
+        if (an_r.an_pass) an_pass++;
+        if (an_r.an_mul) an_mul++;
+        if (an_r.an_has) an_has++;
+        an_board.appendChild(an_make_cell(an_i, false));
+      }
+
+      an_st_total.textContent = an_n;
+      an_st_pass.textContent = an_pass;
+      an_st_mul.textContent = an_mul;
+      an_st_has.textContent = an_has;
+      console.log('[15-1] 1–' + an_n + '：' + an_pass + ' 次拍七');
+    }
+
+    // 逐条播放
+    function an_play() {
+      an_stop();
+      an_board.innerHTML = '';
+      const an_n = an_get_n();
+      let an_i = 1;
+      an_btn_play.disabled = true;
+
+      an_timer = setInterval(function () {
+        if (an_i > an_n) {
+          an_stop();
+          an_run_stats_only(an_n);
+          return;
+        }
+        an_board.appendChild(an_make_cell(an_i, true));
+        an_i++;
+        an_board.lastChild.scrollIntoView({ block: 'nearest' });
+      }, 90);
+    }
+
+    // 播放结束后只刷新统计（不重建格子）
+    function an_run_stats_only(an_n) {
+      let an_pass = 0, an_mul = 0, an_has = 0;
+      for (let an_i = 1; an_i <= an_n; an_i++) {
+        const an_r = an_is_pass(an_i);
+        if (an_r.an_pass) an_pass++;
+        if (an_r.an_mul) an_mul++;
+        if (an_r.an_has) an_has++;
+      }
+      an_st_total.textContent = an_n;
+      an_st_pass.textContent = an_pass;
+      an_st_mul.textContent = an_mul;
+      an_st_has.textContent = an_has;
+    }
+
+    function an_stop() {
+      if (an_timer) {
+        clearInterval(an_timer);
+        an_timer = null;
+      }
+      an_btn_play.disabled = false;
+    }
+
+    function an_reset() {
+      an_stop();
+      an_board.innerHTML = '';
+      an_st_total.textContent = '0';
+      an_st_pass.textContent = '0';
+      an_st_mul.textContent = '0';
+      an_st_has.textContent = '0';
+    }
+
+    // 判断过程表：1–30
+    function an_render_logic() {
+      const an_body = document.getElementById('an_logic_body');
+      for (let an_i = 1; an_i <= 30; an_i++) {
+        const an_r = an_is_pass(an_i);
+        const an_tr = document.createElement('tr');
+        an_tr.innerHTML =
+          '<td>' + an_i + '</td>' +
+          '<td class="' + (an_r.an_mul ? 'an_yes' : 'an_no') + '">' + (an_r.an_mul ? '是' : '否') + '</td>' +
+          '<td class="' + (an_r.an_has ? 'an_yes' : 'an_no') + '">' + (an_r.an_has ? '是' : '否') + '</td>' +
+          '<td class="' + (an_r.an_pass ? 'an_yes' : 'an_no') + '">' + (an_r.an_pass ? '过' : an_i) + '</td>';
+        an_body.appendChild(an_tr);
+      }
+    }
+
+    document.getElementById('an_btn_run').addEventListener('click', an_run);
+    document.getElementById('an_btn_play').addEventListener('click', an_play);
+    document.getElementById('an_btn_reset').addEventListener('click', an_reset);
+    an_input_n.addEventListener('keydown', function (an_ev) {
+      if (an_ev.key === 'Enter') an_run();
+    });
+
+    an_render_logic();
+    an_run();
+  </script>
+</body>
+</html>

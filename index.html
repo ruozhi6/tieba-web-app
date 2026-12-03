@@ -185,10 +185,71 @@
             font-size: 13px;
         }
 
+        .an_projects_entry {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            margin-top: 28px;
+            padding: 24px 28px;
+            color: #fff;
+            text-decoration: none;
+            background: linear-gradient(135deg, #172a46 0%, #2c6e9f 100%);
+            border-radius: 8px;
+            box-shadow: 0 14px 30px rgba(23, 42, 70, 0.18);
+            transition: transform 180ms ease, box-shadow 180ms ease;
+        }
+
+        .an_projects_entry:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(23, 42, 70, 0.24);
+        }
+
+        .an_projects_entry_kicker {
+            display: block;
+            color: #f7bd8c;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2.4px;
+        }
+
+        .an_projects_entry strong {
+            display: block;
+            margin-top: 6px;
+            font-size: 24px;
+            letter-spacing: -0.2px;
+            line-height: 1.35;
+        }
+
+        .an_projects_entry_desc {
+            display: block;
+            margin-top: 4px;
+            color: rgba(255, 255, 255, 0.68);
+            font-size: 13px;
+        }
+
+        .an_projects_entry_arrow {
+            flex: 0 0 auto;
+            color: #f7bd8c;
+            font-size: 28px;
+        }
+
         @media (max-width: 720px) {
             .page {
                 width: min(100% - 28px, 520px);
                 padding-top: 20px;
+            }
+
+            .an_projects_entry {
+                padding: 20px;
+            }
+
+            .an_projects_entry strong {
+                font-size: 20px;
+            }
+
+            .an_projects_entry_arrow {
+                font-size: 22px;
             }
 
             header,
@@ -227,9 +288,18 @@
         </header>
 
         <section class="intro">
-            <p>这里收录本目录下的全部网页练习。从 HTML 基础结构到表单，再到 CSS 选择器、动画与媒体查询，接着到 JavaScript 程序结构、贴吧网页元素设计与图像解决方案，然后到 JSON 展示、接口数据（fetch）、接口测试工具、定时器与 Promise 异步流程，再到 canvas 动画与架构图、SVG 架构图、ECharts 图表、mermaid 流程图与 ER 图、three.js 3D 图表，最后到 Excel 商业评论上传与大模型评价（饼图 + 精选评论），按课堂实践顺序浏览每一个页面。</p>
-            <span class="count">28 个实践页面</span>
+            <p>这里收录本目录下的全部网页练习。从 HTML 基础结构到表单，再到 CSS 选择器、层叠与继承、盒子模型、上图下文与左图右文、过渡与 CSS3 3D 动画、媒体查询，接着到 JavaScript 数据类型、拍七游戏与程序结构、贴吧网页元素设计与图像解决方案，然后到 JSON 展示、接口数据（fetch）、接口测试工具、定时器与 Promise 异步流程，再到 canvas 动画与架构图、SVG 架构图、ECharts 图表、mermaid 流程图与 ER 图、three.js 3D 图表，最后到 Excel 商业评论上传与大模型评价（饼图 + 精选评论），按课堂实践顺序浏览每一个页面。</p>
+            <span class="count">37 个实践页面</span>
         </section>
+
+        <a class="an_projects_entry" href="projects.html">
+            <span>
+                <span class="an_projects_entry_kicker">WEB 端 + APP 端 / 综合项目总览</span>
+                <strong>网页元素设计 + 图像解决方案</strong>
+                <span class="an_projects_entry_desc">一个网页端，一个 App 端：贴吧 Web 首页与移动端下导航</span>
+            </span>
+            <span class="an_projects_entry_arrow" aria-hidden="true">&#8594;</span>
+        </a>
 
         <nav class="works" aria-label="课堂实践页面">
             <a class="work" href="2-1.html">
@@ -257,6 +327,16 @@
                 <span><h2>CSS 进阶</h2><p>群组、后代与层叠选择器</p></span>
                 <span class="open" aria-hidden="true">&#8594;</span>
             </a>
+            <a class="work" href="5-1.html">
+                <span class="work-top"><span class="number">05-1</span><span class="topic">CSS</span></span>
+                <span><h2>层叠与继承</h2><p>优先级权重、层叠顺序与 inherit</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="5-2%E7%9B%92%E6%A8%A1%E5%9E%8B.html">
+                <span class="work-top"><span class="number">05-2</span><span class="topic">BOX</span></span>
+                <span><h2>盒子模型</h2><p>content / padding / border / margin 与 box-sizing</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
             <a class="work" href="6-1.html">
                 <span class="work-top"><span class="number">06-1</span><span class="topic">FLEX</span></span>
                 <span><h2>弹性盒子布局</h2><p>flex 换行、居中与子项伸缩</p></span>
@@ -267,9 +347,24 @@
                 <span><h2>图文列表布局</h2><p>标题与“更多”按钮的弹性对齐</p></span>
                 <span class="open" aria-hidden="true">&#8594;</span>
             </a>
+            <a class="work" href="7-1%20%E4%B8%8A%E5%9B%BE%E4%B8%8B%E6%96%87.html">
+                <span class="work-top"><span class="number">07-1</span><span class="topic">FLEX</span></span>
+                <span><h2>上图下文</h2><p>图片在上、标题与说明在下，16:9 裁切</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="7-2%20%E5%B7%A6%E5%9B%BE%E5%8F%B3%E6%96%87.html">
+                <span class="work-top"><span class="number">07-2</span><span class="topic">FLEX</span></span>
+                <span><h2>左图右文</h2><p>缩略图在左、标题摘要在右的图文列表</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
             <a class="work" href="8-1%20css3%E9%80%89%E6%8B%A9%E5%99%A8.html">
                 <span class="work-top"><span class="number">08-1</span><span class="topic">CSS3</span></span>
                 <span><h2>CSS3 选择器</h2><p>12 个小盒子演示各类选择器</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="9-1.transition.html">
+                <span class="work-top"><span class="number">09-1</span><span class="topic">TRANSITION</span></span>
+                <span><h2>transition 过渡</h2><p>九宫格 hover 放大 / 遮罩 / 展开 + 缓动对比</p></span>
                 <span class="open" aria-hidden="true">&#8594;</span>
             </a>
             <a class="work" href="10-1.html">
@@ -285,6 +380,26 @@
             <a class="work" href="10-3.html">
                 <span class="work-top"><span class="number">10-3</span><span class="topic">MEDIA</span></span>
                 <span><h2>媒体查询</h2><p>viewport 变化切换背景色</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="11-2.html">
+                <span class="work-top"><span class="number">11-2</span><span class="topic">3D</span></span>
+                <span><h2>CSS3 3D 动画</h2><p>perspective + preserve-3d 的旋转立方体</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="14-1.html">
+                <span class="work-top"><span class="number">14-1</span><span class="topic">JS</span></span>
+                <span><h2>第一个 JS 程序</h2><p>let / const / var、控制台输出与报错调试</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="14-2.html">
+                <span class="work-top"><span class="number">14-2</span><span class="topic">JS</span></span>
+                <span><h2>六种数据类型</h2><p>string / number / boolean / null / undefined / object</p></span>
+                <span class="open" aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="work" href="15-1.html">
+                <span class="work-top"><span class="number">15-1</span><span class="topic">JS</span></span>
+                <span><h2>拍七游戏</h2><p>7 的倍数或含 7 喊「过」，循环 + 条件判断</p></span>
                 <span class="open" aria-hidden="true">&#8594;</span>
             </a>
             <a class="work" href="15-2.html">

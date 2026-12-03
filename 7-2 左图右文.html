@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>7-2 左图右文 图文列表 · 高级网页设计 - 秦梓焱</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #0b1020;
+      --an_panel: #101830;
+      --an_border: #2b2545;
+      --an_text: #e5eaf2;
+      --an_muted: #8fa3bf;
+      --an_accent: #38bdf8;
+      --an_code: #fbbf24;
+      --an_hit: #f472b6;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--an_bg);
+      color: var(--an_text);
+      line-height: 1.7;
+      padding: 2rem;
+    }
+    .an_wrap { max-width: 940px; margin: 0 auto; }
+    .an_h1 { font-size: 1.95rem; }
+    .an_sub { color: var(--an_muted); margin: .3rem 0 1.8rem; }
+    .an_note { color: var(--an_muted); font-size: .9rem; margin-bottom: 1.4rem; }
+    code { font-family: Consolas, monospace; color: var(--an_code); }
+    .an_back {
+      display: inline-block;
+      margin-top: 1.6rem;
+      color: var(--an_accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .an_back:hover { text-decoration: underline; }
+
+    /* ========== 左图右文：一行一条，横向排列 ========== */
+    .an_list {
+      display: flex;
+      flex-direction: column;
+      gap: .9rem;
+      list-style: none;
+    }
+    .an_item {
+      display: flex;
+      align-items: stretch;
+      gap: 1.1rem;
+      padding: .85rem;
+      background: var(--an_panel);
+      border: 1px solid var(--an_border);
+      border-radius: .8rem;
+      text-decoration: none;
+      color: inherit;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .an_item:hover {
+      transform: translateX(6px);
+      border-color: var(--an_accent);
+      background: #131d32;
+    }
+
+    /* 左：固定尺寸缩略图，不参与伸缩 */
+    .an_thumb {
+      flex: 0 0 132px;
+      width: 132px;
+      height: 92px;
+      border-radius: .55rem;
+      overflow: hidden;
+      background: #0a1120;
+    }
+    .an_thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .4s ease;
+    }
+    .an_item:hover .an_thumb img { transform: scale(1.08); }
+
+    /* 右：文字区，占满剩余宽度 */
+    .an_body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: .3rem;
+      min-width: 0;            /* 允许内部长文本正常换行/省略 */
+      flex: 1;
+    }
+    .an_kicker {
+      color: var(--an_accent);
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+    .an_title {
+      font-size: 1.02rem;
+      line-height: 1.4;
+      /* 长标题最多两行，超出打省略号 */
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .an_desc {
+      color: var(--an_muted);
+      font-size: .85rem;
+      /* 摘要最多一行 */
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .an_meta {
+      display: flex;
+      align-items: center;
+      gap: .9rem;
+      margin-top: .15rem;
+      color: #6b7f96;
+      font-size: .76rem;
+    }
+    .an_meta .an_dot { color: var(--an_border); }
+
+    /* 窄屏：图片缩到 92px，文字自动换行 */
+    @media (max-width: 520px) {
+      .an_thumb { flex: 0 0 92px; width: 92px; height: 70px; }
+      .an_item { gap: .75rem; padding: .65rem; }
+      .an_meta { flex-wrap: wrap; gap: .4rem; }
+    }
+
+    .an_ascii {
+      margin-top: 1.8rem;
+      padding: 1rem 1.2rem;
+      background: #060a14;
+      border: 1px solid var(--an_border);
+      border-radius: .7rem;
+      font-family: Consolas, monospace;
+      font-size: .8rem;
+      color: #a5b4c8;
+      white-space: pre;
+      overflow-x: auto;
+    }
+    .an_table { width: 100%; border-collapse: collapse; font-size: .86rem; margin-top: 1.4rem; }
+    .an_table th, .an_table td {
+      text-align: left;
+      padding: .45rem .6rem;
+      border-bottom: 1px solid rgba(143, 163, 191, .2);
+    }
+    .an_table th { color: var(--an_accent); }
+    .an_table td:first-child { font-family: Consolas, monospace; color: var(--an_code); }
+  </style>
+</head>
+<body>
+  <div class="an_wrap">
+    <h1 class="an_h1">7-2 · 左图右文</h1>
+    <p class="an_sub">图片在左、文字在右的图文列表：<code>display: flex</code> 横向排列，图片固定宽度、文字占满剩余空间</p>
+
+    <p class="an_note">
+      每条记录是 <code>display: flex</code> 的 <code>&lt;a&gt;</code>：左边的缩略图写 <code>flex: 0 0 132px</code> 不参与伸缩，
+      右边的文字区写 <code>flex: 1</code> 吃掉剩余宽度，再加 <code>min-width: 0</code> 让长文本能正常换行和打省略号。
+    </p>
+
+    <ul class="an_list">
+      <li>
+        <a class="an_item" href="#">
+          <div class="an_thumb"><img src="img/an_post_city.jpg" alt="城市"></div>
+          <div class="an_body">
+            <span class="an_kicker">城市 · 观察</span>
+            <h2 class="an_title">高架桥下的那块空地，最后变成了篮球场</h2>
+            <p class="an_desc">城市里被忽略的边角料空间，往往是最有生活气的地方。</p>
+            <div class="an_meta"><span>秦梓焱</span><span class="an_dot">·</span><span>2026-09-24</span><span class="an_dot">·</span><span>阅读 128</span></div>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="an_item" href="#">
+          <div class="an_thumb"><img src="img/an_post_food.jpg" alt="美食"></div>
+          <div class="an_body">
+            <span class="an_kicker">生活 · 记录</span>
+            <h2 class="an_title">一个人也要好好吃饭：三道十分钟搞定的家常菜</h2>
+            <p class="an_desc">不用复杂调料，盐、生抽、一点点糖，就能把味道立起来。</p>
+            <div class="an_meta"><span>秦梓焱</span><span class="an_dot">·</span><span>2026-09-24</span><span class="an_dot">·</span><span>阅读 342</span></div>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="an_item" href="#">
+          <div class="an_thumb"><img src="img/an_post_tech.jpg" alt="科技"></div>
+          <div class="an_body">
+            <span class="an_kicker">前端 · 笔记</span>
+            <h2 class="an_title">为什么父元素一设 overflow: hidden，子元素的定位就变了</h2>
+            <p class="an_desc">块级格式化上下文（BFC）到底影响了什么，用一个例子讲明白。</p>
+            <div class="an_meta"><span>秦梓焱</span><span class="an_dot">·</span><span>2026-09-24</span><span class="an_dot">·</span><span>阅读 571</span></div>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="an_item" href="#">
+          <div class="an_thumb"><img src="img/an_post_travel.jpg" alt="旅行"></div>
+          <div class="an_body">
+            <span class="an_kicker">旅行 · 路线</span>
+            <h2 class="an_title">三天两夜的古镇路线：避开人流的时间表</h2>
+            <p class="an_desc">早上六点半出门，十点回客栈补觉，下午四点再出去，人少一半。</p>
+            <div class="an_meta"><span>秦梓焱</span><span class="an_dot">·</span><span>2026-09-24</span><span class="an_dot">·</span><span>阅读 205</span></div>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="an_item" href="#">
+          <div class="an_thumb"><img src="img/an_post_book.jpg" alt="书籍"></div>
+          <div class="an_body">
+            <span class="an_kicker">阅读 · 摘抄</span>
+            <h2 class="an_title">《设计中的设计》里最值得抄下来的一句话</h2>
+            <p class="an_desc">「设计不是把东西做漂亮，而是把问题解决掉。」</p>
+            <div class="an_meta"><span>秦梓焱</span><span class="an_dot">·</span><span>2026-09-24</span><span class="an_dot">·</span><span>阅读 96</span></div>
+          </div>
+        </a>
+      </li>
+    </ul>
+
+    <table class="an_table">
+      <thead><tr><th>元素</th><th>关键声明</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>.an_item</td><td>display: flex</td><td>让图片和文字排成一行</td></tr>
+        <tr><td>.an_thumb</td><td>flex: 0 0 132px</td><td>不放大不缩小，固定 132px 宽</td></tr>
+        <tr><td>.an_thumb img</td><td>object-fit: cover</td><td>按比例裁切填满，不变形</td></tr>
+        <tr><td>.an_body</td><td>flex: 1 + min-width: 0</td><td>吃掉剩余宽度，且允许文本截断</td></tr>
+        <tr><td>.an_desc</td><td>text-overflow: ellipsis</td><td>单行超长显示省略号</td></tr>
+      </tbody>
+    </table>
+
+    <div class="an_ascii">与 7-1 的区别：只改 flex-direction
+
+7-1 上图下文   .an_card { flex-direction: column; }  图片在上，文字在下
+7-2 左图右文   .an_item { flex-direction: row;    }  图片在左，文字在右
+
+同一个 flex 容器，方向一换，图文关系就变了。</div>
+
+    <a class="an_back" href="index.html">← 返回首页</a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>9-1 transition 过渡 · 高级网页设计 - 秦梓焱</title>
+  <style>
+    /* 所有类名、id、JS 变量均以 an_ 开头 */
+    :root {
+      --an_bg: #0b1020;
+      --an_panel: #101830;
+      --an_border: #2b2545;
+      --an_text: #e5eaf2;
+      --an_muted: #8fa3bf;
+      --an_accent: #f472b6;
+      --an_code: #fbbf24;
+      --an_dur: .5s;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--an_bg);
+      color: var(--an_text);
+      line-height: 1.7;
+      padding: 2rem;
+    }
+    .an_wrap { max-width: 1000px; margin: 0 auto; }
+    .an_h1 { font-size: 1.95rem; }
+    .an_sub { color: var(--an_muted); margin: .3rem 0 1.4rem; }
+    .an_note { color: var(--an_muted); font-size: .9rem; margin-bottom: 1.3rem; }
+    code { font-family: Consolas, monospace; color: var(--an_code); }
+    .an_back {
+      display: inline-block;
+      margin-top: 1.6rem;
+      color: var(--an_accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .an_back:hover { text-decoration: underline; }
+
+    /* ========== 九宫格图文：hover 时的三种过渡效果 ========== */
+    .an_list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .8rem;
+      list-style: none;
+      margin-bottom: .5rem;
+    }
+    .an_item {
+      position: relative;
+      width: calc(33.333% - .54rem);
+      overflow: hidden;
+      border-radius: .7rem;
+      border: 1px solid var(--an_border);
+      background: var(--an_panel);
+    }
+    .an_item img {
+      display: block;
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      transition: transform var(--an_dur) ease-in-out;   /* 第 1 种：图片放大 */
+    }
+    .an_text {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 36px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, .55);
+      color: #fff;
+      transition: height var(--an_dur) ease-in-out;      /* 第 2、3 种：文字条高度过渡 */
+    }
+    .an_text h3 {
+      height: 36px;
+      line-height: 36px;
+      text-align: center;
+      font-size: .95rem;
+      font-weight: 700;
+    }
+    .an_text p {
+      height: 46px;
+      padding: .3rem .6rem;
+      font-size: .76rem;
+      line-height: 1.4;
+      color: #d7e0ec;
+      text-indent: 2em;
+      overflow: hidden;
+    }
+
+    /* 第 1、4、7 项：图片放大 */
+    .an_item:nth-child(3n+1):hover img { transform: scale(1.7); }
+    /* 第 2、5、8 项：遮罩铺满整格 */
+    .an_item:nth-child(3n+2):hover .an_text { height: 100%; }
+    /* 第 3、6、9 项：文字条展开到刚好露出说明 */
+    .an_item:nth-child(3n):hover .an_text { height: 82px; }
+
+    /* 窄屏两列、超窄一列 */
+    @media (max-width: 720px) { .an_item { width: calc(50% - .4rem); } }
+    @media (max-width: 420px) { .an_item { width: 100%; } }
+
+    .an_table { width: 100%; border-collapse: collapse; font-size: .86rem; margin-top: 1.4rem; }
+    .an_table th, .an_table td {
+      text-align: left;
+      padding: .45rem .6rem;
+      border-bottom: 1px solid rgba(143, 163, 191, .2);
+    }
+    .an_table th { color: var(--an_accent); }
+    .an_table td:first-child { font-family: Consolas, monospace; color: var(--an_code); }
+
+    /* 参数对照：不同 timing-function 的小方块 */
+    .an_timing {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: .8rem;
+      margin-top: 1rem;
+    }
+    .an_track {
+      position: relative;
+      height: 46px;
+      background: #060a14;
+      border: 1px solid var(--an_border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .an_dot-run {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--an_accent);
+      transition: left 1s;
+    }
+    .an_track:hover .an_dot-run { left: calc(100% - 36px); }
+    .an_track.an_ease .an_dot-run { transition-timing-function: ease; }
+    .an_track.an_linear .an_dot-run { transition-timing-function: linear; }
+    .an_track.an_in .an_dot-run { transition-timing-function: ease-in; }
+    .an_track.an_out .an_dot-run { transition-timing-function: ease-out; }
+    .an_track span {
+      position: absolute;
+      right: .8rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: .68rem;
+      color: var(--an_muted);
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <div class="an_wrap">
+    <h1 class="an_h1">9-1 · transition 过渡</h1>
+    <p class="an_sub">秦梓焱的 transition 过渡练习：<code>transition: 属性 时长 缓动 延迟</code></p>
+
+    <p class="an_note">
+      九张图三种效果，把鼠标移上去看：第 1/4/7 张<b>图片放大</b>，第 2/5/8 张<b>遮罩铺满整格</b>，
+      第 3/6/9 张<b>文字条展开</b>。过渡都靠 <code>transition</code> 完成，没有用 JS。
+    </p>
+
+    <ul class="an_list">
+      <li class="an_item">
+        <img src="img/1.jpg" alt="图片 1">
+        <div class="an_text">
+          <h3>秦梓焱的标题</h3>
+          <p>下面的文字默认隐藏，hover 的时候显示，可能是固定高度，也可能是 100% 铺满。</p>
+        </div>
+      </li>
+      <li class="an_item">
+        <img src="img/2.jpg" alt="图片 2">
+        <div class="an_text">
+          <h3>秦梓焱的标题</h3>
+          <p>下面的文字默认隐藏，hover 的时候显示，可能是固定高度，也可能是 100% 铺满。</p>
+        </div>
+      </li>
+      <li class="an_item">
+        <img src="img/3.jpg" alt="图片 3">
+        <div class="an_text">
+          <h3>秦梓焱的标题</h3>
+          <p>下面的文字默认隐藏，hover 的时候显示，可能是固定高度，也可能是 100% 铺满。</p>
+        </div>
+      </li>
+      <li class="an_item">
+        <img src="img/1.jpg" alt="图片 1">
+        <div class="an_text">
+          <h3>秦梓焱的标题</h3>
+          <p>下面的文字默认隐藏，hover 的时候显示，可能是固定高度，也可能是 100% 铺满。</p>
+        </div>
+      </li>
+      <li class="an_item">
+        <img src="img/2.jpg" alt="图片 2">
+        <div class="an_text">
+          <h3>秦梓焱的标题</h3>
+          <p>下面的文字默认隐藏，hover 的时候显示，可能是固定高度，也可能是 100% 铺满。</p>
+        </div>
+      </li>
+      <li class="an_item">
+        <img src="img/3.jpg" alt="图片 3">
+        <div class="an_text">
+          <h3>秦梓焱的标题</h3>
+          <p>下面的文字默认隐藏，hover 的时候显示，可能是固定高度，也可能是 100% 铺满。</p>
+        </div>
+      </li>
+      <li class="an_item">
+        <img src="img/1.jpg" alt="图片 1">
+        <div class="an_text">
+          <h3>秦梓焱的标题</h3>
+          <p>下面的文字默认隐藏，hover 的时候显示，可能是固定高度，也可能是 100% 铺满。</p>
+        </div>
+      </li>
+      <li class="an_item">
+        <img src="img/2.jpg" alt="图片 2">
+        <div class="an_text">
+          <h3>秦梓焱的标题</h3>
+          <p>下面的文字默认隐藏，hover 的时候显示，可能是固定高度，也可能是 100% 铺满。</p>
+        </div>
+      </li>
+      <li class="an_item">
+        <img src="img/3.jpg" alt="图片 3">
+        <div class="an_text">
+          <h3>秦梓焱的标题</h3>
+          <p>下面的文字默认隐藏，hover 的时候显示，可能是固定高度，也可能是 100% 铺满。</p>
+        </div>
+      </li>
+    </ul>
+
+    <section>
+      <h2 style="color:var(--an_accent);font-size:1.1rem;margin:1.8rem 0 .3rem;">缓动函数 timing-function 对比</h2>
+      <p class="an_note">鼠标移到下面四条轨道上，同样的 1s 时长，缓动不同，观感完全不同。</p>
+      <div class="an_timing">
+        <div class="an_track an_ease"><div class="an_dot-run"></div><span>ease</span></div>
+        <div class="an_track an_linear"><div class="an_dot-run"></div><span>linear</span></div>
+        <div class="an_track an_in"><div class="an_dot-run"></div><span>ease-in</span></div>
+        <div class="an_track an_out"><div class="an_dot-run"></div><span>ease-out</span></div>
+      </div>
+
+      <table class="an_table">
+        <thead><tr><th>部分</th><th>含义</th><th>本页取值</th></tr></thead>
+        <tbody>
+          <tr><td>transition-property</td><td>要对哪个属性做过渡</td><td>transform / height</td></tr>
+          <tr><td>transition-duration</td><td>过渡持续多久</td><td>.5s</td></tr>
+          <tr><td>transition-timing-function</td><td>快慢曲线</td><td>ease-in-out / ease</td></tr>
+          <tr><td>transition-delay</td><td>延迟多久开始</td><td>0s（未设置）</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <a class="an_back" href="index.html">← 返回首页</a>
+  </div>
+</body>
+</html>
