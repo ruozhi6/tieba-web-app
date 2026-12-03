@@ -2,11 +2,25 @@
 
 秦梓焱的《高级网页设计》课程实践页面集合，纯原生 HTML + CSS + JavaScript；18-4 / 18-6 / 18-7 / 19-1 用到的第三方库（ECharts、mermaid、three.js、SheetJS）均已下载到本地 `cdn/` 目录，页面用相对路径引入。
 
+## 在线预览
+
+- 两个综合项目总览：https://ruozhi6.github.io/tieba-web-app/projects.html
+- 课堂实践首页：https://ruozhi6.github.io/tieba-web-app/
+- GitHub 仓库：https://github.com/ruozhi6/tieba-web-app
+
+## 两个综合项目
+
+| 端 | 页面 | 内容 |
+| --- | --- | --- |
+| WEB 端 | `tieba.html` | 贴吧 Web 首页：顶部导航、上图下文热门吧卡片、左图右文热帖列表 |
+| APP 端 | `图像解决方案/tieba_nav.html` | 贴吧移动端下导航：4 枚字体图标 + 1 枚内联 SVG 发布按钮 |
+
 ## 目录
 
 | 页面 | 内容 |
 | --- | --- |
-| `index.html` | 首页导航（28 个实践页面） |
+| `index.html` | 首页导航（37 个实践页面） |
+| `projects.html` | 两个综合项目总览（WEB 端 + APP 端） |
 | `2-1.html` / `2-2.html` | HTML 元素、超链接与图片 |
 | `3-1.html` / `3-2.html` | 表单、CSS 选择器 |
 | `4-1 css2.html` | CSS 进阶选择器 |
@@ -14,7 +28,7 @@
 | `8-1 css3选择器.html` | CSS3 选择器 |
 | `10-1.html` ~ `10-3.html` | 动画、幻灯片、媒体查询 |
 | `15-2.html` | JavaScript 程序结构 |
-| `tieba.html` | 贴吧网页元素练习 |
+| `图像解决方案/tieba_nav.html` | 贴吧 App 端下导航（字体图标 + SVG） |
 | `17-1.html` | 展示 JSON（格式化高亮、键值表格、校验工具） |
 | `17-2.html` | fetch 获取跨域接口数据（dog.ceo） |
 | `17-3.html` / `17-3-detail.html` | dummyjson 商品列表与详情 |
