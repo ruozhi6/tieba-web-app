@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>移动端底部导航 · PNG图标深色版 | 13-4 何秦剑</title>
+    <style>
+        :root {
+            --he-bg: #0b0e1a;
+            --he-page: #12162a;
+            --he-bar: rgba(24, 28, 50, 0.82);
+            --he-ink: #eef1ff;
+            --he-muted: #7a82a3;
+            --he-line: rgba(255, 255, 255, 0.08);
+            --he-accent: #0b93f6;
+            --he-accent-soft: rgba(11, 147, 246, 0.22);
+            --he-badge: #ff4757;
+            --he-radius: 16px;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { margin: 0; padding: 0; }
+
+        body {
+            background: var(--he-bg);
+            color: var(--he-ink);
+            font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+        }
+
+        .he-phone {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background:
+                radial-gradient(120% 60% at 50% -10%, rgba(11, 147, 246, 0.3), transparent 60%),
+                var(--he-page);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .he-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(18, 22, 42, 0.75);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--he-line);
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .he-content { padding: 14px 14px 104px; }
+        .he-panel { display: none; }
+        .he-panel.he-active { display: block; animation: he-fade 0.28s ease; }
+
+        @keyframes he-fade {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .he-banner {
+            height: 130px;
+            border-radius: var(--he-radius);
+            background: linear-gradient(135deg, #0b93f6, #6fc7ff);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 20px;
+            margin-bottom: 14px;
+            box-shadow: 0 14px 30px rgba(11, 147, 246, 0.35);
+        }
+        .he-banner b { font-size: 19px; margin-bottom: 4px; }
+        .he-banner span { font-size: 12px; opacity: 0.92; }
+
+        .he-chips {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 14px;
+            scrollbar-width: none;
+        }
+        .he-chips::-webkit-scrollbar { display: none; }
+        .he-chip {
+            flex: none;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--he-line);
+            color: var(--he-muted);
+            font-size: 12px;
+        }
+        .he-chip.he-on {
+            background: var(--he-accent);
+            border-color: var(--he-accent);
+            color: #fff;
+        }
+
+        .he-grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .he-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--he-line);
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .he-card .he-thumb {
+            height: 96px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: rgba(11, 147, 246, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .he-card .he-thumb img { width: 42px; height: 42px; }
+        .he-card h4 { margin: 0 0 3px; font-size: 13px; }
+        .he-card p { margin: 0; font-size: 12px; color: var(--he-muted); }
+        .he-card .he-price { margin-top: 6px; color: #6fc7ff; font-size: 14px; font-weight: 700; }
+
+        .he-list { display: flex; flex-direction: column; gap: 10px; }
+        .he-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--he-line);
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .he-row .he-ico {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, #0b93f6, #6fc7ff);
+            flex: none;
+        }
+        .he-row .he-ico img { width: 22px; height: 22px; }
+        .he-row h4 { margin: 0; font-size: 14px; }
+        .he-row p { margin: 2px 0 0; font-size: 12px; color: var(--he-muted); }
+
+        .he-profile {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: linear-gradient(135deg, #0b93f6, #6fc7ff);
+            color: #fff;
+            border-radius: var(--he-radius);
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+        .he-avatar {
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .he-avatar img { width: 34px; height: 34px; }
+        .he-profile h4 { margin: 0 0 4px; font-size: 17px; }
+        .he-profile p { margin: 0; font-size: 12px; opacity: 0.9; }
+
+        /* ===== 固定底部导航：深色毛玻璃 ===== */
+        .he-tabbar {
+            position: fixed;
+            left: 50%;
+            bottom: 0;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            z-index: 50;
+            display: flex;
+            align-items: stretch;
+            background: var(--he-bar);
+            backdrop-filter: blur(18px) saturate(1.4);
+            -webkit-backdrop-filter: blur(18px) saturate(1.4);
+            border-top: 1px solid var(--he-line);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .he-tab {
+            position: relative;
+            flex: 1 1 0;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 10px 0 11px;
+            border: none;
+            background: transparent;
+            color: var(--he-muted);
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .he-tab img {
+            position: relative;
+            z-index: 1;
+            width: 24px;
+            height: 24px;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+            opacity: 0.35;
+        }
+
+        .he-tab .he-tab-text {
+            position: relative;
+            z-index: 1;
+            font-size: 11px;
+            line-height: 1;
+        }
+
+        .he-tab .he-tab-pill {
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            width: 48px;
+            height: 34px;
+            border-radius: 999px;
+            background: var(--he-accent-soft);
+            transform: translateX(-50%) scale(0.6);
+            opacity: 0;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+        }
+
+        .he-tab.he-active { color: #6fc7ff; }
+        .he-tab.he-active .he-tab-pill {
+            transform: translateX(-50%) scale(1);
+            opacity: 1;
+        }
+        .he-tab.he-active img {
+            transform: scale(1.15);
+            opacity: 1;
+        }
+
+        /* 数字徽章（支持 99+） */
+        .he-badge-num {
+            position: absolute;
+            z-index: 2;
+            top: 3px;
+            right: 50%;
+            margin-right: -24px;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--he-badge);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1;
+            border-radius: 999px;
+            border: 1.5px solid #181c32;
+            box-sizing: content-box;
+            box-shadow: 0 0 8px rgba(255, 71, 87, 0.7);
+        }
+
+        /* 红点 */
+        .he-badge-dot {
+            position: absolute;
+            z-index: 2;
+            top: 7px;
+            right: 50%;
+            margin-right: -19px;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--he-badge);
+            border: 1.5px solid #181c32;
+            box-sizing: content-box;
+            box-shadow: 0 0 8px rgba(255, 71, 87, 0.9);
+        }
+
+        .he-tip {
+            margin: 10px 2px 0;
+            font-size: 11px;
+            color: var(--he-muted);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="he-phone">
+        <header class="he-topbar" id="he_topbar">首页</header>
+
+        <main class="he-content">
+            <!-- 首页 -->
+            <section class="he-panel he-active" data-panel="home">
+                <div class="he-banner">
+                    <b>深夜特惠 · 会员折上折</b>
+                    <span>金牌会员领券再减 30 元</span>
+                </div>
+                <div class="he-chips">
+                    <span class="he-chip he-on">推荐</span>
+                    <span class="he-chip">数码</span>
+                    <span class="he-chip">视频</span>
+                    <span class="he-chip">收藏</span>
+                    <span class="he-chip">会员</span>
+                </div>
+                <div class="he-grid2">
+                    <div class="he-card">
+                        <div class="he-thumb"><img src="cdn/icon_1iyqvajlozm/icon-test_10.svg" alt="购物车"></div>
+                        <h4>购物专区</h4>
+                        <p>每日好物 超值低价</p>
+                        <div class="he-price">低至 1 折</div>
+                    </div>
+                    <div class="he-card">
+                        <div class="he-thumb"><img src="cdn/icon_1iyqvajlozm/icon-test_19.svg" alt="播放"></div>
+                        <h4>视频娱乐</h4>
+                        <p>高清大片 随心看</p>
+                        <div class="he-price">¥ 15/月</div>
+                    </div>
+                    <div class="he-card">
+                        <div class="he-thumb"><img src="cdn/icon_1iyqvajlozm/icon-test_56.svg" alt="收藏"></div>
+                        <h4>我的收藏</h4>
+                        <p>收藏的好物都在这</p>
+                        <div class="he-price">128 件</div>
+                    </div>
+                    <div class="he-card">
+                        <div class="he-thumb"><img src="cdn/icon_1iyqvajlozm/icon-test_22.svg" alt="通知"></div>
+                        <h4>消息中心</h4>
+                        <p>优惠与订单通知</p>
+                        <div class="he-price">3 条新消息</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 发现 -->
+            <section class="he-panel" data-panel="find">
+                <div class="he-list">
+                    <div class="he-row">
+                        <div class="he-ico"><img src="cdn/icon_1iyqvajlozm/icon-test_21.svg" alt="发现"></div>
+                        <div><h4>每日推荐</h4><p>根据你的喜好精选好物</p></div>
+                    </div>
+                    <div class="he-row">
+                        <div class="he-ico"><img src="cdn/icon_1iyqvajlozm/icon-test_19.svg" alt="视频"></div>
+                        <div><h4>热门视频</h4><p>大家都在看的开箱评测</p></div>
+                    </div>
+                    <div class="he-row">
+                        <div class="he-ico"><img src="cdn/icon_1iyqvajlozm/icon-test_37.svg" alt="好友"></div>
+                        <div><h4>好友在买</h4><p>好友近期购入的好物</p></div>
+                    </div>
+                    <div class="he-row">
+                        <div class="he-ico"><img src="cdn/icon_1iyqvajlozm/icon-test_39.svg" alt="分类"></div>
+                        <div><h4>全部分类</h4><p>按分类浏览全部商品</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 购物车 -->
+            <section class="he-panel" data-panel="cart">
+                <div class="he-list">
+                    <div class="he-row">
+                        <div class="he-ico"><img src="cdn/icon_1iyqvajlozm/icon-test_16.svg" alt="数码"></div>
+                        <div style="flex:1"><h4>数码产品套装</h4><p>配件齐全 · 含一年质保</p></div>
+                        <b style="color:#6fc7ff">¥899</b>
+                    </div>
+                    <div class="he-row">
+                        <div class="he-ico"><img src="cdn/icon_1iyqvajlozm/icon-test_19.svg" alt="会员"></div>
+                        <div style="flex:1"><h4>视频会员年卡</h4><p>12 个月 · 自动续费</p></div>
+                        <b style="color:#6fc7ff">¥158</b>
+                    </div>
+                    <div class="he-row">
+                        <div class="he-ico"><img src="cdn/icon_1iyqvajlozm/icon-test_32.svg" alt="周边"></div>
+                        <div style="flex:1"><h4>定制周边</h4><p>3 件商品已加入购物车</p></div>
+                        <b style="color:#6fc7ff">¥329</b>
+                    </div>
+                </div>
+                <p class="he-tip">数字超过 99 时徽章自动显示 99+，红点带光晕强调未读</p>
+            </section>
+
+            <!-- 我的 -->
+            <section class="he-panel" data-panel="mine">
+                <div class="he-profile">
+                    <div class="he-avatar"><img src="cdn/icon_1iyqvajlozm/icon-test_35.svg" alt="我的"></div>
+                    <div>
+                        <h4>何同学</h4>
+                        <p>金牌会员 · Lv.6</p>
+                    </div>
+                </div>
+                <div class="he-list">
+                    <div class="he-row">
+                        <div class="he-ico"><img src="cdn/icon_1iyqvajlozm/icon-test_20.svg" alt="地址"></div>
+                        <div><h4>收货地址</h4><p>管理 3 个收货地址</p></div>
+                    </div>
+                    <div class="he-row">
+                        <div class="he-ico"><img src="cdn/icon_1iyqvajlozm/icon-test_16.svg" alt="设置"></div>
+                        <div><h4>设置</h4><p>账号、通知与隐私</p></div>
+                    </div>
+                    <div class="he-row">
+                        <div class="he-ico"><img src="cdn/icon_1iyqvajlozm/icon-test_39.svg" alt="更多"></div>
+                        <div><h4>更多服务</h4><p>客服、发票与帮助中心</p></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 固定底部导航：4 项，等分自适应宽度，PNG 图标 -->
+        <nav class="he-tabbar">
+            <button class="he-tab he-active" data-tab="home">
+                <span class="he-tab-pill"></span>
+                <img src="cdn/icon_1iyqvajlozm/icon-test_31.svg" alt="首页">
+                <span class="he-tab-text">首页</span>
+            </button>
+            <button class="he-tab" data-tab="find">
+                <span class="he-tab-pill"></span>
+                <img src="cdn/icon_1iyqvajlozm/icon-test_21.svg" alt="发现">
+                <span class="he-tab-text">发现</span>
+                <span class="he-badge-dot"></span>
+            </button>
+            <button class="he-tab" data-tab="cart">
+                <span class="he-tab-pill"></span>
+                <img src="cdn/icon_1iyqvajlozm/icon-test_10.svg" alt="购物车">
+                <span class="he-tab-text">购物车</span>
+                <span class="he-badge-num">99+</span>
+            </button>
+            <button class="he-tab" data-tab="mine">
+                <span class="he-tab-pill"></span>
+                <img src="cdn/icon_1iyqvajlozm/icon-test_35.svg" alt="我的">
+                <span class="he-tab-text">我的</span>
+                <span class="he-badge-dot"></span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        (function () {
+            var he_tabs = document.querySelectorAll('.he-tab');
+            var he_panels = document.querySelectorAll('.he-panel');
+            var he_topbar = document.getElementById('he_topbar');
+            var he_titles = { home: '首页', find: '发现', cart: '购物车', mine: '我的' };
+
+            he_tabs.forEach(function (he_tab) {
+                he_tab.addEventListener('click', function () {
+                    var he_key = he_tab.getAttribute('data-tab');
+                    he_tabs.forEach(function (t) { t.classList.remove('he-active'); });
+                    he_panels.forEach(function (p) { p.classList.remove('he-active'); });
+                    he_tab.classList.add('he-active');
+                    document.querySelector('.he-panel[data-panel="' + he_key + '"]').classList.add('he-active');
+                    he_topbar.textContent = he_titles[he_key];
+                    window.scrollTo(0, 0);
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
