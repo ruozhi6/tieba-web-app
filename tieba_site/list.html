@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>热门吧 · 列表 | 贴吧兴趣社区</title>
+  <meta name="description" content="贴吧兴趣社区热门帖子列表，支持分类筛选、关键词过滤与分页。">
+  <!-- 秦梓焱 / 24001010401 / 2026-12-07 -->
+  <link rel="stylesheet" href="css/qin.css">
+</head>
+<body>
+  <div id="qin_header"></div>
+  <main class="qin_main">
+    <div class="qin_wrap">
+      <nav class="qin_breadcrumb" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span>热门吧</span></nav>
+      <div class="qin_section_head" style="padding-top:14px">
+        <div>
+          <h1 class="qin_section_title">热门<span>贴吧</span></h1>
+          <p class="qin_section_desc">按分类浏览，或输入关键词过滤当前列表。</p>
+        </div>
+      </div>
+      <div class="qin_list_layout">
+        <aside class="qin_sidebar" aria-label="分类筛选">
+          <div class="qin_panel">
+            <h3>兴趣分类</h3>
+            <div class="qin_cat_list" id="qin_cat_list"><div class="qin_loading">加载中…</div></div>
+          </div>
+          <div class="qin_panel">
+            <h3>社区小贴士</h3>
+            <p style="color:#6b7688;font-size:12px;line-height:1.8">列表数据来自本地 JSON，经 Node.js mock API 分页返回；静态部署时自动切换为浏览器本地数据。</p>
+          </div>
+        </aside>
+        <section aria-label="帖子列表">
+          <form class="qin_filter_bar" id="qin_list_filter">
+            <label class="qin_sr_only" for="qin_list_kw">关键词</label>
+            <input class="qin_input" id="qin_list_kw" name="kw" type="search" placeholder="搜索标题、作者或标签">
+            <button class="qin_btn qin_btn_primary qin_btn_small" type="submit">筛选</button>
+            <button class="qin_btn qin_btn_ghost qin_btn_small" type="button" id="qin_list_reset">重置</button>
+          </form>
+          <div class="qin_list" id="qin_list_rows" aria-live="polite"><div class="qin_loading">正在加载帖子…</div></div>
+          <nav class="qin_pager" id="qin_pager" aria-label="分页"></nav>
+        </section>
+      </div>
+    </div>
+  </main>
+  <div id="qin_footer"></div>
+  <script src="js/qin-seed.js"></script>
+  <script src="js/qin-api.js"></script>
+  <script src="js/qin-common.js"></script>
+  <script src="js/qin-list.js"></script>
+</body>
+</html>

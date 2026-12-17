@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>分类管理 | 贴吧后台</title>
+  <!-- 秦梓焱 / 24001010401 / 2026-12-07 -->
+  <link rel="stylesheet" href="../css/qin.css">
+  <link rel="stylesheet" href="../css/qin-admin.css">
+</head>
+<body class="qin_admin_body">
+  <aside id="qin_admin_side" class="qin_admin_side" aria-label="后台导航"></aside>
+  <main class="qin_admin_main">
+    <header id="qin_admin_top" class="qin_admin_top"></header>
+    <div class="qin_admin_content">
+      <section class="qin_admin_panel">
+        <div class="qin_admin_toolbar"><h2>分类列表</h2><button class="qin_btn qin_btn_primary qin_btn_small" type="button" id="qin_cat_add">+ 新增分类</button></div>
+        <div class="qin_table_wrap"><table class="qin_table"><thead><tr><th>ID</th><th>图标</th><th>名称</th><th>slug</th><th>颜色</th><th>描述</th><th>帖子数</th><th>操作</th></tr></thead><tbody id="qin_cat_body"><tr><td colspan="8">加载中…</td></tr></tbody></table></div>
+      </section>
+      <p class="qin_admin_foot">接口：GET/POST/PUT/DELETE /api/admin/categories（需管理员 token）；分类下有帖子时禁止删除。</p>
+    </div>
+  </main>
+  <div class="qin_modal" id="qin_cat_modal" role="dialog" aria-modal="true" aria-labelledby="qin_cat_modal_title">
+    <form class="qin_modal_card" id="qin_cat_form" novalidate>
+      <h2 id="qin_cat_modal_title">新增分类</h2>
+      <input type="hidden" id="qin_cat_id">
+      <div class="qin_field"><label for="qin_cat_name">名称 *</label><input class="qin_input" id="qin_cat_name" maxlength="20"></div>
+      <div class="qin_form_grid">
+        <div class="qin_field"><label for="qin_cat_slug">slug（英文）</label><input class="qin_input" id="qin_cat_slug" placeholder="photo"></div>
+        <div class="qin_field"><label for="qin_cat_color">颜色</label><input class="qin_input" id="qin_cat_color" type="color" value="#3d5afe" style="padding:4px;height:42px"></div>
+      </div>
+      <div class="qin_field"><label for="qin_cat_desc">描述</label><textarea class="qin_textarea" id="qin_cat_desc" style="min-height:70px"></textarea></div>
+      <div class="qin_modal_actions"><button class="qin_btn qin_btn_ghost" type="button" id="qin_cat_cancel">取消</button><button class="qin_btn qin_btn_primary" type="submit">保存</button></div>
+    </form>
+  </div>
+  <script src="../js/qin-seed.js"></script>
+  <script src="../js/qin-api.js"></script>
+  <script src="../js/qin-common.js"></script>
+  <script src="../js/qin-admin.js"></script>
+  <script src="../js/qin-admin-categories.js"></script>
+</body>
+</html>

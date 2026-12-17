@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>搜索 | 贴吧兴趣社区</title>
+  <meta name="description" content="贴吧兴趣社区搜索页：关键词搜索、搜索历史与结果分页。">
+  <!-- 秦梓焱 / 24001010401 / 2026-12-07 -->
+  <link rel="stylesheet" href="css/qin.css">
+</head>
+<body>
+  <div id="qin_header"></div>
+  <main class="qin_main">
+    <div class="qin_wrap">
+      <nav class="qin_breadcrumb" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span>搜索</span></nav>
+      <div class="qin_section_head" style="padding-top:14px">
+        <div>
+          <h1 class="qin_section_title">搜索<span>帖子</span></h1>
+          <p class="qin_section_desc">输入标题、作者、标签或正文中的关键词。</p>
+        </div>
+      </div>
+      <form class="qin_filter_bar" id="qin_search_form" role="search" style="max-width:720px">
+        <label class="qin_sr_only" for="qin_search_kw">关键词</label>
+        <input class="qin_input" id="qin_search_kw" name="kw" type="search" placeholder="例如：摄影、胶片、旅行、flex" style="max-width:none;flex:1">
+        <button class="qin_btn qin_btn_primary qin_btn_small" type="submit">搜索</button>
+      </form>
+      <div class="qin_panel" id="qin_search_history" style="margin-bottom:18px"></div>
+      <div class="qin_grid" id="qin_search_results" aria-live="polite"><div class="qin_loading">输入关键词开始搜索…</div></div>
+      <nav class="qin_pager" id="qin_search_pager" aria-label="搜索分页"></nav>
+    </div>
+  </main>
+  <div id="qin_footer"></div>
+  <script src="js/qin-seed.js"></script>
+  <script src="js/qin-api.js"></script>
+  <script src="js/qin-common.js"></script>
+  <script src="js/qin-search.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "qin-tieba-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "秦梓焱 24001010401 高级网页设计I 三级项目：贴吧兴趣社区",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

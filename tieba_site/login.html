@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 | 贴吧兴趣社区</title>
+  <meta name="description" content="贴吧兴趣社区登录页，支持表单校验与登录态保持。">
+  <!-- 秦梓焱 / 24001010401 / 2026-12-07 -->
+  <link rel="stylesheet" href="css/qin.css">
+</head>
+<body>
+  <div id="qin_header"></div>
+  <main class="qin_main">
+    <section class="qin_auth_page" aria-labelledby="qin_login_title">
+      <div class="qin_auth_side">
+        <div><span class="qin_kicker">WELCOME BACK</span><h1>回到你的<br>兴趣社区。</h1><p>登录后可以发表评论、收藏帖子、维护个人资料；管理员还可以进入后台管理内容、分类与用户。</p></div>
+        <small>秦梓焱 · 24001010401 · 24004班</small>
+      </div>
+      <div class="qin_auth_card">
+        <form class="qin_auth_form" id="qin_login_form" novalidate>
+          <h2 id="qin_login_title">登录</h2>
+          <p>使用你的社区账号继续。</p>
+          <div class="qin_field"><label for="qin_login_username">用户名</label><input class="qin_input" id="qin_login_username" name="username" autocomplete="username" placeholder="3—20 位字母、数字或下划线"><div class="qin_error" id="qin_login_username_err"></div></div>
+          <div class="qin_field"><label for="qin_login_password">密码</label><div class="qin_password_row"><input class="qin_input" id="qin_login_password" name="password" type="password" autocomplete="current-password" placeholder="至少 6 位"><button class="qin_btn qin_btn_ghost qin_btn_small" type="button" id="qin_login_toggle">显示</button></div><div class="qin_error" id="qin_login_password_err"></div></div>
+          <button class="qin_btn qin_btn_primary" type="submit" id="qin_login_submit" style="width:100%">登录</button>
+          <div class="qin_auth_links"><a href="register.html">还没有账号？去注册</a><a href="index.html">先逛逛</a></div>
+          <div class="qin_demo"><strong>演示账号：</strong>普通用户 qinziyan / qin123456；管理员 admin / admin123。登录后管理员可从右上角进入后台。</div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <div id="qin_footer"></div>
+  <script src="js/qin-seed.js"></script>
+  <script src="js/qin-api.js"></script>
+  <script src="js/qin-common.js"></script>
+  <script src="js/qin-auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户管理 | 贴吧后台</title>
+  <!-- 秦梓焱 / 24001010401 / 2026-12-07 -->
+  <link rel="stylesheet" href="../css/qin.css">
+  <link rel="stylesheet" href="../css/qin-admin.css">
+</head>
+<body class="qin_admin_body">
+  <aside id="qin_admin_side" class="qin_admin_side" aria-label="后台导航"></aside>
+  <main class="qin_admin_main">
+    <header id="qin_admin_top" class="qin_admin_top"></header>
+    <div class="qin_admin_content">
+      <section class="qin_admin_panel">
+        <div class="qin_admin_toolbar"><h2>用户列表</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="qin_input" id="qin_users_kw" type="search" placeholder="搜索用户名 / 昵称"><button class="qin_btn qin_btn_primary qin_btn_small" type="button" id="qin_users_search">搜索</button><button class="qin_btn qin_btn_ghost qin_btn_small" type="button" id="qin_users_add">+ 新增用户</button></div></div>
+        <div class="qin_table_wrap"><table class="qin_table"><thead><tr><th>ID</th><th>头像</th><th>用户名</th><th>昵称</th><th>角色</th><th>简介</th><th>注册日期</th><th>操作</th></tr></thead><tbody id="qin_users_body"><tr><td colspan="8">加载中…</td></tr></tbody></table></div>
+        <nav class="qin_pager" id="qin_users_pager" aria-label="用户分页"></nav>
+      </section>
+      <p class="qin_admin_foot">接口：GET /api/admin/users、PUT /api/admin/users?id=、DELETE /api/admin/users?id=；登录接口返回 token，后台全部接口校验管理员角色。</p>
+    </div>
+  </main>
+  <div class="qin_modal" id="qin_user_modal" role="dialog" aria-modal="true" aria-labelledby="qin_user_modal_title">
+    <form class="qin_modal_card" id="qin_user_form" novalidate>
+      <h2 id="qin_user_modal_title">编辑用户</h2>
+      <input type="hidden" id="qin_user_id">
+      <div class="qin_form_grid">
+        <div class="qin_field"><label for="qin_user_username">用户名 *</label><input class="qin_input" id="qin_user_username" autocomplete="off" placeholder="3—20 位字母、数字或下划线"></div>
+        <div class="qin_field"><label for="qin_user_password">初始密码（新增时）</label><input class="qin_input" id="qin_user_password" type="password" autocomplete="new-password" placeholder="至少 6 位"></div>
+      </div>
+      <div class="qin_field"><label for="qin_user_nickname">昵称</label><input class="qin_input" id="qin_user_nickname" maxlength="20"></div>
+      <div class="qin_field"><label for="qin_user_role">角色</label><select class="qin_select" id="qin_user_role"><option value="user">普通用户</option><option value="admin">管理员</option></select></div>
+      <div class="qin_field"><label for="qin_user_bio">简介</label><textarea class="qin_textarea" id="qin_user_bio" maxlength="120" style="min-height:80px"></textarea></div>
+      <div class="qin_modal_actions"><button class="qin_btn qin_btn_ghost" type="button" id="qin_user_cancel">取消</button><button class="qin_btn qin_btn_primary" type="submit">保存</button></div>
+    </form>
+  </div>
+  <script src="../js/qin-seed.js"></script>
+  <script src="../js/qin-api.js"></script>
+  <script src="../js/qin-common.js"></script>
+  <script src="../js/qin-admin.js"></script>
+  <script src="../js/qin-admin-users.js"></script>
+</body>
+</html>

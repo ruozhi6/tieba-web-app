@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人中心 | 贴吧兴趣社区</title>
+  <meta name="description" content="贴吧兴趣社区个人中心：我的收藏、我发布的帖子与资料设置。">
+  <!-- 秦梓焱 / 24001010401 / 2026-12-07 -->
+  <link rel="stylesheet" href="css/qin.css">
+</head>
+<body>
+  <div id="qin_header"></div>
+  <main class="qin_main">
+    <div class="qin_wrap">
+      <nav class="qin_breadcrumb" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span>个人中心</span></nav>
+      <div id="qin_profile_head" class="qin_profile_head" style="margin-top:14px"><div class="qin_loading">正在加载个人资料…</div></div>
+      <div class="qin_tabs" role="tablist" aria-label="个人中心标签">
+        <button class="qin_tab qin_is_active" type="button" data-qin-tab="favorites" role="tab">我的收藏</button>
+        <button class="qin_tab" type="button" data-qin-tab="posts" role="tab">我发布的</button>
+        <button class="qin_tab" type="button" data-qin-tab="settings" role="tab">资料设置</button>
+      </div>
+      <div id="qin_profile_content" aria-live="polite"><div class="qin_loading">加载中…</div></div>
+    </div>
+  </main>
+  <div id="qin_footer"></div>
+  <script src="js/qin-seed.js"></script>
+  <script src="js/qin-api.js"></script>
+  <script src="js/qin-common.js"></script>
+  <script src="js/qin-profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>帖子管理 | 贴吧后台</title>
+  <!-- 秦梓焱 / 24001010401 / 2026-12-07 -->
+  <link rel="stylesheet" href="../css/qin.css">
+  <link rel="stylesheet" href="../css/qin-admin.css">
+</head>
+<body class="qin_admin_body">
+  <aside id="qin_admin_side" class="qin_admin_side" aria-label="后台导航"></aside>
+  <main class="qin_admin_main">
+    <header id="qin_admin_top" class="qin_admin_top"></header>
+    <div class="qin_admin_content">
+      <section class="qin_admin_panel">
+        <div class="qin_admin_toolbar">
+          <h2>帖子列表</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="qin_input" id="qin_posts_kw" type="search" placeholder="搜索标题 / 作者 / 标签"><button class="qin_btn qin_btn_primary qin_btn_small" type="button" id="qin_posts_search">搜索</button><button class="qin_btn qin_btn_ghost qin_btn_small" type="button" id="qin_posts_add">+ 新增帖子</button></div>
+        </div>
+        <div class="qin_table_wrap"><table class="qin_table"><thead><tr><th>ID</th><th>封面</th><th>标题</th><th>分类</th><th>作者</th><th>状态</th><th>浏览</th><th>日期</th><th>操作</th></tr></thead><tbody id="qin_posts_body"><tr><td colspan="9">加载中…</td></tr></tbody></table></div>
+        <nav class="qin_pager" id="qin_posts_pager" aria-label="帖子分页"></nav>
+      </section>
+      <p class="qin_admin_foot">接口：GET /api/admin/posts?kw=&page=&size=（需管理员 token）；新增 / 修改 / 删除同样受鉴权保护。</p>
+    </div>
+  </main>
+  <div class="qin_modal" id="qin_post_modal" role="dialog" aria-modal="true" aria-labelledby="qin_post_modal_title">
+    <form class="qin_modal_card" id="qin_post_form" novalidate>
+      <h2 id="qin_post_modal_title">新增帖子</h2>
+      <input type="hidden" id="qin_post_id">
+      <div class="qin_form_grid">
+        <div class="qin_field qin_full"><label for="qin_post_title">标题 *</label><input class="qin_input" id="qin_post_title" maxlength="80"></div>
+        <div class="qin_field"><label for="qin_post_category">分类 *</label><select class="qin_select" id="qin_post_category"></select></div>
+        <div class="qin_field"><label for="qin_post_author">作者</label><input class="qin_input" id="qin_post_author"></div>
+        <div class="qin_field"><label for="qin_post_image">封面</label><select class="qin_select" id="qin_post_image"><option value="images/cover-game.jpg">游戏</option><option value="images/cover-photo.jpg">摄影</option><option value="images/cover-travel.jpg">旅行</option><option value="images/cover-tech.jpg">数码</option><option value="images/cover-food.jpg">美食</option><option value="images/cover-book.jpg">读书</option><option value="images/post-city.jpg">城市</option><option value="images/post-tech.jpg">耳机</option><option value="images/post-food.jpg">面食</option></select></div>
+        <div class="qin_field"><label for="qin_post_tags">标签（逗号分隔）</label><input class="qin_input" id="qin_post_tags" placeholder="摄影, 城市"></div>
+        <div class="qin_field qin_full"><label for="qin_post_summary">摘要 *</label><textarea class="qin_textarea" id="qin_post_summary" style="min-height:70px"></textarea></div>
+        <div class="qin_field qin_full"><label for="qin_post_content">正文 *（空行分段）</label><textarea class="qin_textarea" id="qin_post_content"></textarea></div>
+        <div class="qin_field"><label for="qin_post_status">状态</label><select class="qin_select" id="qin_post_status"><option value="published">已发布</option><option value="draft">草稿</option></select></div>
+        <div class="qin_field"><label><input type="checkbox" id="qin_post_featured"> 首页精选</label></div>
+      </div>
+      <div class="qin_modal_actions"><button class="qin_btn qin_btn_ghost" type="button" id="qin_post_cancel">取消</button><button class="qin_btn qin_btn_primary" type="submit">保存</button></div>
+    </form>
+  </div>
+  <script src="../js/qin-seed.js"></script>
+  <script src="../js/qin-api.js"></script>
+  <script src="../js/qin-common.js"></script>
+  <script src="../js/qin-admin.js"></script>
+  <script src="../js/qin-admin-posts.js"></script>
+</body>
+</html>

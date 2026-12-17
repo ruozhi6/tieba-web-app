@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>注册 | 贴吧兴趣社区</title>
+  <meta name="description" content="贴吧兴趣社区注册页，支持用户名、昵称、密码与确认密码校验。">
+  <!-- 秦梓焱 / 24001010401 / 2026-12-07 -->
+  <link rel="stylesheet" href="css/qin.css">
+</head>
+<body>
+  <div id="qin_header"></div>
+  <main class="qin_main">
+    <section class="qin_auth_page" aria-labelledby="qin_register_title">
+      <div class="qin_auth_side">
+        <div><span class="qin_kicker">JOIN THE COMMUNITY</span><h1>注册一个<br>同好身份。</h1><p>一个账号，就可以在 6 个兴趣分类里发帖、评论、收藏。注册成功后会自动登录，并跳转到个人中心。</p></div>
+        <small>秦梓焱 · 24001010401 · 24004班</small>
+      </div>
+      <div class="qin_auth_card">
+        <form class="qin_auth_form" id="qin_register_form" novalidate>
+          <h2 id="qin_register_title">注册</h2>
+          <p>填写基本信息，带 * 的为必填项。</p>
+          <div class="qin_field"><label for="qin_reg_username">用户名 *</label><input class="qin_input" id="qin_reg_username" name="username" autocomplete="username" placeholder="3—20 位字母、数字或下划线"><div class="qin_error" id="qin_reg_username_err"></div></div>
+          <div class="qin_field"><label for="qin_reg_nickname">昵称</label><input class="qin_input" id="qin_reg_nickname" name="nickname" placeholder="不填则使用用户名"><div class="qin_error" id="qin_reg_nickname_err"></div></div>
+          <div class="qin_field"><label for="qin_reg_password">密码 *</label><input class="qin_input" id="qin_reg_password" name="password" type="password" autocomplete="new-password" placeholder="至少 6 位"><small>建议使用字母 + 数字组合。</small><div class="qin_error" id="qin_reg_password_err"></div></div>
+          <div class="qin_field"><label for="qin_reg_confirm">确认密码 *</label><input class="qin_input" id="qin_reg_confirm" name="confirm" type="password" autocomplete="new-password" placeholder="再输入一次密码"><div class="qin_error" id="qin_reg_confirm_err"></div></div>
+          <button class="qin_btn qin_btn_primary" type="submit" id="qin_register_submit" style="width:100%">注册并登录</button>
+          <div class="qin_auth_links"><a href="login.html">已有账号？去登录</a><a href="index.html">先逛逛</a></div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <div id="qin_footer"></div>
+  <script src="js/qin-seed.js"></script>
+  <script src="js/qin-api.js"></script>
+  <script src="js/qin-common.js"></script>
+  <script src="js/qin-auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>贴吧兴趣社区 · 首页 | 高级网页设计I 三级项目</title>
+  <meta name="description" content="秦梓焱的高级网页设计I 三级项目：贴吧主题兴趣社区，原生 HTML/CSS/JavaScript 与 Node.js mock API。">
+  <!-- 秦梓焱 / 24001010401 / 2026-12-07 -->
+  <link rel="stylesheet" href="css/qin.css">
+</head>
+<body>
+  <div id="qin_header"></div>
+
+  <main class="qin_main">
+    <section class="qin_hero" aria-labelledby="qin_hero_title">
+      <canvas class="qin_hero_canvas" id="qin_hero_canvas" aria-hidden="true"></canvas>
+      <div class="qin_wrap qin_hero_inner">
+        <div>
+          <span class="qin_kicker">TIEBA · INTEREST COMMUNITY</span>
+          <h1 id="qin_hero_title">找到同好，<br>聊点<em>真的</em>。</h1>
+          <p class="qin_hero_desc">游戏、摄影、旅行、数码、美食、读书——在 2,400 万个兴趣吧里，遇见正在聊同一件事的人。这里没有标准答案，只有真实经验。</p>
+          <div class="qin_hero_actions">
+            <a class="qin_btn qin_btn_primary" href="list.html">逛逛热门吧 <span aria-hidden="true">→</span></a>
+            <a class="qin_btn qin_btn_ghost" href="search.html">搜索帖子</a>
+          </div>
+          <div class="qin_hero_stats" id="qin_hero_stats" aria-label="社区数据">
+            <div><strong>2,400 万</strong><span>兴趣吧</span></div>
+            <div><strong>86.4 万</strong><span>今日发帖</span></div>
+            <div><strong>1.2 亿</strong><span>月活跃吧友</span></div>
+          </div>
+        </div>
+        <aside class="qin_hero_card" id="qin_hero_card" aria-label="精选帖子">
+          <div class="qin_loading">正在加载精选帖子…</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="qin_section qin_section_tight" aria-labelledby="qin_forums_title">
+      <div class="qin_wrap">
+        <div class="qin_section_head">
+          <div>
+            <h2 class="qin_section_title" id="qin_forums_title">热门<span>贴吧</span></h2>
+            <p class="qin_section_desc">按兴趣分类，找到你的同好圈。</p>
+          </div>
+          <a class="qin_more" href="list.html">查看全部 →</a>
+        </div>
+        <div class="qin_chips" id="qin_home_chips" role="tablist" aria-label="按分类筛选热门帖子"></div>
+        <div class="qin_grid" id="qin_home_grid" aria-live="polite"><div class="qin_loading">正在加载热门帖子…</div></div>
+      </div>
+    </section>
+
+    <section class="qin_section" aria-labelledby="qin_latest_title">
+      <div class="qin_wrap">
+        <div class="qin_section_head">
+          <div>
+            <h2 class="qin_section_title" id="qin_latest_title">最新<span>热帖</span></h2>
+            <p class="qin_section_desc">来自吧友的真实经验与讨论。</p>
+          </div>
+          <a class="qin_more" href="list.html">更多帖子 →</a>
+        </div>
+        <div class="qin_list" id="qin_latest_list"><div class="qin_loading">正在加载最新帖子…</div></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="qin_footer"></div>
+
+  <script src="js/qin-seed.js"></script>
+  <script src="js/qin-api.js"></script>
+  <script src="js/qin-common.js"></script>
+  <script src="js/qin-index.js"></script>
+</body>
+</html>

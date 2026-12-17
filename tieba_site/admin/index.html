@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>仪表盘 | 贴吧后台</title>
+  <!-- 秦梓焱 / 24001010401 / 2026-12-07 -->
+  <link rel="stylesheet" href="../css/qin.css">
+  <link rel="stylesheet" href="../css/qin-admin.css">
+</head>
+<body class="qin_admin_body">
+  <aside id="qin_admin_side" class="qin_admin_side" aria-label="后台导航"></aside>
+  <main class="qin_admin_main">
+    <header id="qin_admin_top" class="qin_admin_top"></header>
+    <div class="qin_admin_content">
+      <div class="qin_stats" id="qin_dash_stats"><div class="qin_loading">加载统计…</div></div>
+      <div class="qin_chart_grid">
+        <section class="qin_chart_card"><h3>各分类帖子数量</h3><div class="qin_chart" id="qin_chart_cat"></div></section>
+        <section class="qin_chart_card"><h3>近 6 个月新增帖子</h3><div class="qin_chart" id="qin_chart_month"></div></section>
+      </div>
+      <section class="qin_admin_panel"><div class="qin_admin_toolbar"><h2>阅读量 Top 5</h2></div><div class="qin_table_wrap"><table class="qin_table"><thead><tr><th>#</th><th>标题</th><th>浏览</th><th>点赞</th></tr></thead><tbody id="qin_dash_top"></tbody></table></div></section>
+      <section class="qin_admin_panel"><div class="qin_admin_toolbar"><h2>最近发布</h2><a class="qin_btn qin_btn_ghost qin_btn_small" href="posts.html">去管理</a></div><div class="qin_table_wrap"><table class="qin_table"><thead><tr><th>标题</th><th>作者</th><th>分类</th><th>状态</th><th>日期</th></tr></thead><tbody id="qin_dash_recent"></tbody></table></div></section>
+      <p class="qin_admin_foot">统计接口：GET /api/admin/stats；图表由接口数据驱动，未写死。</p>
+    </div>
+  </main>
+  <script src="../js/qin-seed.js"></script>
+  <script src="../js/qin-api.js"></script>
+  <script src="../js/qin-common.js"></script>
+  <script src="../cdn/echarts.min.js"></script>
+  <script src="../js/qin-admin.js"></script>
+  <script src="../js/qin-admin-dashboard.js"></script>
+</body>
+</html>
