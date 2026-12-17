@@ -72,8 +72,17 @@ node server.js
 
 `LLM_BASE_URL`（默认 `https://api.deepseek.com`）、`LLM_MODEL`（默认 `deepseek-chat`）可按需覆盖，只要是 OpenAI 兼容的 `/chat/completions` 接口都能接。没有密钥时页面使用 `an_review_core.js` 里的本地规则引擎演示，饼图、精选评论、JSON 结构完全一致。
 
+## 三级项目（大作业）
+
+- 站点入口：`tieba_site/index.html`（8 个前台页面 + 4 个后台页面）
+- 在线预览：https://ruozhi6.github.io/tieba-web-app/tieba_site/
+- 后台入口：https://ruozhi6.github.io/tieba-web-app/tieba_site/admin/
+- 项目报告：`24001010401-秦梓焱-三级项目报告.docx`
+- 项目说明与接口 / 数据文档：`tieba_site/README.md`、`interface.md`、`database.md`、`agents.md`、`prompt.md`
+
 ## 约定
 
-- 所有 CSS 类名、ID、JavaScript 变量均以 `an_` 开头
+- 课堂练习页面的 CSS 类名、ID、JavaScript 变量以 `an_` 开头
+- 三级项目 `tieba_site/` 按指导书使用 `qin_` 前缀（秦的拼音），文件与目录全部英文
 - 新增页面必须加入 `index.html` 导航
 - 第三方库必须下载到项目内（如 `cdn/echarts.min.js`），页面用相对路径引入，不直接引用外网地址
